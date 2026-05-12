@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Delete Test{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <div class="card shadow-sm border-0 rounded-4">
+        <div class="card-body text-center p-5">
+
+            <h4 class="fw-bold text-danger mb-3">
+                ⚠️ Delete Test
+            </h4>
+
+            <p class="mb-4">
+                Are you sure you want to delete:
+                <strong>{{ test.name }}</strong>?
+            </p>
+
+            <form method="post">
+                {% csrf_token %}
+
+                <button type="submit" class="btn btn-danger px-4">
+                    Yes, Delete
+                </button>
+
+                <a href="{% url 'test_list' %}"
+                   class="btn btn-secondary px-4 ms-2">
+                    Cancel
+                </a>
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

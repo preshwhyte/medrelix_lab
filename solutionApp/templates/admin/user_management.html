@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container-fluid">
+
+<h3 class="mb-4">User Management (Super Admin)</h3>
+
+<!-- FILTER -->
+<div class="mb-3">
+    <form method="get">
+        <select name="role" onchange="this.form.submit()" class="form-select w-auto">
+            <option value="">All Roles</option>
+            <option value="admin">Admin</option>
+            <option value="manager">Manager</option>
+            <option value="reception">Receptionist</option>
+            <option value="scientist">Lab Scientist</option>
+            <option value="radiographer">Radiographer</option>
+            <option value="radiologist">Radiologist</option>
+            <option value="accountant">Accountant</option>
+        </select>
+    </form>
+</div>
+
+<!-- TABLE -->
+<div class="card shadow-sm">
+    <div class="card-body table-responsive">
+
+        <table class="table table-bordered table-striped">
+            <thead class="table-dark">
+                <tr>
+                    <th>Username</th>
+                    <th>Full Name</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Date Joined</th>
+                    <th width="200">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+
+                {% for user in users %}
+                <tr>
+                    <td>{{ user.username }}</td>
+                    <td>{{ user.first_name }} {{ user.last_name }}</td>
+                    <td>{{ user.role|title }}</td>
+                    <td>
+                        {% if user.is_active %}
+                            <span class="badge bg-success">Active</span>
+                        {% else %}
+                            <span class="badge bg-danger">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ user.date_joined|date:"Y-m-d" }}</td>
+                    <td>
+                      <a href="{% url 'admin_edit_user' user.id %}" class="btn btn-sm btn-primary">Edit</a>
+                        
+                      
+                      <a href="{% url 'admin_reset_password' user.id %}"
+   class="btn btn-sm btn-warning">
+   Reset Password
+</a>
+
+
+                            <a href="{% url 'toggle_user_status' user.id %}"
+       class="btn btn-sm {% if user.is_active %}btn-danger{% else %}btn-success{% endif %}"
+       onclick="return confirm('Are you sure?');">
+
+        {% if user.is_active %}
+            Deactivate
+        {% else %}
+            Activate
+        {% endif %}
+    </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center">No users found.</td>
+                </tr>
+                {% endfor %}
+
+            </tbody>
+        </table>
+
+    </div>
+</div>
+
+</div>
+
+{% endblock %}

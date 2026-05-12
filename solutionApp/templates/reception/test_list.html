@@ -1,0 +1,214 @@
+{% extends 'base.html' %}
+{% block title %}Tests{% endblock %}
+
+{% block content %}
+
+<!-- ================= HERO ================= -->
+
+<div class="category-hero py-5">
+    <div class="container text-center">
+
+        <h3 class="fw-bold mb-2">
+            🧪 Laboratory Tests
+        </h3>
+
+        <p class="hero-subtitle mb-0 opacity-75">
+            Manage test items, panels, pricing, and configurations
+        </p>
+
+        <a href="{% url 'test_list_csv' %}" class="btn btn-success mb-3">
+            Download CSV
+        </a>
+
+    </div>
+</div>
+
+<!-- ================= PAGE CONTENT ================= -->
+
+<div class="container pb-5">
+
+    <div class="card shadow-lg border-0 rounded-4">
+
+        <div class="card-body p-4">
+
+            <!-- ================= HEADER ================= -->
+
+            <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+
+                <h5 class="fw-bold mb-0">
+                    🧪 Test List
+                </h5>
+
+                <form method="get" class="d-flex align-items-center gap-2">
+                    <input type="text" name="q" class="form-control form-control-sm"
+                           placeholder="Search test..." value="{{ request.GET.q|default:'' }}">
+                    <button type="submit" class="btn btn-primary btn-sm">🔍 Search</button>
+                </form>
+
+                <a href="{% url 'test_create' %}"
+                   class="btn btn-success rounded-3 px-4">
+                    ➕ Add New Test
+                </a>
+
+            </div>
+
+            <!-- ================= TABLE ================= -->
+
+            <div class="table-responsive">
+
+                <table class="table align-middle table-hover">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Name</th>
+                            <th>Type</th>
+                            <th>Category</th>
+                            <th>Parent Panel</th>
+                            <th>Price</th>
+                            <th>Unit</th>
+                            <th>Sample</th>
+                            <th>Reference</th>
+                            <th>Turnaround</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for test in tests %}
+                        <tr>
+
+                            <td>{{ forloop.counter }}</td>
+
+                            <!-- Name + Badge -->
+                            <td>
+                                <div class="fw-semibold">
+                                    {{ test.name }}
+
+                                    {% if test.test_type == "panel" %}
+                                        <span class="badge bg-primary ms-1">
+                                            Panel
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            </td>
+
+                            <td>{{ test.get_test_type_display }}</td>
+
+                            <td>{{ test.category.name }}</td>
+
+                            <td>{{ test.parent_panel.name|default:"-" }}</td>
+
+                            <td>
+                                {% if test.test_type == "panel" %}
+                                    -
+                                {% else %}
+                                    ₦{{ test.price }}
+                                {% endif %}
+                            </td>
+
+                            <td>{{ test.unit|default:"-" }}</td>
+
+                            <td>{{ test.get_sample_type_display }}</td>
+
+                            <td>{{ test.reference_range|default:"-" }}</td>
+
+                            <td>{{ test.turnaround_time }} hrs</td>
+
+                            <!-- Status -->
+                            <td>
+                                {% if test.is_active %}
+                                    <span class="badge bg-success px-3 py-2 rounded-pill">
+                                        Active
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-danger px-3 py-2 rounded-pill">
+                                        Inactive
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <a href="{% url 'test_edit' test.id %}" class="btn btn-warning btn-sm">Edit</a>
+                                <a href="{% url 'test_delete' test.id %}" class="btn btn-danger btn-sm">Delete</a>
+                            </td>
+
+                        </tr>
+
+                        {% empty %}
+                        <tr>
+                            <td colspan="11" class="text-center py-4">
+                                <div class="text-muted">
+                                    No tests found.
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <!-- ================= PAGINATION ================= -->
+
+            {% if tests.has_other_pages %}
+            <div class="d-flex justify-content-between align-items-center mt-4 flex-wrap gap-2">
+
+                <div class="text-muted small">
+                    Page {{ tests.number }} of {{ tests.paginator.num_pages }}
+                </div>
+
+                <nav>
+                    <ul class="pagination pagination-sm mb-0">
+
+                        {% if tests.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link"
+                               href="?page={{ tests.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}">
+                               Previous
+                            </a>
+                        </li>
+                        {% endif %}
+
+                        {% for num in tests.paginator.page_range %}
+
+                            {% if tests.number == num %}
+                                <li class="page-item active">
+                                    <span class="page-link">{{ num }}</span>
+                                </li>
+
+                            {% elif num > tests.number|add:'-3' and num < tests.number|add:'3' %}
+                                <li class="page-item">
+                                    <a class="page-link"
+                                       href="?page={{ num }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}">
+                                        {{ num }}
+                                    </a>
+                                </li>
+                            {% endif %}
+
+                        {% endfor %}
+
+                        {% if tests.has_next %}
+                        <li class="page-item">
+                            <a class="page-link"
+                               href="?page={{ tests.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}">
+                               Next
+                            </a>
+                        </li>
+                        {% endif %}
+
+                    </ul>
+                </nav>
+
+            </div>
+            {% endif %}
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

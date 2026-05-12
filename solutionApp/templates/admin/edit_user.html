@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container">
+
+<h3 class="mb-4">Edit User: {{ user_obj.username }}</h3>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label>Username</label>
+                    {{ form.username }}
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label>Email</label>
+                    {{ form.email }}
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label>First Name</label>
+                    {{ form.first_name }}
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label>Last Name</label>
+                    {{ form.last_name }}
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label>Role</label>
+                    {{ form.role }}
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label>Status</label>
+                    {{ form.is_active }}
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label>New Password</label>
+                    {{ form.password }}
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-success">
+                Save Changes
+            </button>
+
+            <a href="{% url 'admin_user_management' %}" class="btn btn-secondary">
+                Cancel
+            </a>
+
+        </form>
+
+    </div>
+</div>
+
+</div>
+
+{% endblock %}

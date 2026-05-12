@@ -1,0 +1,542 @@
+{% extends "base.html" %}
+{% block title %}Scientist Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+
+/* ================= ROOT THEME ================= */
+
+:root {
+    --primary-green: #0f5132;
+    --accent-green: #198754;
+    --soft-green: #e9f7ef;
+    --light-bg: #f6fbf8;
+}
+
+body {
+    background: var(--light-bg);
+}
+
+/* ================= HERO WRAPPER ================= */
+
+.scientist-hero-wrapper{
+    width:100vw;
+    position:relative;
+    left:50%;
+    right:50%;
+    margin-left:-50vw;
+    margin-right:-50vw;
+}
+
+/* ================= HERO ================= */
+
+.scientist-hero {
+    position: relative;
+    padding: 150px 0 130px 0;
+    color: white;
+    overflow: hidden;
+    margin-bottom: 80px;
+}
+
+/* HERO BACKGROUND */
+
+.scientist-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: url("https://res.cloudinary.com/deeoaqzok/image/upload/v1772631754/pngtree-modern-laboratory-interior-with-microscope-and-test-tubes-in-blue-tone-image_19839940_m2niyl.webp")
+        no-repeat center center;
+    background-size: cover;
+    transform: scale(1.05);
+    opacity: 1;
+    filter: contrast(1.1) brightness(1.05);
+}
+
+/* HERO OVERLAY */
+
+.scientist-hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        120deg,
+        rgba(15,81,50,0.75),
+        rgba(25,135,84,0.65),
+        rgba(0,105,92,0.65),
+        rgba(13,110,253,0.55)
+    );
+}
+
+.hero-content{
+    max-width:1200px;
+    margin:0 auto;
+    padding:0 20px;
+    position: relative;
+    z-index:2;
+}
+
+/* ================= HERO STATS ================= */
+
+.hero-stats {
+    margin-top: 45px;
+}
+
+.hero-card {
+    backdrop-filter: blur(10px);
+    background: rgba(255,255,255,0.18);
+    border-radius: 20px;
+    padding: 25px;
+    transition: 0.3s ease;
+    border: 1px solid rgba(255,255,255,0.25);
+}
+
+.hero-card:hover {
+    transform: translateY(-6px);
+    background: rgba(255,255,255,0.28);
+}
+
+/* ================= METRIC CARDS ================= */
+
+.metric-card {
+    border: none;
+    border-radius: 22px;
+    padding: 30px;
+    transition: 0.3s ease;
+    background: white;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.06);
+}
+
+.metric-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 25px 60px rgba(0,0,0,0.12);
+}
+
+.metric-icon {
+    width: 55px;
+    height: 55px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    margin-bottom: 15px;
+    background: var(--soft-green);
+    color: var(--accent-green);
+}
+
+/* ================= TABLE ================= */
+
+.dashboard-table {
+    border-radius: 24px;
+    overflow: hidden;
+    background: white;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.06);
+}
+
+.dashboard-table thead {
+    background: var(--accent-green);
+    color: white;
+}
+
+.dashboard-table tbody tr:hover {
+    background: var(--soft-green);
+    transition: 0.2s;
+}
+
+.table th,
+.table td {
+    vertical-align: middle;
+}
+
+/* ================= BUTTONS ================= */
+
+.btn-modern {
+    border-radius: 12px;
+    font-weight: 600;
+    padding: 8px 16px;
+    transition: 0.3s ease;
+}
+
+.btn-modern:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+}
+
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- ================= HERO ================= -->
+
+<div class="scientist-hero-wrapper">
+
+    <div class="scientist-hero">
+
+        <div class="hero-content text-center">
+
+            <h1 class="fw-bold display-5">
+                Welcome, {{ user.username }} 🧪
+            </h1>
+
+            <p class="opacity-75">
+                Laboratory Control Center — Diagnostics, Processing & Reports
+            </p>
+
+            <p class="small opacity-75">
+                {{ now|date:"l, F j, Y – H:i" }}
+            </p>
+
+            <!-- ================= HERO STATS ================= -->
+
+            <div class="row justify-content-center hero-stats g-4">
+
+                <div class="col-md-3">
+
+                    <div class="hero-card">
+
+                        <h6>Ready Orders</h6>
+
+                        <h3 class="fw-bold">
+                            {{ total_orders }}
+                        </h3>
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-3">
+
+                    <div class="hero-card">
+
+                        <h6>In Progress</h6>
+
+                        <h3 class="fw-bold">
+                            {{ in_progress_count|default:"0" }}
+                        </h3>
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-3">
+
+                    <div class="hero-card">
+
+                        <h6>Completed Today</h6>
+
+                        <h3 class="fw-bold">
+                            {{ completed_today|default:"0" }}
+                        </h3>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ================= METRICS ================= -->
+
+<div class="container mb-5">
+
+    <div class="row g-4">
+
+        <div class="col-md-3">
+
+            <div class="metric-card">
+
+                <div class="metric-icon">📦</div>
+
+                <h6>Total Assigned Orders</h6>
+
+                <h3 class="fw-bold">
+                    {{ total_orders }}
+                </h3>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-3">
+
+            <div class="metric-card">
+
+                <div class="metric-icon">💰</div>
+
+                <h6>Paid Orders</h6>
+
+                <h3 class="fw-bold">
+                    {{ paid_count|default:"0" }}
+                </h3>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-3">
+
+            <div class="metric-card">
+
+                <div class="metric-icon">⏳</div>
+
+                <h6>Pending Payment</h6>
+
+                <h3 class="fw-bold">
+                    {{ unpaid_count|default:"0" }}
+                </h3>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-3">
+
+            <div class="metric-card">
+
+                <div class="metric-icon">✔</div>
+
+                <h6>Completed</h6>
+
+                <h3 class="fw-bold">
+                    {{ completed_total|default:"0" }}
+                </h3>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ================= ORDERS TABLE ================= -->
+
+<div class="container mb-5">
+
+    <div class="dashboard-table">
+
+        <!-- HEADER -->
+
+        <div class="p-4 border-bottom d-flex justify-content-between align-items-center">
+
+            <h5 class="mb-0">
+                Assigned Test Orders
+            </h5>
+
+            <div>
+
+                <a href="{% url 'scientist_orders' %}"
+                   class="btn btn-success btn-modern">
+
+                    View All Orders
+
+                </a>
+
+                <a href="{% url 'result_report_list' %}"
+                   class="btn btn-success btn-modern">
+
+                    View Results
+
+                </a>
+
+            </div>
+
+        </div>
+
+        <!-- TABLE -->
+
+        <div class="table-responsive">
+
+            <table class="table mb-0">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Order #</th>
+
+                        <th>Patient</th>
+
+                        <th>Tests</th>
+
+                        <th>Payment</th>
+
+                        <th>Status</th>
+
+                        <th>Action</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                {% for order in orders %}
+
+                <tr>
+
+                    <!-- ORDER -->
+
+                    <td>
+
+                        <strong>
+                            #{{ order.id }}
+                        </strong>
+
+                    </td>
+
+                    <!-- PATIENT -->
+
+                    <td>
+
+                        {{ order.patient.patient_id }}
+
+                        <br>
+
+                        <small class="text-muted">
+
+                            {{ order.patient.first_name }}
+                            {{ order.patient.last_name }}
+
+                        </small>
+
+                    </td>
+
+                    <!-- TEST COUNT -->
+
+                    <td>
+
+                        {{ order.order_tests.count }} Tests
+
+                    </td>
+
+                    <!-- PAYMENT -->
+
+                    <td>
+
+                        {% if order.payment_status == "Paid" %}
+
+                            <span class="badge bg-success">
+                                Paid
+                            </span>
+
+                        {% elif order.payment_status == "Partially Paid" %}
+
+                            <span class="badge bg-warning text-dark">
+                                Partial
+                            </span>
+
+                        {% else %}
+
+                            <span class="badge bg-danger">
+                                Unpaid
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <!-- STATUS -->
+
+                    <td>
+
+                        {% if order.status == "collected" %}
+
+                            <span class="badge bg-primary">
+                                Collected
+                            </span>
+
+                        {% elif order.status == "processing" %}
+
+                            <span class="badge bg-warning text-dark">
+                                Processing
+                            </span>
+
+                        {% elif order.status == "awaiting_approval" %}
+
+                            <span class="badge bg-info text-dark">
+                                Awaiting Approval
+                            </span>
+
+                        {% elif order.status == "approved" %}
+
+                            <span class="badge bg-success">
+                                Approved
+                            </span>
+
+                        {% elif order.status == "completed" %}
+
+                            <span class="badge bg-dark">
+                                Completed
+                            </span>
+
+                        {% else %}
+
+                            <span class="badge bg-secondary">
+                                {{ order.status }}
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <!-- ACTION -->
+
+                    <td>
+
+                        {% if order.total_paid > 0 %}
+
+                            <a href="{% url 'enter_results' order.id %}"
+                               class="btn btn-sm btn-success btn-modern">
+
+                                Process
+
+                            </a>
+
+                        {% else %}
+
+                            <button class="btn btn-sm btn-secondary btn-modern"
+                                    disabled>
+
+                                Awaiting Payment
+
+                            </button>
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+
+                    <td colspan="6"
+                        class="text-center p-4">
+
+                        No collected orders found.
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

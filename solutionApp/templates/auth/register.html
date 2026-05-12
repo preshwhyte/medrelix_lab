@@ -1,0 +1,191 @@
+{% extends 'base.html' %}
+{% block title %}Register Staff{% endblock %}
+
+{% block extra_css %}
+<style>
+
+/* ================= FULL PAGE BACKGROUND ================= */
+
+.register-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Background */
+.register-page::before {
+    content: "";
+    position: absolute;
+    inset: 20px;
+    border-radius: 24px;
+    background: url("https://res.cloudinary.com/deeoaqzok/image/upload/v1772628643/102572060-science-concept-background-laboratory-glassware-composition_ydvcxu.jpg")
+        no-repeat center center;
+    background-size: cover;
+    opacity: 0.9;
+    filter: blur(2px) brightness(0.95);
+    transform: scale(1.05);
+}
+
+/* Brand Blend */
+.register-page::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 24px;
+    background: linear-gradient(
+        135deg,
+        rgba(15,81,50,0.6),
+        rgba(13,110,253,0.55)
+    );
+}
+
+/* ================= CARD ================= */
+
+.register-card {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 520px;
+    backdrop-filter: blur(25px);
+    background: rgba(255,255,255,0.95);
+    border-radius: 30px;
+    padding: 50px;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.25);
+    animation: fadeInUp 0.8s ease;
+    transition: 0.3s ease;
+}
+
+.register-card:hover {
+    transform: translateY(-5px);
+}
+
+/* ================= FORM GROUP ================= */
+
+.form-group {
+    margin-bottom: 22px;
+    position: relative;
+}
+
+/* Label */
+.form-group label {
+    font-weight: 600;
+    margin-bottom: 8px;
+    display: block;
+    font-size: 14px;
+    color: #333;
+}
+
+/* Inputs */
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    border-radius: 16px;
+    padding: 12px 15px;
+    border: 1px solid #ddd;
+    transition: 0.3s ease;
+    font-size: 14px;
+}
+
+/* Focus Effect */
+.form-group input:focus,
+.form-group select:focus {
+    border-color: #198754;
+    box-shadow: 0 0 0 4px rgba(25,135,84,0.15);
+    outline: none;
+}
+
+/* Icon inside field */
+.input-icon {
+    position: absolute;
+    right: 15px;
+    top: 42px;
+    font-size: 16px;
+    opacity: 0.4;
+}
+
+/* ================= BUTTON ================= */
+
+.register-btn {
+    border-radius: 16px;
+    font-weight: 600;
+    padding: 14px;
+    background: linear-gradient(135deg,#198754,#0d6efd);
+    border: none;
+    color: white;
+    transition: 0.3s ease;
+    font-size: 15px;
+}
+
+.register-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 15px 30px rgba(0,0,0,0.25);
+    opacity: 0.9;
+}
+
+/* ================= ANIMATION ================= */
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(40px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="register-page">
+
+    <div class="register-card">
+
+        <h3 class="text-center fw-bold mb-4">
+            👩‍⚕️ Create Staff Account
+        </h3>
+
+        <form method="post">
+            {% csrf_token %}
+
+            <!-- ================= MANUAL FORM RENDERING ================= -->
+            {% for field in form %}
+
+                <div class="form-group">
+
+                    <label>{{ field.label }}</label>
+
+                    {{ field }}
+
+                    <span class="input-icon">
+                        ✎
+                    </span>
+
+                    {% if field.errors %}
+                        <div class="text-danger small mt-1">
+                            {{ field.errors|striptags }}
+                        </div>
+                    {% endif %}
+
+                </div>
+
+            {% endfor %}
+
+            <button type="submit" class="btn register-btn w-100">
+                Create Staff
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

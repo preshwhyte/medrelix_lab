@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+{% block title %}
+    {% if edit %}Edit Test{% else %}Add Test{% endif %}
+{% endblock %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <!-- ================= HEADER ================= -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="fw-bold mb-1">
+                {% if edit %}Edit Test{% else %}Add New Test{% endif %}
+            </h4>
+            <small class="text-muted">
+                {% if edit %}
+                    Update laboratory test
+                {% else %}
+                    Create laboratory test or panel
+                {% endif %}
+            </small>
+        </div>
+
+        <a href="{% url 'test_list' %}" class="btn btn-outline-secondary btn-sm">
+            ← Back
+        </a>
+    </div>
+
+
+    <!-- ================= FORM CARD ================= -->
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body p-4">
+
+            <form method="post" novalidate>
+                {% csrf_token %}
+
+                <div class="row g-4">
+
+                    <!-- LEFT COLUMN -->
+                    <div class="col-md-6">
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Category</label>
+                            {{ form.category }}
+                            <div class="text-danger small">
+                                {{ form.category.errors|striptags }}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Test Name</label>
+                            {{ form.name }}
+                            <div class="text-danger small">
+                                {{ form.name.errors|striptags }}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Test Type</label>
+                            {{ form.test_type }}
+                        </div>
+
+                        <div class="mb-3" id="parent-panel-field">
+                            <label class="form-label fw-semibold">Parent Panel</label>
+                            {{ form.parent_panel }}
+                        </div>
+
+                    </div>
+
+
+                    <!-- RIGHT COLUMN -->
+                    <div class="col-md-6">
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Price</label>
+                            {{ form.price }}
+                        </div>
+
+                        <div class="mb-3" id="unit-field">
+                            <label class="form-label fw-semibold">Unit</label>
+                            {{ form.unit }}
+                        </div>
+
+                        <div class="mb-3" id="reference-field">
+                            <label class="form-label fw-semibold">
+                                Reference Range
+                            </label>
+                            {{ form.reference_range }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">
+                                Sample Type
+                            </label>
+                            {{ form.sample_type }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">
+                                Turnaround Time (Hours)
+                            </label>
+                            {{ form.turnaround_time }}
+                        </div>
+
+                        <div class="form-check mt-4">
+                            {{ form.is_active }}
+                            <label class="form-check-label fw-semibold ms-2">
+                                Active
+                            </label>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- ================= BUTTON ================= -->
+                <div class="mt-4 text-end">
+                    <button type="submit" class="btn btn-success px-5 rounded-3">
+                        {% if edit %}✏️ Update Test{% else %}💾 Save Test{% endif %}
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+
+<!-- ================= TOGGLE SCRIPT ================= -->
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const testType = document.getElementById("id_test_type");
+    const parentPanel = document.getElementById("parent-panel-field");
+    const unitField = document.getElementById("unit-field");
+    const referenceField = document.getElementById("reference-field");
+
+    function toggleFields() {
+
+        if (!testType) return;
+
+        if (testType.value === "panel") {
+            parentPanel?.classList.add("d-none");
+            unitField?.classList.add("d-none");
+            referenceField?.classList.add("d-none");
+        } else {
+            parentPanel?.classList.remove("d-none");
+            unitField?.classList.remove("d-none");
+            referenceField?.classList.remove("d-none");
+        }
+    }
+
+    toggleFields();
+    testType?.addEventListener("change", toggleFields);
+
+});
+</script>
+
+{% endblock %}

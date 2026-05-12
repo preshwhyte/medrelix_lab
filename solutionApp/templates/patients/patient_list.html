@@ -1,0 +1,343 @@
+{% extends 'base.html' %}
+{% block title %}Patients{% endblock %}
+
+{% block extra_css %}
+<style>
+
+/* ================= PAGE ================= */
+
+.patient-list-page{
+    padding:80px 0 40px;
+    background:#f8f9fb;
+    min-height:100vh;
+}
+
+/* ================= HEADER ================= */
+
+.page-header{
+    margin-bottom:25px;
+}
+
+.page-title{
+    font-weight:700;
+    color:#2c3e50;
+}
+
+/* ================= CARD ================= */
+
+.patient-card{
+    background:white;
+    border-radius:18px;
+    padding:25px;
+    box-shadow:0 15px 40px rgba(0,0,0,0.05);
+}
+
+/* ================= SEARCH ================= */
+
+.search-box input{
+    border-radius:12px 0 0 12px;
+    padding:12px;
+    border:1px solid #ddd;
+}
+
+.search-box input:focus{
+    box-shadow:0 0 0 4px rgba(13,110,253,0.15);
+    border-color:#0d6efd;
+}
+
+.search-box button{
+    border-radius:0 12px 12px 0;
+}
+
+/* ================= TABLE ================= */
+
+.patient-table{
+    border-radius:16px;
+    overflow:hidden;
+}
+
+.patient-table thead{
+    background:#0d6efd;
+    color:white;
+}
+
+.patient-table tbody tr{
+    transition:0.2s ease;
+}
+
+.patient-table tbody tr:hover{
+    background:#f4f8ff;
+}
+
+/* ================= ACTION BUTTONS ================= */
+
+.action-btn{
+    border-radius:8px;
+    font-size:13px;
+    padding:6px 12px;
+    font-weight:600;
+    transition:0.25s ease;
+}
+
+.action-btn:hover{
+    transform:translateY(-2px);
+    box-shadow:0 6px 16px rgba(0,0,0,0.15);
+}
+
+/* Button Colors */
+
+.view-btn{
+    background:#0dcaf0;
+    color:white;
+}
+
+.edit-btn{
+    background:#0d6efd;
+    color:white;
+}
+
+.delete-btn{
+    background:#dc3545;
+    color:white;
+}
+
+/* ================= EMPTY STATE ================= */
+
+.empty-state{
+    padding:50px;
+    text-align:center;
+    color:#888;
+    font-size:15px;
+}
+
+/* ================= PAGINATION ================= */
+
+.pagination .page-link{
+    border-radius:8px;
+    margin:0 3px;
+}
+
+/* ================= ANIMATION ================= */
+
+@keyframes fadeUp{
+    from{
+        opacity:0;
+        transform:translateY(25px);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+.patient-card{
+    animation:fadeUp 0.6s ease;
+}
+
+</style>
+{% endblock %}
+
+
+
+{% block content %}
+
+<div class="patient-list-page">
+
+<div class="container">
+
+    <!-- ================= HEADER ================= -->
+
+    <div class="page-header d-flex justify-content-between align-items-center">
+
+        <h3 class="page-title">Patient Records</h3>
+
+        <a href="{% url 'patient_create' %}"
+           class="btn btn-success rounded-pill px-4 fw-semibold">
+           ➕ Add Patient
+        </a>
+
+    </div>
+
+
+
+    <!-- ================= CARD ================= -->
+
+    <div class="patient-card">
+
+        <!-- SEARCH -->
+
+        <form method="GET" class="mb-4">
+
+            <div class="input-group search-box">
+
+                <input type="text"
+                       name="q"
+                       class="form-control"
+                       placeholder="Search by Name or Patient ID"
+                       value="{{ request.GET.q }}">
+
+                <button class="btn btn-primary">
+                    🔍 Search
+                </button>
+
+            </div>
+
+        </form>
+
+
+
+        <!-- ================= TABLE ================= -->
+
+        <div class="table-responsive patient-table">
+
+            <table class="table table-hover align-middle mb-0">
+
+                <thead>
+                    <tr>
+                        <th>Patient ID</th>
+                        <th>Full Name</th>
+                        <th>DOB</th>
+                        <th>Gender</th>
+                        <th>Phone</th>
+                        <th width="260">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                {% for patient in patients %}
+
+                <tr>
+
+                    <td>
+                        <strong>{{ patient.patient_id }}</strong>
+                    </td>
+
+                    <td>
+                        {{ patient.first_name }}
+                        {{ patient.middle_name }}
+                        {{ patient.last_name }}
+                    </td>
+
+                    <td>
+                        {{ patient.date_of_birth }}
+                    </td>
+
+                    <td>
+                        <span class="badge bg-secondary">
+                            {{ patient.gender }}
+                        </span>
+                    </td>
+
+                    <td>
+                        {{ patient.phone }}
+                    </td>
+
+                    <td>
+
+                        <a href="{% url 'patient_detail' patient.id %}"
+                           class="btn action-btn view-btn">
+                           View
+                        </a>
+
+                        <a href="{% url 'patient_update' patient.id %}"
+                           class="btn action-btn edit-btn">
+                           Edit
+                        </a>
+
+                        <a href="{% url 'patient_delete' patient.id %}"
+                           class="btn action-btn delete-btn"
+                           onclick="return confirm('Delete this patient?');">
+                           Delete
+                        </a>
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+                    <td colspan="6">
+
+                        <div class="empty-state">
+                            🚫 No patients found
+                        </div>
+
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+
+        <!-- ================= PAGINATION ================= -->
+
+        {% if patients.has_other_pages %}
+
+        <div class="d-flex justify-content-between align-items-center mt-4 flex-wrap">
+
+            <div class="text-muted small">
+                Page {{ patients.number }} of {{ patients.paginator.num_pages }}
+            </div>
+
+            <nav>
+                <ul class="pagination pagination-sm mb-0">
+
+                    {% if patients.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link"
+                           href="?page={{ patients.previous_page_number }}{% if query %}&q={{ query }}{% endif %}">
+                           Previous
+                        </a>
+                    </li>
+                    {% endif %}
+
+                    {% for num in patients.paginator.page_range %}
+
+                        {% if patients.number == num %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ num }}</span>
+                            </li>
+
+                        {% elif num > patients.number|add:'-3' and num < patients.number|add:'3' %}
+                            <li class="page-item">
+                                <a class="page-link"
+                                   href="?page={{ num }}{% if query %}&q={{ query }}{% endif %}">
+                                   {{ num }}
+                                </a>
+                            </li>
+                        {% endif %}
+
+                    {% endfor %}
+
+                    {% if patients.has_next %}
+                    <li class="page-item">
+                        <a class="page-link"
+                           href="?page={{ patients.next_page_number }}{% if query %}&q={{ query }}{% endif %}">
+                           Next
+                        </a>
+                    </li>
+                    {% endif %}
+
+                </ul>
+            </nav>
+
+        </div>
+
+        {% endif %}
+
+
+    </div>
+
+</div>
+
+</div>
+
+{% endblock %}

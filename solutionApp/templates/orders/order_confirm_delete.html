@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Delete Order{% endblock %}
+
+{% block extra_css %}
+<style>
+
+/* ================= HERO ================= */
+
+.delete-hero {
+    background: linear-gradient(
+        135deg,
+        #dc3545,
+        #b02a37
+    );
+    color: white;
+    padding: 40px 0;
+    border-radius: 0 0 30px 30px;
+    text-align: center;
+}
+
+/* ================= CARD ================= */
+
+.delete-card {
+    border-radius: 20px;
+    margin-top: -30px;
+    border: none;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+/* ================= WARNING BOX ================= */
+
+.warning-box {
+    background: #fff3f3;
+    border-left: 5px solid #dc3545;
+    padding: 15px;
+    border-radius: 12px;
+    font-weight: 500;
+}
+
+/* ================= BUTTONS ================= */
+
+.btn-danger-custom {
+    background: #dc3545;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-weight: 600;
+}
+
+.btn-cancel {
+    background: #6c757d;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-weight: 600;
+}
+
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- ================= HERO ================= -->
+
+<div class="delete-hero">
+    <h3>🗑 Delete Test Order</h3>
+    <p>Order #{{ order.id }}</p>
+</div>
+
+<div class="container">
+    <div class="col-lg-6 mx-auto">
+
+        <div class="card delete-card">
+            <div class="card-body p-4">
+
+                <div class="warning-box mb-4">
+                    ⚠ Are you sure you want to permanently delete this order?
+                    <br><br>
+                    This action will remove:
+                    <ul>
+                        <li>All associated test items</li>
+                        <li>All payment records</li>
+                        <li>The order permanently</li>
+                    </ul>
+                </div>
+
+                <p>
+                    <strong>Patient:</strong>
+                    {{ order.patient.first_name }}
+                    {{ order.patient.last_name }}
+                </p>
+
+                <p>
+                    <strong>Total Amount:</strong>
+                    ₦{{ order.total_amount|floatformat:2 }}
+                </p>
+
+                <form method="POST">
+                    {% csrf_token %}
+
+                    <button type="submit"
+                            class="btn-danger-custom text-white">
+                        ❌ Yes, Delete
+                    </button>
+
+                    <a href="{% url 'order_list' %}"
+                       class="btn-cancel ms-2 text-decoration-none">
+                        Cancel
+                    </a>
+
+                </form>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

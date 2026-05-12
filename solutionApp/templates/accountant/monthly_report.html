@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<h2>Monthly Financial Report</h2>
+
+<!-- ✅ Filter Form -->
+<form method="GET" class="mb-4">
+    <div class="row">
+
+<div class="col-md-3">
+    <label>Month</label>
+    <select name="month" class="form-control">
+        {% for m_number, m_name in months %}
+            <option value="{{ m_number }}"
+                {% if m_number == month %}selected{% endif %}>
+                {{ m_name }}
+            </option>
+        {% endfor %}
+    </select>
+</div>
+
+        <div class="col-md-3">
+            <label>Year</label>
+            <input type="number" name="year" class="form-control"
+                   value="{{ year }}">
+        </div>
+
+        <div class="col-md-3 d-flex align-items-end">
+            <button class="btn btn-primary">Filter</button>
+        </div>
+
+    </div>
+</form>
+
+<!-- ✅ Summary Cards -->
+<div class="row mb-4">
+
+    <div class="col-md-3">
+        <div class="card bg-success text-white p-3">
+            <h6>Total Revenue</h6>
+            <h3>₦{{ total_revenue|floatformat:2 }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card bg-primary text-white p-3">
+            <h6>Total Transactions</h6>
+            <h3>{{ total_transactions }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card bg-warning p-3">
+            <h6>Cash</h6>
+            <h3>₦{{ cash_total|floatformat:2 }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card bg-info text-white p-3">
+            <h6>POS</h6>
+            <h3>₦{{ pos_total|floatformat:2 }}</h3>
+        </div>
+    </div>
+
+    <!-- ✅ TRANSFER -->
+    <div class="col-md-3 mt-3">
+        <div class="card bg-secondary text-white p-3">
+            <h6>Transfer</h6>
+            <h3>₦{{ transfer_total|floatformat:2 }}</h3>
+        </div>
+    </div>
+
+    <!-- ✅ OUTSTANDING BALANCE -->
+    <div class="col-md-3 mt-3">
+        <div class="card bg-danger text-white p-3">
+            <h6>Outstanding Balance</h6>
+            <h3>₦{{ total_outstanding_balance|floatformat:2 }}</h3>
+        </div>
+    </div>
+
+</div>
+
+<!-- ✅ Payment Table -->
+<table class="table table-bordered table-hover">
+    <thead>
+        <tr>
+            <th>Date</th>
+            <th>Order</th>
+            <th>Patient</th>
+            <th>Amount Paid</th>
+            <th>Balance</th>
+            <th>Method</th>
+            <th>Received By</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for payment in payments %}
+        <tr>
+            <td>{{ payment.date_paid|date:"Y-m-d" }}</td>
+
+            <td>#{{ payment.order.id }}</td>
+
+            <td>
+                {{ payment.order.patient.patient_id }} <br>
+                {{ payment.order.patient.first_name }}
+                {{ payment.order.patient.last_name }}
+            </td>
+
+            <td>
+                ₦{{ payment.amount|floatformat:2 }}
+            </td>
+
+            <!-- ✅ ORDER BALANCE -->
+            <td>
+                ₦{{ payment.order.balance|floatformat:2 }}
+            </td>
+
+            <td>{{ payment.payment_method }}</td>
+
+            <td>{{ payment.received_by.username }}</td>
+        </tr>
+
+        {% empty %}
+        <tr>
+            <td colspan="7" class="text-center">
+                No payments for this month.
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<div class="mb-3">
+
+    <a href="{% url 'monthly_report_pdf' %}?month={{ month }}&year={{ year }}"
+       class="btn btn-danger">
+        Download PDF
+    </a>
+
+    <a href="{% url 'monthly_report_csv' %}?month={{ month }}&year={{ year }}"
+       class="btn btn-success">
+        Download CSV
+    </a>
+
+</div>
+
+{% endblock %}

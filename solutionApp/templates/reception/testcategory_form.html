@@ -1,0 +1,183 @@
+{% extends 'base.html' %}
+{% block title %}Add Test Category{% endblock %}
+
+{% block extra_css %}
+
+<style>
+
+/* ================= HERO ================= */
+
+.category-hero {
+    background: linear-gradient(
+        135deg,
+        rgba(25,135,84,0.9),
+        rgba(13,110,253,0.9)
+    );
+    color: white;
+    padding: 60px 0;
+    border-radius: 0 0 40px 40px;
+    text-align: center;
+}
+
+.category-hero h3 {
+    font-weight: 700;
+}
+
+/* ================= PAGE ================= */
+
+.category-page {
+    min-height: 60vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: -40px;
+}
+
+/* ================= CARD ================= */
+
+.category-card {
+    width: 100%;
+    max-width: 600px;
+    border-radius: 28px;
+    padding: 40px;
+    background: white;
+    border: none;
+    box-shadow: 0 25px 70px rgba(0,0,0,0.06);
+    transition: 0.3s ease;
+    animation: fadeUp 0.8s ease;
+}
+
+.category-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 30px 90px rgba(0,0,0,0.12);
+}
+
+/* ================= FORM ================= */
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    font-weight: 600;
+    font-size: 14px;
+    margin-bottom: 8px;
+    display: block;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    border-radius: 14px;
+    padding: 12px 15px;
+    border: 1px solid #ddd;
+    transition: 0.3s ease;
+    font-size: 14px;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    border-color: #198754;
+    box-shadow: 0 0 0 4px rgba(25,135,84,0.15);
+    outline: none;
+}
+
+/* ================= BUTTON ================= */
+
+.category-btn {
+    border-radius: 16px;
+    padding: 12px;
+    font-weight: 600;
+    border: none;
+    background: linear-gradient(135deg,#198754,#0d6efd);
+    color: white;
+    transition: 0.3s ease;
+}
+
+.category-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+}
+
+/* ================= ERROR ================= */
+
+.errorlist {
+    color: #dc3545;
+    font-size: 13px;
+    margin-top: 5px;
+    list-style: none;
+    padding-left: 0;
+}
+
+/* ================= ANIMATION ================= */
+
+@keyframes fadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(40px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+</style>
+
+{% endblock %}
+
+{% block content %}
+
+<!-- ================= HERO ================= -->
+
+<div class="category-hero">
+    <div class="container">
+        <h3>Add Test Category</h3>
+        <p class="opacity-75">
+            Create and organize laboratory test categories
+        </p>
+    </div>
+</div>
+
+
+<!-- ================= FORM SECTION ================= -->
+
+<div class="container category-page">
+
+    <div class="category-card">
+
+        <form method="post">
+            {% csrf_token %}
+
+            {% for field in form %}
+
+                <div class="form-group">
+
+                    <label>{{ field.label }}</label>
+
+                    {{ field }}
+
+                    {% if field.errors %}
+                        <div class="errorlist">
+                            {{ field.errors|striptags }}
+                        </div>
+                    {% endif %}
+
+                </div>
+
+            {% endfor %}
+
+            <button type="submit"
+                    class="btn category-btn w-100">
+                💾 Save Category
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+{% block title %}Report #{{ order.id }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+    <!-- ================= HEADER ================= -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold">📑 Result Report #{{ order.id }}</h3>
+        <a href="{% url 'result_report_list' %}" class="btn btn-secondary rounded-pill px-4">⬅ Back</a>
+    </div>
+
+    <!-- ================= PATIENT INFO ================= -->
+    <div class="card shadow border-0 rounded-4 mb-4">
+        <div class="card-body">
+            <h5 class="fw-bold mb-3">👤 Patient Information</h5>
+            <div class="row g-3">
+                <div class="col-md-4"><strong>Name:</strong><br>{{ order.patient.first_name }} {{ order.patient.middle_name }} {{ order.patient.last_name }}</div>
+                <div class="col-md-4"><strong>Patient ID:</strong><br><span class="badge bg-dark">{{ order.patient.patient_id }}</span></div>
+                <div class="col-md-4"><strong>Age:</strong><br>{{ order.patient.age }} Years</div>
+                <div class="col-md-4"><strong>Gender:</strong><br>{{ order.patient.get_gender_display }}</div>
+                <div class="col-md-4"><strong>Phone:</strong><br>{{ order.patient.phone }}</div>
+                <div class="col-md-4"><strong>Approved At:</strong><br>{{ order.approved_at|date:"M d, Y H:i" }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= TEST RESULTS ================= -->
+    {% regroup order_tests by parent_panel as grouped_tests %}
+
+    {% for group in grouped_tests %}
+        {% if group.grouper %}
+            <h5 class="mt-4 text-primary">{{ group.grouper.name }}</h5>
+        {% else %}
+            <h5 class="mt-4">Single Tests</h5>
+        {% endif %}
+
+        <div class="card shadow border-0 rounded-4 mb-3">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-success">
+                            <tr>
+                                <th>Test</th>
+                                <th>Result</th>
+                                <th>Reference Range</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for ot in group.list %}
+                            <tr>
+                                <td><strong>{{ ot.test.name }}</strong></td>
+                                <td>
+
+                                    {% if 'mcs' in ot.test.name|lower %}
+
+                                        <!-- 🔬 MICROSCOPY -->
+                                        {% if ot.microscopy %}
+                                        <div class="mb-2">
+                                            <strong class="text-primary">Microscopy</strong>
+                                            <table class="table table-sm table-bordered mt-1">
+                                                <tr><td>Pus Cells</td><td>{{ ot.microscopy.pus_cells|default:"-" }}</td></tr>
+                                                <tr><td>RBC</td><td>{{ ot.microscopy.rbc|default:"-" }}</td></tr>
+                                                <tr><td>Epithelial Cells</td><td>{{ ot.microscopy.epithelial_cells|default:"-" }}</td></tr>
+                                                <tr><td>Casts</td><td>{{ ot.microscopy.casts|default:"-" }}</td></tr>
+                                                <tr><td>Crystals</td><td>{{ ot.microscopy.crystals|default:"-" }}</td></tr>
+                                            </table>
+                                        </div>
+                                        {% endif %}
+
+                                        <!-- 🧫 CULTURE -->
+                                        {% if ot.culture %}
+                                        <div class="mb-2">
+                                            <strong class="text-primary">Culture</strong>
+                                            <div><strong>Organism:</strong> {{ ot.culture.organism|default:"-" }}</div>
+                                            <div><strong>Growth:</strong> {{ ot.culture.growth|default:"-" }}</div>
+                                        </div>
+                                        {% endif %}
+
+                                        <!-- 💊 ANTIBIOTICS -->
+                                        {% if ot.culture and ot.culture.antibiotics.all %}
+                                        <div class="mb-2">
+                                            <strong class="text-primary">Antibiotic Sensitivity</strong>
+                                            <table class="table table-sm table-bordered mt-1">
+                                                <thead>
+                                                    <tr><th>Antibiotic</th><th>Result</th></tr>
+                                                </thead>
+                                                <tbody>
+                                                    {% for ab in ot.culture.antibiotics.all %}
+                                                    <tr>
+                                                        <td>{{ ab.antibiotic }}</td>
+                                                        <td>
+                                                            <span class="{% if ab.result == 'R' %}text-danger fw-bold{% elif ab.result == 'S' %}text-success fw-bold{% else %}text-warning fw-bold{% endif %}">
+                                                                {{ ab.get_result_display }}
+                                                            </span>
+                                                        </td>
+                                                    </tr>
+                                                    {% endfor %}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        {% endif %}
+
+                                    {% elif 'semen analysis' in ot.test.name|lower %}
+
+                                        <!-- 🧬 SEMEN ANALYSIS (FIXED ADDITION) -->
+                                        {% if ot.semen_analysis %}
+
+                                        <div class="mb-2">
+                                            <strong class="text-primary">Semen Analysis</strong>
+
+                                            <table class="table table-sm table-bordered mt-1">
+
+                                                <tr>
+                                                    <td>Volume</td>
+                                                    <td>{{ ot.semen_analysis.volume|default:"-" }}</td>
+                                                </tr>
+
+                                                <tr>
+                                                    <td>pH</td>
+                                                    <td>{{ ot.semen_analysis.ph|default:"-" }}</td>
+                                                </tr>
+
+                                                <tr>
+                                                    <td>Count</td>
+                                                    <td>{{ ot.semen_analysis.sperm_count|default:"-" }}</td>
+                                                </tr>
+
+                                                <tr>
+                                                    <td>Motility</td>
+                                                    <td>{{ ot.semen_analysis.motility|default:"-" }}</td>
+                                                </tr>
+
+                                                <tr>
+                                                    <td>Morphology</td>
+                                                    <td>{{ ot.semen_analysis.morphology|default:"-" }}</td>
+                                                </tr>
+
+                                            </table>
+                                        </div>
+
+                                        {% endif %}
+
+                                    {% else %}
+
+                                        <!-- ✅ NORMAL TEST DISPLAY -->
+                                        {% if ot.reference_range %}
+                                        <small class="text-muted d-block">
+                                            Ref: {{ ot.reference_range }} {% if ot.unit %}{{ ot.unit }}{% endif %}
+                                        </small>
+                                        {% endif %}
+
+                                        {% if ot.result %}
+                                            {% if ot.is_abnormal %}
+                                                <span class="text-danger fw-bold">
+                                                    {{ ot.result }} {% if ot.unit %}{{ ot.unit }}{% endif %}
+                                                </span>
+                                            {% else %}
+                                                <span class="text-success">
+                                                    {{ ot.result }} {% if ot.unit %}{{ ot.unit }}{% endif %}
+                                                </span>
+                                            {% endif %}
+                                        {% else %}
+                                            <span class="text-muted">No result entered</span>
+                                        {% endif %}
+
+                                    {% endif %}
+
+                                </td>
+                                <td>{{ ot.reference_range|default:"-" }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="3" class="text-center p-4 text-muted">
+                                    No test results available.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+
+    <!-- ================= REMARK ================= -->
+    {% if order.remark %}
+    <div class="card shadow border-0 rounded-4 mt-4">
+        <div class="card-body">
+            <h6 class="fw-bold">📝 Doctor / Scientist Remark</h6>
+            <p class="mb-0">{{ order.remark }}</p>
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

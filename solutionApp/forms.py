@@ -1,0 +1,248 @@
+
+# ==========================================
+# DJANGO IMPORTS
+# ==========================================
+from django import forms
+from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth import get_user_model
+import datetime
+
+
+from .models import (
+    InventoryItem,
+    InventoryTransaction,
+    Patient,
+    Payment,
+    Test,
+    TestCategory,
+    User,
+   
+)
+
+User = get_user_model()
+# ==========================================
+# AUTH FORMS
+# ==========================================
+class LoginForm(forms.Form):
+    username = forms.CharField()
+    password = forms.CharField(widget=forms.PasswordInput)
+
+
+class StaffRegisterForm(UserCreationForm):
+    class Meta:
+        model = User
+        fields = ['username', 'email', 'role', 'password1', 'password2']
+
+
+class ProfileUpdateForm(forms.ModelForm):
+    class Meta:
+        model = User
+        fields = ['username', 'email']
+
+# ==========================================
+# ADMIN FORMS
+# ==========================================
+class AdminUserEditForm(forms.ModelForm):
+
+    password = forms.CharField(
+        required=False,
+        widget=forms.PasswordInput,
+        help_text="Leave blank to keep current password."
+    )
+
+    class Meta:
+        model = User
+        fields = [
+            "username",
+            "first_name",
+            "last_name",
+            "email",
+            "role",
+            "is_active",
+            "password"
+        ]
+
+    def save(self, commit=True):
+        user = super().save(commit=False)
+        password = self.cleaned_data.get("password")
+
+        if password:
+            user.set_password(password)
+
+        if commit:
+            user.save()
+
+        return user
+
+
+class AdminResetPasswordForm(forms.Form):
+    new_password = forms.CharField(
+        widget=forms.PasswordInput,
+        label="New Password"
+    )
+
+    confirm_password = forms.CharField(
+        widget=forms.PasswordInput,
+        label="Confirm Password"
+    )
+
+    def clean(self):
+        cleaned_data = super().clean()
+        password1 = cleaned_data.get("new_password")
+        password2 = cleaned_data.get("confirm_password")
+
+        if password1 and password2 and password1 != password2:
+            raise forms.ValidationError("Passwords do not match.")
+
+        return cleaned_data
+
+
+# ==========================================
+# PATIENT & TEST FORMS
+# ==========================================
+class PatientForm(forms.ModelForm):
+    class Meta:
+        model = Patient
+        fields = [
+            'first_name',
+            'middle_name',
+            'last_name',
+            'email',
+            'date_of_birth',
+            'gender',
+            'marital_status',
+            'nationality',
+            'state',
+            'lga',
+            'religion',
+            'phone',
+            'address'
+        ]
+
+        widgets = {
+            'date_of_birth': forms.DateInput(
+                attrs={
+                    'type': 'date',
+                    'class': 'form-control'
+                }
+            )
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['date_of_birth'].widget.attrs['max'] = datetime.date.today()
+
+class TestCategoryForm(forms.ModelForm):
+    class Meta:
+        model = TestCategory
+        fields = ['name']
+
+
+class TestForm(forms.ModelForm):
+
+    class Meta:
+        model = Test
+        fields = [
+            'category',
+            'name',
+            'test_type',
+            'parent_panel',
+            'price',
+            'unit',
+            'reference_range',
+            'sample_type',
+            'turnaround_time',
+            'is_active'
+        ]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        self.fields['parent_panel'].queryset = Test.objects.filter(
+            test_type='panel'
+        )
+
+        self.fields['parent_panel'].required = False
+
+        if self.data.get('test_type') == 'panel':
+            self.fields['parent_panel'].widget.attrs['style'] = 'display:none;'
+
+        elif self.instance.pk and self.instance.test_type == 'panel':
+            self.fields['parent_panel'].widget.attrs['style'] = 'display:none;'
+
+    def clean(self):
+        cleaned_data = super().clean()
+        test_type = cleaned_data.get("test_type")
+        parent_panel = cleaned_data.get("parent_panel")
+
+        if test_type == "panel":
+            cleaned_data["parent_panel"] = None
+
+        if parent_panel:
+            cleaned_data["test_type"] = "single"
+
+        return cleaned_data
+
+
+
+
+class TestOrderForm(forms.Form):
+
+    tests = forms.MultipleChoiceField(
+        required=True,
+        widget=forms.SelectMultiple(
+            attrs={
+                "class": "form-control searchable-tests",
+                "id": "id_tests"
+            }
+        )
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        grouped_choices = []
+
+        categories = TestCategory.objects.prefetch_related("tests")
+
+        for category in categories:
+            tests = category.tests.all()
+
+            if tests.exists():
+                grouped_choices.append((
+                    category.name,
+                    [
+                        (
+                            str(test.id),  # MUST be string
+                            f"{test.name} — ₦{test.price}"
+                        )
+                        for test in tests
+                    ]
+                ))
+
+        self.fields["tests"].choices = grouped_choices
+
+
+class PaymentForm(forms.ModelForm):
+    class Meta:
+        model = Payment
+        fields = ['amount', 'payment_method']
+
+
+# ==========================================
+# INVENTORY & PAYMENT FORMS
+# ==========================================
+class InventoryForm(forms.ModelForm):
+    class Meta:
+        model = InventoryItem
+        fields = "__all__"
+
+
+class InventoryTransactionForm(forms.ModelForm):
+    class Meta:
+        model = InventoryTransaction
+        fields = ["transaction_type", "quantity"]
+
+
+
+

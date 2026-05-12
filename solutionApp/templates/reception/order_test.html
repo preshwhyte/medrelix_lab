@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+{% block title %}Order Test{% endblock %}
+
+{% block extra_css %}
+
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet"/>
+
+<style>
+
+/* HERO */
+.order-hero{
+    background: linear-gradient(135deg,#198754,#0d6efd);
+    color:white;
+    padding:50px 0;
+    border-radius:0 0 40px 40px;
+}
+
+/* CARD */
+.order-card{
+    border-radius:20px;
+    margin-top:-40px;
+}
+
+/* SELECT2 */
+.select2-container--default .select2-selection--multiple{
+    border-radius:10px;
+    padding:6px;
+    border:1px solid #198754;
+}
+
+.select2-container--default .select2-selection__choice{
+    background:#198754;
+    border:none;
+    color:white;
+}
+
+/* TOTAL */
+.total-box{
+    font-weight:600;
+    font-size:18px;
+}
+
+</style>
+
+{% endblock %}
+
+
+{% block content %}
+
+<div class="order-hero text-center">
+    <div class="container">
+        <h3>Order Laboratory Test</h3>
+        <p class="opacity-75">
+            Patient: {{ patient.first_name }} {{ patient.last_name }}
+        </p>
+    </div>
+</div>
+
+
+<div class="container mt-4">
+
+<div class="col-lg-8 mx-auto">
+
+<div class="card shadow order-card">
+<div class="card-body p-4">
+
+<form method="post">
+{% csrf_token %}
+
+<h5 class="text-success mb-3">Patient Information</h5>
+
+<div class="alert alert-light border">
+<strong>ID:</strong> {{ patient.patient_id }} <br>
+<strong>Name:</strong> {{ patient.first_name }} {{ patient.last_name }}
+</div>
+
+
+<h5 class="text-success mb-3">Select Laboratory Tests</h5>
+
+<div class="mb-3">
+
+<select name="tests" id="id_tests" class="form-control searchable-tests" multiple>
+
+{% for group_name, options in form.tests.field.choices %}
+<optgroup label="{{ group_name }}">
+    {% for value,label in options %}
+        <option value="{{ value }}">
+            {{ label }}
+        </option>
+    {% endfor %}
+</optgroup>
+{% endfor %}
+
+</select>
+
+</div>
+
+
+<div class="alert alert-success text-center total-box" id="totalDisplay">
+Total: ₦0
+</div>
+
+
+<button type="submit" class="btn btn-success w-100">
+Create Order
+</button>
+
+</form>
+
+</div>
+</div>
+
+</div>
+</div>
+
+{% endblock %}
+
+
+
+{% block extra_js %}
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+<script>
+
+$(document).ready(function(){
+
+$('.searchable-tests').select2({
+placeholder:"Search and select tests",
+width:'100%'
+});
+
+function calculateTotal(){
+
+let total = 0;
+
+$('#id_tests option:selected').each(function(){
+
+let text = $(this).text();
+
+let match = text.match(/₦([\d,\.]+)/);
+
+if(match){
+
+let price = parseFloat(match[1].replace(/,/g,''));
+
+total += price;
+
+}
+
+});
+
+$('#totalDisplay').text("Total: ₦"+ total.toLocaleString());
+
+}
+
+$('#id_tests').on('change',calculateTotal);
+
+});
+
+</script>
+
+{% endblock %}

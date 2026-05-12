@@ -1,0 +1,416 @@
+{% extends 'base.html' %}
+{% block title %}Payment Receipt{% endblock %}
+
+{% block content %}
+
+<style>
+
+/* ================= PRINT ================= */
+@media print {
+
+    body *{
+        visibility:hidden;
+    }
+
+    #receipt,
+    #receipt *{
+        visibility:visible;
+    }
+
+    #receipt{
+        position:absolute;
+        left:0;
+        top:0;
+        width:80mm;
+        min-height:210mm;
+        box-shadow:none !important;
+        border:none !important;
+    }
+
+    .no-print{
+        display:none !important;
+    }
+
+    @page{
+        size:A8;
+        margin:6mm;
+    }
+}
+
+/* ================= RECEIPT ================= */
+.receipt-card{
+    max-width:500px;
+    margin:auto;
+    border:none;
+    border-radius:18px;
+    overflow:hidden;
+}
+
+.receipt-header{
+    text-align:center;
+    padding-bottom:10px;
+}
+
+.receipt-header h4{
+    font-weight:700;
+    margin-bottom:2px;
+}
+
+.receipt-title{
+    color:#6c757d;
+    font-size:14px;
+}
+
+/* ================= TABLES ================= */
+.receipt-table th{
+    width:45%;
+    font-weight:600;
+    color:#495057;
+}
+
+.receipt-table td{
+    text-align:end;
+}
+
+.test-table th{
+    font-size:13px;
+}
+
+.test-table td{
+    vertical-align:middle;
+}
+
+/* ================= SUMMARY ================= */
+.summary-row{
+    font-weight:600;
+}
+
+.balance-text{
+    color:#dc3545;
+    font-weight:700;
+}
+
+.paid-text{
+    color:#198754;
+    font-weight:700;
+}
+
+.discount-text{
+    color:#fd7e14;
+    font-weight:700;
+}
+
+/* ================= FOOTER ================= */
+.receipt-footer{
+    text-align:center;
+    margin-top:30px;
+}
+
+.receipt-footer small{
+    color:#6c757d;
+}
+
+/* ================= BADGES ================= */
+.badge{
+    font-size:12px;
+    padding:6px 10px;
+}
+
+/* ================= MOBILE ================= */
+@media(max-width:576px){
+
+    .receipt-card{
+        border-radius:12px;
+    }
+
+    .table td,
+    .table th{
+        font-size:13px;
+    }
+}
+
+</style>
+
+<div class="container py-4">
+
+    <!-- ================= HEADER ================= -->
+    <div class="d-flex justify-content-between align-items-center mb-4 no-print">
+
+        <h3 class="fw-bold text-success mb-0">
+            🧾 Payment Receipt
+        </h3>
+
+        <div class="d-flex gap-2">
+
+            <button
+                onclick="window.print()"
+                class="btn btn-success"
+            >
+                🖨 Print Receipt
+            </button>
+
+            <a
+                href="{% url 'payment_list' %}"
+                class="btn btn-outline-secondary"
+            >
+                ← Back
+            </a>
+
+        </div>
+
+    </div>
+
+    <!-- ================= RECEIPT ================= -->
+    <div id="receipt" class="card shadow-sm receipt-card">
+
+        <div class="card-body p-4">
+
+            <!-- ================= HOSPITAL HEADER ================= -->
+            <div class="receipt-header">
+
+                <h4 class="text-success">
+                    AJ Medical Services
+                </h4>
+
+                <div class="receipt-title">
+                    Official Payment Receipt
+                </div>
+
+            </div>
+
+            <hr>
+
+            <!-- ================= RECEIPT DETAILS ================= -->
+            <table class="table table-sm receipt-table mb-4">
+
+                <tr>
+                    <th>Receipt No</th>
+                    <td class="fw-semibold">
+                        #{{ payment.id }}
+                    </td>
+                </tr>
+
+                <tr>
+                    <th>Order ID</th>
+                    <td>
+                        #{{ order.id }}
+                    </td>
+                </tr>
+
+                <tr>
+                    <th>Patient ID</th>
+                    <td>
+                        {{ order.patient.patient_id }}
+                    </td>
+                </tr>
+
+                <tr>
+                    <th>Patient Name</th>
+                    <td>
+                        {{ order.patient.first_name }}
+                        {{ order.patient.last_name }}
+                    </td>
+                </tr>
+
+                <tr>
+                    <th>Payment Method</th>
+                    <td>
+                        {{ payment.get_payment_method_display }}
+                    </td>
+                </tr>
+
+                <tr>
+                    <th>Date Paid</th>
+                    <td>
+                        {{ payment.date_paid|date:"M d, Y H:i" }}
+                    </td>
+                </tr>
+
+            </table>
+
+            <!-- ================= TESTS ================= -->
+            <h6 class="fw-bold text-success mb-3">
+                🧪 Tests Paid For
+            </h6>
+
+            <div class="table-responsive">
+
+                <table class="table table-sm table-bordered test-table mb-4">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th style="width:50px;">#</th>
+                            <th>Description</th>
+                            <th class="text-end">Amount</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in processed_data %}
+
+                        <tr>
+
+                            <td>
+                                {{ forloop.counter }}
+                            </td>
+
+                            <td>
+
+                                {% if item.type == 'panel' %}
+
+                                    <strong>
+                                        {{ item.name }}
+                                    </strong>
+
+                                    {% if item.items %}
+                                        <div class="small text-muted mt-1">
+
+                                            {% for sub in item.items %}
+                                                • {{ sub.test.name }}<br>
+                                            {% endfor %}
+
+                                        </div>
+                                    {% endif %}
+
+                                {% else %}
+
+                                    {{ item.name }}
+
+                                {% endif %}
+
+                            </td>
+
+                            <td class="text-end">
+                                ₦{{ item.total|floatformat:2 }}
+                            </td>
+
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="3" class="text-center text-muted">
+                                No tests found
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <!-- ================= PAYMENT SUMMARY ================= -->
+            <h6 class="fw-bold text-success mb-3">
+                💳 Payment Summary
+            </h6>
+
+            <table class="table table-sm receipt-table">
+
+                <tr class="summary-row">
+                    <th>Total Bill</th>
+                    <td>
+                        ₦{{ total_amount|floatformat:2 }}
+                    </td>
+                </tr>
+
+                <tr class="summary-row">
+                    <th>Discount</th>
+                    <td class="discount-text">
+                        - ₦{{ discount|floatformat:2 }}
+                    </td>
+                </tr>
+
+                <tr class="summary-row">
+                    <th>Bill After Discount</th>
+                    <td class="text-primary fw-bold">
+                        ₦{{ discounted_total|floatformat:2 }}
+                    </td>
+                </tr>
+
+                <tr class="summary-row">
+                    <th>This Payment</th>
+                    <td class="paid-text">
+                        ₦{{ payment.amount|floatformat:2 }}
+                    </td>
+                </tr>
+
+                <tr class="summary-row">
+                    <th>Total Paid</th>
+                    <td class="paid-text">
+                        ₦{{ total_paid|floatformat:2 }}
+                    </td>
+                </tr>
+
+                <tr class="summary-row">
+                    <th>Remaining Balance</th>
+
+                    {% if balance > 0 %}
+                        <td class="balance-text">
+                            ₦{{ balance|floatformat:2 }}
+                        </td>
+                    {% else %}
+                        <td class="paid-text">
+                            ₦0.00
+                        </td>
+                    {% endif %}
+                </tr>
+
+                <tr class="summary-row">
+                    <th>Status</th>
+                    <td>
+
+                        {% if payment_status == "Paid" %}
+
+                            <span class="badge bg-success">
+                                {{ payment_status }}
+                            </span>
+
+                        {% elif payment_status == "Partially Paid" %}
+
+                            <span class="badge bg-warning text-dark">
+                                {{ payment_status }}
+                            </span>
+
+                        {% else %}
+
+                            <span class="badge bg-danger">
+                                {{ payment_status }}
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+                </tr>
+
+                <tr>
+                    <th>Received By</th>
+                    <td>
+                        {{ payment.received_by.username }}
+                    </td>
+                </tr>
+
+            </table>
+
+            <hr>
+
+            <!-- ================= FOOTER ================= -->
+            <div class="receipt-footer">
+
+                <small>
+                    Thank you for choosing
+                    AJ Medical Services
+                </small>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,336 @@
+{% extends "base.html" %}
+{% block title %}All Test Orders{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4 mb-5">
+
+    <!-- ================= PAGE HEADER ================= -->
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <h3 class="fw-bold">
+            🧪 All Test Orders
+        </h3>
+
+        <a href="{% url 'dashboard' %}"
+           class="btn btn-secondary">
+
+            ← Back to Dashboard
+
+        </a>
+
+    </div>
+
+    <!-- ================= TABLE CARD ================= -->
+
+    <div class="card shadow border-0 rounded-4">
+
+        <div class="card-body p-0">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle mb-0">
+
+                    <!-- ================= TABLE HEAD ================= -->
+
+                    <thead class="table-success">
+
+                        <tr>
+
+                            <th>Order #</th>
+
+                            <th>Patient</th>
+
+                            <th>Tests</th>
+
+                            <th>Payment</th>
+
+                            <th>Status</th>
+
+                            <th>Action</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <!-- ================= TABLE BODY ================= -->
+
+                    <tbody>
+
+                    {% for order in orders %}
+
+                    <tr>
+
+                        <!-- ORDER ID -->
+
+                        <td>
+
+                            <strong>
+                                #{{ order.id }}
+                            </strong>
+
+                        </td>
+
+                        <!-- PATIENT -->
+
+                        <td>
+
+                            <strong>
+                                {{ order.patient.patient_id }}
+                            </strong>
+
+                            <br>
+
+                            <small class="text-muted">
+
+                                {{ order.patient.first_name }}
+                                {{ order.patient.last_name }}
+
+                            </small>
+
+                        </td>
+
+                        <!-- TEST COUNT -->
+
+                        <td>
+
+                            <span class="badge bg-light text-dark">
+
+                                {{ order.order_tests.count }} Tests
+
+                            </span>
+
+                        </td>
+
+                        <!-- PAYMENT STATUS -->
+
+                        <td>
+
+                            {% if order.payment_status == "Paid" %}
+
+                                <span class="badge bg-success">
+
+                                    Paid
+
+                                </span>
+
+                            {% elif order.payment_status == "Partially Paid" %}
+
+                                <span class="badge bg-warning text-dark">
+
+                                    Partial
+
+                                </span>
+
+                            {% else %}
+
+                                <span class="badge bg-danger">
+
+                                    Unpaid
+
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <!-- ORDER STATUS -->
+
+                        <td>
+
+                            {% if order.status == "collected" %}
+
+                                <span class="badge bg-primary">
+
+                                    Collected
+
+                                </span>
+
+                            {% elif order.status == "processing" %}
+
+                                <span class="badge bg-warning text-dark">
+
+                                    Processing
+
+                                </span>
+
+                            {% elif order.status == "awaiting_approval" %}
+
+                                <span class="badge bg-info text-dark">
+
+                                    Awaiting Approval
+
+                                </span>
+
+                            {% elif order.status == "approved" %}
+
+                                <span class="badge bg-success">
+
+                                    Approved
+
+                                </span>
+
+                            {% else %}
+
+                                <span class="badge bg-secondary">
+
+                                    {{ order.status }}
+
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <!-- ACTION -->
+
+                        <td>
+
+                            {% if order.total_paid > 0 %}
+
+                                <a href="{% url 'enter_results' order.id %}"
+                                   class="btn btn-sm btn-success">
+
+                                    Process
+
+                                </a>
+
+                            {% else %}
+
+                                <button class="btn btn-sm btn-secondary"
+                                        disabled>
+
+                                    Awaiting Payment
+
+                                </button>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <!-- EMPTY STATE -->
+
+                    <tr>
+
+                        <td colspan="6"
+                            class="text-center p-5 text-muted">
+
+                            No orders found.
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ================= PAGINATION ================= -->
+
+    {% if orders.has_other_pages %}
+
+    <div class="d-flex justify-content-between align-items-center mt-4">
+
+        <div class="text-muted small">
+
+            Page {{ orders.number }}
+            of
+            {{ orders.paginator.num_pages }}
+
+        </div>
+
+        <nav>
+
+            <ul class="pagination pagination-sm mb-0">
+
+                <!-- PREVIOUS -->
+
+                {% if orders.has_previous %}
+
+                <li class="page-item">
+
+                    <a class="page-link"
+                       href="?page={{ orders.previous_page_number }}">
+
+                        Previous
+
+                    </a>
+
+                </li>
+
+                {% endif %}
+
+                <!-- PAGE NUMBERS -->
+
+                {% for num in orders.paginator.page_range %}
+
+                    {% if orders.number == num %}
+
+                        <li class="page-item active">
+
+                            <span class="page-link">
+
+                                {{ num }}
+
+                            </span>
+
+                        </li>
+
+                    {% elif num > orders.number|add:'-3' and num < orders.number|add:'3' %}
+
+                        <li class="page-item">
+
+                            <a class="page-link"
+                               href="?page={{ num }}">
+
+                                {{ num }}
+
+                            </a>
+
+                        </li>
+
+                    {% endif %}
+
+                {% endfor %}
+
+                <!-- NEXT -->
+
+                {% if orders.has_next %}
+
+                <li class="page-item">
+
+                    <a class="page-link"
+                       href="?page={{ orders.next_page_number }}">
+
+                        Next
+
+                    </a>
+
+                </li>
+
+                {% endif %}
+
+            </ul>
+
+        </nav>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

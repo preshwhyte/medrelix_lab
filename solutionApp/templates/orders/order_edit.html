@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+{% block title %}Edit Test Order{% endblock %}
+
+{% block extra_css %}
+
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+<style>
+
+/* ================= HERO ================= */
+
+.edit-hero{
+    background:linear-gradient(135deg,rgba(0,120,80,0.9),rgba(13,110,253,0.9));
+    color:white;
+    padding:40px 0;
+    text-align:center;
+    border-radius:0 0 30px 30px;
+}
+
+/* ================= CARD ================= */
+
+.edit-card{
+    border-radius:20px;
+    margin-top:-30px;
+    border:none;
+    box-shadow:0 4px 15px rgba(0,0,0,0.1);
+}
+
+/* ================= BUTTON ================= */
+
+.save-btn{
+    background:linear-gradient(135deg,#198754,#0d6efd);
+    border:none;
+    padding:12px;
+    font-weight:600;
+    border-radius:12px;
+    color:white;
+    width:100%;
+}
+
+/* ================= SELECT2 ================= */
+
+.select2-container--default .select2-selection--multiple{
+    border-radius:12px;
+    border:1px solid #198754;
+    padding:6px;
+    min-height:48px;
+}
+
+.select2-container--default .select2-selection__choice{
+    background:linear-gradient(135deg,#198754,#0d6efd);
+    color:white;
+    border:none;
+    border-radius:20px;
+    padding:4px 10px;
+}
+
+</style>
+
+{% endblock %}
+
+{% block content %}
+
+<!-- ================= HERO ================= -->
+
+<div class="edit-hero">
+
+    <h3>✏ Edit Test Order</h3>
+
+    <p class="mb-0">
+        Order #{{ order.id }}
+    </p>
+
+</div>
+
+<div class="container py-4">
+
+    <div class="col-lg-8 mx-auto">
+
+        <div class="card edit-card">
+
+            <div class="card-body p-4">
+
+                <p>
+                    <strong>Patient:</strong>
+                    {{ order.patient.first_name }}
+                    {{ order.patient.last_name }}
+                </p>
+
+                <form method="POST">
+
+                    {% csrf_token %}
+
+                    <h6 class="text-success mb-3">
+                        🧪 Update Tests
+                    </h6>
+
+                    <!-- ================= TEST SELECT ================= -->
+
+                    <select name="tests"
+                            class="form-control searchable-tests"
+                            multiple required>
+
+                        {% for group_name, choices in form.tests.field.choices %}
+
+                            <optgroup label="{{ group_name }}">
+
+                                {% for value, label in choices %}
+
+                                    <option value="{{ value }}"
+
+                                        {% for ot in order.order_tests.all %}
+                                            {% if ot.test.id == value %}
+                                                selected
+                                            {% endif %}
+                                        {% endfor %}
+
+                                    >
+                                        {{ label }}
+                                    </option>
+
+                                {% endfor %}
+
+                            </optgroup>
+
+                        {% endfor %}
+
+                    </select>
+
+                    <button type="submit"
+                            class="save-btn mt-4">
+
+                        💾 Save Changes
+
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+<script>
+
+$(document).ready(function(){
+
+    $('.searchable-tests').select2({
+        placeholder: "Search and update tests",
+        width: "100%"
+    });
+
+});
+
+</script>
+
+{% endblock %}

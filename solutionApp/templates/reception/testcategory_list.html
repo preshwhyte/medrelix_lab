@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block title %}Test Categories{% endblock %}
+
+{% block content %}
+
+<!-- ================= HERO ================= -->
+
+<div class="category-hero">
+    <div class="container text-center">
+        <h3>Test Categories</h3>
+        <p class="opacity-75">
+            Manage laboratory test categories efficiently
+        </p>
+    </div>
+</div>
+
+
+<!-- ================= CONTENT ================= -->
+
+<div class="container" style="margin-top:-40px;">
+
+    <div class="card shadow-lg border-0 rounded-4">
+        <div class="card-body p-4">
+
+            <!-- Header + Button -->
+            <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+
+                <h5 class="fw-bold mb-0">
+                    📂 Categories List
+                </h5>
+
+                <a href="{% url 'testcategory_create' %}"
+                   class="btn btn-success rounded-3 px-4">
+                    ➕ Add New Category
+                </a>
+
+            </div>
+
+            <!-- ================= TABLE ================= -->
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th width="80">#</th>
+                            <th>Name</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for category in categories %}
+
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+
+                            <td class="fw-semibold">
+                                {{ category.name }}
+                            </td>
+                        </tr>
+
+                        {% empty %}
+
+                        <tr>
+                            <td colspan="2" class="text-center py-4 text-muted">
+                                No categories found.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

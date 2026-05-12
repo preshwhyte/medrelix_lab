@@ -1,0 +1,431 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h3 class="mb-4">Enter Results - Order #{{ order.id }}</h3>
+
+<form method="POST">
+    {% csrf_token %}
+
+    {% regroup order_tests by parent_panel as grouped_tests %}
+
+    {% for group in grouped_tests %}
+
+        {% if group.grouper %}
+            <h5 class="mt-4 text-primary">
+                {{ group.grouper.name }}
+            </h5>
+        {% else %}
+            <h5 class="mt-4">
+                Single Tests
+            </h5>
+        {% endif %}
+
+        <div class="table-responsive">
+            <table class="table table-bordered align-middle">
+
+                <thead class="table-light">
+                    <tr>
+                        <th style="width:30%">Test</th>
+                        <th style="width:30%">Reference Range</th>
+                        <th style="width:40%">Result</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                {% for ot in group.list %}
+                <tr>
+
+                    <td class="ps-4">
+                        {{ ot.test.name }}
+                    </td>
+
+                    <td>
+                        {{ ot.reference_range }}
+                    </td>
+
+                    <td>
+
+                        <!-- ========================= -->
+                        <!-- 🧪 MCS TEST -->
+                        <!-- ========================= -->
+                        {% if 'mcs' in ot.test.name|lower %}
+
+                            {% if 'urethral swab' not in ot.test.name|lower and 'ear swab' not in ot.test.name|lower %}
+                                <div class="mb-2">
+                                    <label>Pus Cells</label>
+                                    <input type="text" name="pus_{{ ot.id }}" class="form-control"
+                                           value="{{ ot.microscopy.pus_cells|default:'' }}">
+                                </div>
+
+                                <div class="mb-2">
+                                    <label>RBC</label>
+                                    <input type="text" name="rbc_{{ ot.id }}" class="form-control"
+                                           value="{{ ot.microscopy.rbc|default:'' }}">
+                                </div>
+
+                                <div class="mb-2">
+                                    <label>Epithelial Cells</label>
+                                    <input type="text" name="epi_{{ ot.id }}" class="form-control"
+                                           value="{{ ot.microscopy.epithelial_cells|default:'' }}">
+                                </div>
+
+                                <div class="mb-2">
+                                    <label>Casts</label>
+                                    <input type="text" name="casts_{{ ot.id }}" class="form-control"
+                                           value="{{ ot.microscopy.casts|default:'' }}">
+                                </div>
+
+                                <div class="mb-2">
+                                    <label>Crystals</label>
+                                    <input type="text" name="crystals_{{ ot.id }}" class="form-control"
+                                           value="{{ ot.microscopy.crystals|default:'' }}">
+                                </div>
+
+                                <div class="mb-2">
+                                    <label>Yeast Cells</label>
+                                    <input type="text" name="yeast_{{ ot.id }}" class="form-control"
+                                           value="{{ ot.microscopy.yeast_cells|default:'' }}">
+                                </div>
+
+                                <div class="mb-2">
+                                    <label>Gram Reaction</label>
+                                    <input type="text" name="gram_{{ ot.id }}" class="form-control"
+                                           value="{{ ot.microscopy.gram_reaction|default:'' }}">
+                                </div>
+                            {% endif %}
+
+                            {% if 'urine' in ot.test.name|lower or 'semen' in ot.test.name|lower %}
+                                <div class="mb-2">
+                                    <label>Appearance</label>
+                                    <input type="text" name="appearance_{{ ot.id }}" class="form-control"
+                                           value="{{ ot.macroscopy.appearance|default:'' }}">
+                                </div>
+
+                                <div class="mb-2">
+                                    <label>Color</label>
+                                    <input type="text" name="color_{{ ot.id }}" class="form-control"
+                                           value="{{ ot.macroscopy.color|default:'' }}">
+                                </div>
+
+                                <div class="mb-2">
+                                    <label>Turbidity</label>
+                                    <input type="text" name="turbidity_{{ ot.id }}" class="form-control"
+                                           value="{{ ot.macroscopy.turbidity|default:'' }}">
+                                </div>
+                            {% endif %}
+
+                            <div class="mb-2">
+                                <label>Organism</label>
+                                <textarea name="organism_{{ ot.id }}" class="form-control richtext" rows="2">
+{{ ot.culture.organism|default:'' }}
+                                </textarea>
+                            </div>
+
+                            <div class="mb-2">
+                                <label>Growth</label>
+                                <textarea name="growth_{{ ot.id }}" class="form-control richtext" rows="2">
+{{ ot.culture.growth|default:'' }}
+                                </textarea>
+                            </div>
+
+                            <table class="table table-sm table-bordered mt-2">
+                                <tr>
+                                    <th>Antibiotic</th>
+                                    <th>Result</th>
+                                </tr>
+
+                                {% for ab in antibiotics_list %}
+                                <tr>
+                                    <td>{{ ab }}</td>
+                                    <td>
+                                        <select name="{{ ab }}_{{ ot.id }}" class="form-select">
+                                            <option value="">--</option>
+                                            <option value="S">S</option>
+                                            <option value="R">R</option>
+                                            <option value="I">I</option>
+                                        </select>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </table>
+
+                        <!-- ========================= -->
+                        <!-- 🧪 WIDAL TEST -->
+                        <!-- ========================= -->
+                        {% elif 'widal' in ot.test.name|lower %}
+
+                            <table class="table table-bordered">
+                                <tr>
+                                    <th>Organism</th>
+                                    <th>O</th>
+                                    <th>H</th>
+                                </tr>
+
+                                <tr>
+                                    <td>Salmonella typhi</td>
+                                    <td><input type="text" name="typhi_o_{{ ot.id }}" class="form-control"
+                                               value="{{ ot.widal_result.s_typhi_o|default:'' }}"></td>
+                                    <td><input type="text" name="typhi_h_{{ ot.id }}" class="form-control"
+                                               value="{{ ot.widal_result.s_typhi_h|default:'' }}"></td>
+                                </tr>
+
+                                <tr>
+                                    <td>Salmonella paratyphi A</td>
+                                    <td><input type="text" name="para_a_o_{{ ot.id }}" class="form-control"
+                                               value="{{ ot.widal_result.s_paratyphi_a_o|default:'' }}"></td>
+                                    <td><input type="text" name="para_a_h_{{ ot.id }}" class="form-control"
+                                               value="{{ ot.widal_result.s_paratyphi_a_h|default:'' }}"></td>
+                                </tr>
+
+                                <tr>
+                                    <td>Salmonella paratyphi B</td>
+                                    <td><input type="text" name="para_b_o_{{ ot.id }}" class="form-control"
+                                               value="{{ ot.widal_result.s_paratyphi_b_o|default:'' }}"></td>
+                                    <td><input type="text" name="para_b_h_{{ ot.id }}" class="form-control"
+                                               value="{{ ot.widal_result.s_paratyphi_b_h|default:'' }}"></td>
+                                </tr>
+
+                                <tr>
+                                    <td>Salmonella paratyphi C</td>
+                                    <td><input type="text" name="para_c_o_{{ ot.id }}" class="form-control"
+                                               value="{{ ot.widal_result.s_paratyphi_c_o|default:'' }}"></td>
+                                    <td><input type="text" name="para_c_h_{{ ot.id }}" class="form-control"
+                                               value="{{ ot.widal_result.s_paratyphi_c_h|default:'' }}"></td>
+                                </tr>
+                            </table>
+
+                            <!-- COMMENT -->
+                            <div class="mt-2">
+                                <label><strong>Comment</strong></label>
+                                <textarea name="comment_{{ ot.id }}" class="form-control richtext" rows="2">
+{{ ot.widal_result.comment|default:'' }}
+                                </textarea>
+                            </div>
+
+                        <!-- ========================= -->
+                        <!-- 🧪 SEMEN ANALYSIS -->
+                        <!-- ========================= -->
+                        {% elif 'semen analysis' in ot.test.name|lower %}
+
+                            <div class="row">
+
+                                <div class="col-md-6 mb-2">
+                                    <label>Days of Abstinence</label>
+                                    <input type="text"
+                                           name="days_of_abstinence_{{ ot.id }}"
+                                           class="form-control"
+                                           value="{{ ot.semen_analysis.days_of_abstinence|default:'' }}">
+                                </div>
+
+                                <div class="col-md-6 mb-2">
+                                    <label>Method of Production</label>
+                                    <input type="text"
+                                           name="method_of_production_{{ ot.id }}"
+                                           class="form-control"
+                                           value="{{ ot.semen_analysis.method_of_production|default:'' }}">
+                                </div>
+
+                                <div class="col-md-4 mb-2">
+                                    <label>Time of Production</label>
+                                    <input type="text"
+                                           name="time_of_production_{{ ot.id }}"
+                                           class="form-control"
+                                           value="{{ ot.semen_analysis.time_of_production|default:'' }}">
+                                </div>
+
+                                <div class="col-md-4 mb-2">
+                                    <label>Time Received</label>
+                                    <input type="text"
+                                           name="time_received_{{ ot.id }}"
+                                           class="form-control"
+                                           value="{{ ot.semen_analysis.time_received|default:'' }}">
+                                </div>
+
+                                <div class="col-md-4 mb-2">
+                                    <label>Time Processed</label>
+                                    <input type="text"
+                                           name="time_processed_{{ ot.id }}"
+                                           class="form-control"
+                                           value="{{ ot.semen_analysis.time_processed|default:'' }}">
+                                </div>
+
+                                <div class="col-md-4 mb-2">
+                                    <label>Volume</label>
+                                    <input type="text"
+                                           name="volume_{{ ot.id }}"
+                                           class="form-control"
+                                           value="{{ ot.semen_analysis.volume|default:'' }}">
+                                </div>
+
+                                <div class="col-md-4 mb-2">
+                                    <label>Colour</label>
+                                    <input type="text"
+                                           name="colour_{{ ot.id }}"
+                                           class="form-control"
+                                           value="{{ ot.semen_analysis.colour|default:'' }}">
+                                </div>
+
+                                <div class="col-md-4 mb-2">
+                                    <label>pH</label>
+                                    <input type="text"
+                                           name="ph_{{ ot.id }}"
+                                           class="form-control"
+                                           value="{{ ot.semen_analysis.ph|default:'' }}">
+                                </div>
+
+                                <div class="col-md-6 mb-2">
+                                    <label>Viscosity</label>
+                                    <input type="text"
+                                           name="viscosity_{{ ot.id }}"
+                                           class="form-control"
+                                           value="{{ ot.semen_analysis.viscosity|default:'' }}">
+                                </div>
+
+                                <div class="col-md-6 mb-2">
+                                    <label>Liquefaction Time</label>
+                                    <input type="text"
+                                           name="liquefaction_time_{{ ot.id }}"
+                                           class="form-control"
+                                           value="{{ ot.semen_analysis.liquefaction_time|default:'' }}">
+                                </div>
+
+                                <div class="col-md-3 mb-2">
+                                    <label>Pus Cells</label>
+                                    <input type="text"
+                                           name="pus_cells_{{ ot.id }}"
+                                           class="form-control"
+                                           value="{{ ot.semen_analysis.pus_cells|default:'' }}">
+                                </div>
+
+                                <div class="col-md-3 mb-2">
+                                    <label>Yeast Cells</label>
+                                    <input type="text"
+                                           name="yeast_cells_{{ ot.id }}"
+                                           class="form-control"
+                                           value="{{ ot.semen_analysis.yeast_cells|default:'' }}">
+                                </div>
+
+                                <div class="col-md-3 mb-2">
+                                    <label>Epithelial Cells</label>
+                                    <input type="text"
+                                           name="epithelial_cells_{{ ot.id }}"
+                                           class="form-control"
+                                           value="{{ ot.semen_analysis.epithelial_cells|default:'' }}">
+                                </div>
+
+                                <div class="col-md-3 mb-2">
+                                    <label>RBC</label>
+                                    <input type="text"
+                                           name="rbc_{{ ot.id }}"
+                                           class="form-control"
+                                           value="{{ ot.semen_analysis.rbc|default:'' }}">
+                                </div>
+
+                                <div class="col-md-6 mb-2">
+                                    <label>Sperm Cell Concentration</label>
+                                    <input type="text"
+                                           name="sperm_concentration_{{ ot.id }}"
+                                           class="form-control"
+                                           value="{{ ot.semen_analysis.sperm_cell_concentration|default:'' }}">
+                                </div>
+
+                                <div class="col-md-6 mb-2">
+                                    <label>Total Sperm Cell Count</label>
+                                    <input type="text"
+                                           name="total_sperm_count_{{ ot.id }}"
+                                           class="form-control"
+                                           value="{{ ot.semen_analysis.total_sperm_cell_count|default:'' }}">
+                                </div>
+
+                                <div class="col-md-4 mb-2">
+                                    <label>Active Motility</label>
+                                    <input type="text"
+                                           name="motility_active_{{ ot.id }}"
+                                           class="form-control"
+                                           value="{{ ot.semen_analysis.motility_active|default:'' }}">
+                                </div>
+
+                                <div class="col-md-4 mb-2">
+                                    <label>Sluggish Motility</label>
+                                    <input type="text"
+                                           name="motility_sluggish_{{ ot.id }}"
+                                           class="form-control"
+                                           value="{{ ot.semen_analysis.motility_sluggish|default:'' }}">
+                                </div>
+
+                                <div class="col-md-4 mb-2">
+                                    <label>Non-Motile</label>
+                                    <input type="text"
+                                           name="motility_non_motile_{{ ot.id }}"
+                                           class="form-control"
+                                           value="{{ ot.semen_analysis.motility_non_motile|default:'' }}">
+                                </div>
+
+                                <div class="col-md-12 mb-2">
+                                    <label>Normal Morphology</label>
+                                    <input type="text"
+                                           name="morphology_normal_{{ ot.id }}"
+                                           class="form-control"
+                                           value="{{ ot.semen_analysis.morphology_normal|default:'' }}">
+                                </div>
+
+                                <div class="col-md-12 mb-2">
+                                    <label>Comment</label>
+                                    <textarea name="comment_{{ ot.id }}"
+                                              class="form-control richtext"
+                                              rows="3">{{ ot.semen_analysis.comment|default:'' }}</textarea>
+                                </div>
+
+                            </div>
+
+                        <!-- ========================= -->
+                        <!-- 🧪 NORMAL TEST -->
+                        <!-- ========================= -->
+                        {% else %}
+
+                            <div class="input-group">
+                                <input type="text"
+                                       name="result_{{ ot.id }}"
+                                       class="form-control"
+                                       value="{{ ot.result|default:'' }}">
+
+                                {% if ot.unit %}
+                                <span class="input-group-text">
+                                    {{ ot.unit }}
+                                </span>
+                                {% endif %}
+                            </div>
+
+                        {% endif %}
+
+                    </td>
+                </tr>
+                {% endfor %}
+
+                </tbody>
+            </table>
+        </div>
+
+    {% endfor %}
+
+    <button type="submit" class="btn btn-success">
+        Save Results
+    </button>
+
+</form>
+
+<script src="https://cdn.jsdelivr.net/npm/tinymce@6/tinymce.min.js"></script>
+
+<script>
+tinymce.init({
+    selector: '.richtext',
+    height: 150,
+    menubar: false,
+    plugins: 'lists link',
+    toolbar: 'bold italic underline | bullist numlist | link',
+    branding: false
+});
+</script>
+
+{% endblock %}

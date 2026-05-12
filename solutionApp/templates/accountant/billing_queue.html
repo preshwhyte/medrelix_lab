@@ -1,0 +1,251 @@
+{% extends 'base.html' %}
+{% block title %}Test Billing Queue{% endblock %}
+
+{% block extra_css %}
+<style>
+
+/* ================= HERO ================= */
+
+.billing-hero {
+    background: linear-gradient(135deg,#198754,#0d6efd);
+    color: white;
+    padding: 50px 0;
+    text-align: center;
+    border-radius: 0 0 40px 40px;
+}
+
+.billing-hero h3 {
+    font-weight: 700;
+}
+
+/* ================= CARD ================= */
+
+.billing-card {
+    border-radius: 20px;
+    border: none;
+    margin-top: -35px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+}
+
+/* ================= TABLE ================= */
+
+.table-custom thead {
+    background: #198754;
+    color: white;
+}
+
+.table-custom tbody tr:hover {
+    background: #f0f9f4;
+    transition: 0.2s ease;
+}
+
+.table-custom td,
+.table-custom th {
+    vertical-align: middle;
+}
+
+/* ================= STATUS BADGES ================= */
+
+.badge-paid {
+    background: #198754;
+    color: white;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+}
+
+.badge-partial {
+    background: #ffc107;
+    color: black;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+}
+
+.badge-unpaid {
+    background: #dc3545;
+    color: white;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+}
+
+/* ================= BUTTON ================= */
+
+.pay-btn {
+    border-radius: 10px;
+    font-size: 0.75rem;
+    padding: 6px 12px;
+}
+
+/* ================= PAGINATION ================= */
+
+.pagination .page-link {
+    border-radius: 10px;
+    margin: 0 3px;
+}
+
+.pagination .active .page-link {
+    background: #198754;
+    border-color: #198754;
+}
+
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<!-- ================= HERO ================= -->
+
+<div class="billing-hero">
+    <h3>💰 Test Billing Queue</h3>
+    <p class="opacity-75">
+        Manage payments, track balances and process outstanding orders.
+    </p>
+</div>
+
+
+<div class="container">
+
+    <div class="card billing-card">
+        <div class="card-body p-4">
+
+            <!-- ================= TABLE ================= -->
+
+            <div class="table-responsive">
+                <table class="table table-hover table-custom align-middle">
+
+                    <thead>
+                        <tr>
+                            <th>Order</th>
+                            <th>Patient</th>
+                            <th>Total</th>
+                            <th>Paid</th>
+                            <th>Balance</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                    {% for order in orders %}
+                        <tr>
+                            <td class="fw-bold">#{{ order.id }}</td>
+
+                            <td>
+                                {{ order.patient.patient_id }} <br>
+                                <small class="text-muted">
+                                    {{ order.patient.first_name }}
+                                    {{ order.patient.last_name }}
+                                </small>
+                            </td>
+
+                            <td class="fw-bold text-success">
+                                ₦{{ order.total_amount|floatformat:2 }}
+                            </td>
+
+                            <td>
+                                ₦{{ order.total_paid|floatformat:2 }}
+                            </td>
+
+                            <td class="fw-bold text-danger">
+                                ₦{{ order.balance|floatformat:2 }}
+                            </td>
+
+                            <td>
+                                {% if order.payment_status == "Paid" %}
+                                    <span class="badge-paid">
+                                        {{ order.payment_status }}
+                                    </span>
+
+                                {% elif order.payment_status == "Partially Paid" %}
+                                    <span class="badge-partial">
+                                        {{ order.payment_status }}
+                                    </span>
+
+                                {% else %}
+                                    <span class="badge-unpaid">
+                                        {{ order.payment_status }}
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if order.balance > 0 %}
+                                    <a href="{% url 'make_payment' order.id %}"
+                                       class="btn btn-primary btn-sm pay-btn">
+                                        💳 Pay
+                                    </a>
+                                {% else %}
+                                    <span class="text-success fw-bold">
+                                        ✔ Paid
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+                            <td colspan="7"
+                                class="text-center text-muted py-4">
+                                No billing records found.
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ================= PAGINATION ================= -->
+
+            {% if orders.has_other_pages %}
+            <nav class="mt-4">
+                <ul class="pagination justify-content-center">
+
+                    {% if orders.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link"
+                               href="?page={{ orders.previous_page_number }}">
+                                Previous
+                            </a>
+                        </li>
+                    {% endif %}
+
+                    {% for num in orders.paginator.page_range %}
+                        {% if num >= orders.number|add:-2 and num <= orders.number|add:2 %}
+
+                            <li class="page-item {% if orders.number == num %}active{% endif %}">
+                                <a class="page-link"
+                                   href="?page={{ num }}">
+                                    {{ num }}
+                                </a>
+                            </li>
+
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if orders.has_next %}
+                        <li class="page-item">
+                            <a class="page-link"
+                               href="?page={{ orders.next_page_number }}">
+                                Next
+                            </a>
+                        </li>
+                    {% endif %}
+
+                </ul>
+            </nav>
+            {% endif %}
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}
