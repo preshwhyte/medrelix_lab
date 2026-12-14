@@ -1,542 +1,1138 @@
-{% extends "base.html" %}
-{% block title %}Scientist Dashboard{% endblock %}
+
+{% extends "base2.html" %}
+
+{% block title %}Scientist Dashboard | SOLUTION{% endblock %}
+{% block page_heading %}Scientist Dashboard{% endblock %}
+{% block page_subtitle %}Manage assigned test orders, laboratory processing, result entry and reporting.{% endblock %}
 
 {% block extra_css %}
 <style>
+    .scientist-dashboard {
+        --sd-green: #198754;
+        --sd-green-dark: #0f5132;
+        --sd-text: #263746;
+        --sd-muted: #718096;
+        --sd-border: #e5edf0;
+        color: var(--sd-text);
+    }
 
-/* ================= ROOT THEME ================= */
+    /* TOOLBAR */
 
-:root {
-    --primary-green: #0f5132;
-    --accent-green: #198754;
-    --soft-green: #e9f7ef;
-    --light-bg: #f6fbf8;
-}
+    .sd-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 20px;
+    }
 
-body {
-    background: var(--light-bg);
-}
+    .sd-search {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        width: min(100%, 340px);
+        padding: 10px 13px;
+        background: #fff;
+        border: 1px solid var(--sd-border);
+        border-radius: 11px;
+        color: var(--sd-muted);
+    }
 
-/* ================= HERO WRAPPER ================= */
+    .sd-search input {
+        width: 100%;
+        min-width: 0;
+        border: 0;
+        outline: 0;
+        background: transparent;
+        color: var(--sd-text);
+        font-size: .88rem;
+    }
 
-.scientist-hero-wrapper{
-    width:100vw;
-    position:relative;
-    left:50%;
-    right:50%;
-    margin-left:-50vw;
-    margin-right:-50vw;
-}
+    .sd-actions {
+        display: flex;
+        gap: 9px;
+        flex-wrap: wrap;
+    }
 
-/* ================= HERO ================= */
+    .sd-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 10px 14px;
+        border: 1px solid var(--sd-border);
+        border-radius: 10px;
+        background: #fff;
+        color: var(--sd-text);
+        font-size: .86rem;
+        font-weight: 650;
+        text-decoration: none;
+        transition: .2s ease;
+    }
 
-.scientist-hero {
-    position: relative;
-    padding: 150px 0 130px 0;
-    color: white;
-    overflow: hidden;
-    margin-bottom: 80px;
-}
+    .sd-btn:hover {
+        border-color: var(--sd-green);
+        color: var(--sd-green);
+        transform: translateY(-1px);
+    }
 
-/* HERO BACKGROUND */
+    .sd-btn-primary {
+        background: var(--sd-green);
+        color: #fff;
+        border-color: var(--sd-green);
+    }
 
-.scientist-hero::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: url("https://res.cloudinary.com/deeoaqzok/image/upload/v1772631754/pngtree-modern-laboratory-interior-with-microscope-and-test-tubes-in-blue-tone-image_19839940_m2niyl.webp")
-        no-repeat center center;
-    background-size: cover;
-    transform: scale(1.05);
-    opacity: 1;
-    filter: contrast(1.1) brightness(1.05);
-}
+    .sd-btn-primary:hover {
+        background: var(--sd-green-dark);
+        border-color: var(--sd-green-dark);
+        color: #fff;
+    }
 
-/* HERO OVERLAY */
+    /* WELCOME PANEL */
 
-.scientist-hero::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-        120deg,
-        rgba(15,81,50,0.75),
-        rgba(25,135,84,0.65),
-        rgba(0,105,92,0.65),
-        rgba(13,110,253,0.55)
-    );
-}
+    .sd-welcome {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        overflow: hidden;
+        padding: 25px 28px;
+        margin-bottom: 24px;
+        border-radius: 16px;
+        color: #fff;
+        background: linear-gradient(
+            115deg,
+            #0f5132 0%,
+            #198754 68%,
+            #159b75 100%
+        );
+    }
 
-.hero-content{
-    max-width:1200px;
-    margin:0 auto;
-    padding:0 20px;
-    position: relative;
-    z-index:2;
-}
+    .sd-welcome:after {
+        content: "";
+        position: absolute;
+        width: 210px;
+        height: 210px;
+        right: -50px;
+        top: -100px;
+        border: 25px solid rgba(255,255,255,.07);
+        border-radius: 50%;
+        pointer-events: none;
+    }
 
-/* ================= HERO STATS ================= */
+    .sd-welcome-copy {
+        position: relative;
+        z-index: 1;
+    }
 
-.hero-stats {
-    margin-top: 45px;
-}
+    .sd-welcome h2 {
+        margin: 0 0 8px;
+        font-size: clamp(1.25rem, 2vw, 1.75rem);
+        font-weight: 750;
+    }
 
-.hero-card {
-    backdrop-filter: blur(10px);
-    background: rgba(255,255,255,0.18);
-    border-radius: 20px;
-    padding: 25px;
-    transition: 0.3s ease;
-    border: 1px solid rgba(255,255,255,0.25);
-}
+    .sd-welcome p {
+        max-width: 650px;
+        margin: 0;
+        color: rgba(255,255,255,.88);
+        line-height: 1.6;
+    }
 
-.hero-card:hover {
-    transform: translateY(-6px);
-    background: rgba(255,255,255,0.28);
-}
+    .sd-welcome-date {
+        margin-top: 10px;
+        font-size: .78rem;
+        color: rgba(255,255,255,.78);
+    }
 
-/* ================= METRIC CARDS ================= */
+    .sd-welcome-icon {
+        position: relative;
+        z-index: 1;
+        flex: 0 0 68px;
+        width: 68px;
+        height: 68px;
+        display: grid;
+        place-items: center;
+        border-radius: 20px;
+        background: rgba(255,255,255,.14);
+        font-size: 2rem;
+    }
 
-.metric-card {
-    border: none;
-    border-radius: 22px;
-    padding: 30px;
-    transition: 0.3s ease;
-    background: white;
-    box-shadow: 0 15px 40px rgba(0,0,0,0.06);
-}
+    /* SECTION HEADINGS */
 
-.metric-card:hover {
-    transform: translateY(-8px);
-    box-shadow: 0 25px 60px rgba(0,0,0,0.12);
-}
+    .sd-section {
+        margin-bottom: 25px;
+    }
 
-.metric-icon {
-    width: 55px;
-    height: 55px;
-    border-radius: 14px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 22px;
-    margin-bottom: 15px;
-    background: var(--soft-green);
-    color: var(--accent-green);
-}
+    .sd-section-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 13px;
+    }
 
-/* ================= TABLE ================= */
+    .sd-section-heading h2 {
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 750;
+        color: #203645;
+    }
 
-.dashboard-table {
-    border-radius: 24px;
-    overflow: hidden;
-    background: white;
-    box-shadow: 0 20px 50px rgba(0,0,0,0.06);
-}
+    .sd-section-heading a {
+        color: var(--sd-green);
+        font-size: .82rem;
+        font-weight: 650;
+        text-decoration: none;
+    }
 
-.dashboard-table thead {
-    background: var(--accent-green);
-    color: white;
-}
+    /* STATISTICS */
 
-.dashboard-table tbody tr:hover {
-    background: var(--soft-green);
-    transition: 0.2s;
-}
+    .sd-stat-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+    }
 
-.table th,
-.table td {
-    vertical-align: middle;
-}
+    .sd-stat-card {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        min-width: 0;
+        padding: 17px;
+        background: #fff;
+        border: 1px solid var(--sd-border);
+        border-radius: 14px;
+        transition: .2s ease;
+    }
 
-/* ================= BUTTONS ================= */
+    .sd-stat-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 22px rgba(23,54,75,.06);
+    }
 
-.btn-modern {
-    border-radius: 12px;
-    font-weight: 600;
-    padding: 8px 16px;
-    transition: 0.3s ease;
-}
+    .sd-stat-icon {
+        display: grid;
+        place-items: center;
+        flex: 0 0 44px;
+        width: 44px;
+        height: 44px;
+        border-radius: 13px;
+        font-size: 1.15rem;
+    }
 
-.btn-modern:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 10px 20px rgba(0,0,0,0.15);
-}
+    .sd-stat-icon.green {
+        color: #16794f;
+        background: #e8f7ef;
+    }
 
+    .sd-stat-icon.blue {
+        color: #2469c8;
+        background: #eaf2ff;
+    }
+
+    .sd-stat-icon.orange {
+        color: #bf711e;
+        background: #fff1e4;
+    }
+
+    .sd-stat-icon.purple {
+        color: #7952b3;
+        background: #f1eafe;
+    }
+
+    .sd-stat-label {
+        margin-bottom: 5px;
+        color: var(--sd-muted);
+        font-size: .75rem;
+        line-height: 1.4;
+    }
+
+    .sd-stat-value {
+        margin: 0;
+        color: #203645;
+        font-size: 1.55rem;
+        line-height: 1.1;
+        font-weight: 750;
+        overflow-wrap: anywhere;
+    }
+
+    /* QUICK ACCESS MODULES */
+
+    .sd-module-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 13px;
+    }
+
+    .sd-module {
+        display: block;
+        height: 100%;
+        padding: 18px 15px;
+        background: #fff;
+        border: 1px solid var(--sd-border);
+        border-radius: 14px;
+        color: inherit;
+        text-align: center;
+        text-decoration: none;
+        transition: .2s ease;
+    }
+
+    .sd-module:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 24px rgba(23,54,75,.08);
+        color: inherit;
+        border-color: #cfe6d8;
+    }
+
+    .sd-module-icon {
+        display: grid;
+        place-items: center;
+        width: 47px;
+        height: 47px;
+        margin: 0 auto 11px;
+        border-radius: 14px;
+        background: #e8f7ef;
+        color: var(--sd-green);
+        font-size: 1.3rem;
+    }
+
+    .sd-module h3 {
+        margin: 0 0 6px;
+        font-size: .88rem;
+        font-weight: 750;
+    }
+
+    .sd-module p {
+        margin: 0;
+        color: var(--sd-muted);
+        font-size: .76rem;
+        line-height: 1.5;
+    }
+
+    /* LOWER PANELS */
+
+    .sd-lower-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.55fr) minmax(260px, .85fr);
+        gap: 18px;
+        align-items: start;
+    }
+
+    .sd-panel {
+        min-width: 0;
+        background: #fff;
+        border: 1px solid var(--sd-border);
+        border-radius: 14px;
+        overflow: hidden;
+    }
+
+    .sd-panel-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 16px 18px;
+        border-bottom: 1px solid var(--sd-border);
+    }
+
+    .sd-panel-header h2 {
+        margin: 0;
+        font-size: .95rem;
+        font-weight: 750;
+        color: #203645;
+    }
+
+    .sd-panel-header a {
+        color: var(--sd-green);
+        font-size: .8rem;
+        font-weight: 650;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    /* ORDERS TABLE */
+
+    .sd-table-wrap {
+        overflow-x: auto;
+    }
+
+    .sd-table {
+        width: 100%;
+        min-width: 610px;
+        margin: 0;
+        border-collapse: collapse;
+    }
+
+    .sd-table th {
+        padding: 12px 15px;
+        background: #f7faf8;
+        border-bottom: 1px solid var(--sd-border);
+        color: #687886;
+        font-size: .72rem;
+        font-weight: 750;
+        white-space: nowrap;
+    }
+
+    .sd-table td {
+        padding: 13px 15px;
+        border-bottom: 1px solid #edf1f4;
+        font-size: .81rem;
+        vertical-align: middle;
+    }
+
+    .sd-table tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+    .sd-table tbody tr:hover td {
+        background: #f5fbf7;
+    }
+
+    .sd-order-id {
+        color: var(--sd-green);
+        font-weight: 750;
+    }
+
+    .sd-patient-id {
+        display: block;
+        color: #263746;
+        font-weight: 700;
+    }
+
+    .sd-patient-name {
+        display: block;
+        margin-top: 3px;
+        color: var(--sd-muted);
+        font-size: .73rem;
+    }
+
+    .sd-status {
+        display: inline-block;
+        padding: 5px 9px;
+        border-radius: 20px;
+        font-size: .7rem;
+        font-weight: 750;
+        white-space: nowrap;
+    }
+
+    .sd-status-paid,
+    .sd-status-approved {
+        background: #e8f7ef;
+        color: #16794f;
+    }
+
+    .sd-status-partial,
+    .sd-status-processing {
+        background: #fff1e4;
+        color: #a45b12;
+    }
+
+    .sd-status-unpaid {
+        background: #fdebec;
+        color: #b42332;
+    }
+
+    .sd-status-collected {
+        background: #eaf2ff;
+        color: #2469c8;
+    }
+
+    .sd-status-awaiting {
+        background: #e5f6fa;
+        color: #176b7b;
+    }
+
+    .sd-status-completed {
+        background: #edf0f3;
+        color: #4b5563;
+    }
+
+    .sd-status-default {
+        background: #f0f3f1;
+        color: #536157;
+    }
+
+    .sd-process-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 7px 11px;
+        border: 1px solid var(--sd-green);
+        border-radius: 8px;
+        background: var(--sd-green);
+        color: #fff;
+        font-size: .75rem;
+        font-weight: 700;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: .2s ease;
+    }
+
+    .sd-process-btn:hover {
+        background: var(--sd-green-dark);
+        border-color: var(--sd-green-dark);
+        color: #fff;
+    }
+
+    .sd-process-disabled {
+        display: inline-block;
+        padding: 7px 10px;
+        border-radius: 8px;
+        background: #edf0f3;
+        color: #697586;
+        font-size: .72rem;
+        font-weight: 650;
+        white-space: nowrap;
+    }
+
+    .sd-empty {
+        padding: 28px 15px !important;
+        text-align: center;
+        color: var(--sd-muted);
+    }
+
+    /* WORKFLOW PANEL */
+
+    .sd-workflow {
+        padding: 5px 17px 12px;
+    }
+
+    .sd-quick-link {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        padding: 13px 0;
+        color: inherit;
+        text-decoration: none;
+    }
+
+    .sd-quick-link + .sd-quick-link {
+        border-top: 1px solid #f0f3f5;
+    }
+
+    .sd-quick-link:hover .sd-quick-title {
+        color: var(--sd-green);
+    }
+
+    .sd-quick-icon {
+        display: grid;
+        place-items: center;
+        width: 39px;
+        height: 39px;
+        flex: 0 0 39px;
+        border-radius: 11px;
+        background: #edf7f0;
+        color: var(--sd-green);
+        font-size: 1.05rem;
+    }
+
+    .sd-quick-title {
+        display: block;
+        color: #243a48;
+        font-size: .8rem;
+        font-weight: 750;
+    }
+
+    .sd-quick-desc {
+        display: block;
+        margin-top: 3px;
+        color: var(--sd-muted);
+        font-size: .72rem;
+        line-height: 1.4;
+    }
+
+    .sd-note {
+        padding: 14px;
+        border-radius: 12px;
+        background: #eff8f2;
+        color: #466154;
+        font-size: .78rem;
+        line-height: 1.55;
+    }
+
+    .sd-note strong {
+        display: block;
+        margin-bottom: 4px;
+        color: #1b6340;
+    }
+
+    /* RESPONSIVE */
+
+    @media (max-width: 1100px) {
+        .sd-stat-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .sd-lower-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 767.98px) {
+        .sd-toolbar {
+            align-items: stretch;
+        }
+
+        .sd-search {
+            width: 100%;
+        }
+
+        .sd-actions {
+            width: 100%;
+        }
+
+        .sd-actions .sd-btn-primary {
+            flex: 1;
+        }
+
+        .sd-welcome {
+            padding: 21px 18px;
+        }
+
+        .sd-welcome-icon {
+            flex-basis: 52px;
+            width: 52px;
+            height: 52px;
+            border-radius: 15px;
+            font-size: 1.55rem;
+        }
+
+        .sd-module-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .sd-stat-grid {
+            gap: 10px;
+        }
+
+        .sd-stat-card {
+            padding: 14px;
+        }
+    }
+
+    @media (max-width: 420px) {
+        .sd-module-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .sd-welcome-icon {
+            display: none;
+        }
+
+        .sd-stat-card {
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .sd-stat-icon {
+            flex-basis: 38px;
+            width: 38px;
+            height: 38px;
+        }
+
+        .sd-stat-value {
+            font-size: 1.35rem;
+        }
+    }
 </style>
 {% endblock %}
 
+
 {% block content %}
+<div class="scientist-dashboard">
 
-<!-- ================= HERO ================= -->
+    <!-- TOOLBAR -->
 
-<div class="scientist-hero-wrapper">
+    <div class="sd-toolbar">
 
-    <div class="scientist-hero">
+        <form class="sd-search"
+              role="search"
+              method="get"
+              action="{% url 'scientist_orders' %}">
 
-        <div class="hero-content text-center">
+            <i class="bi bi-search" aria-hidden="true"></i>
 
-            <h1 class="fw-bold display-5">
-                Welcome, {{ user.username }} 🧪
-            </h1>
+            <input
+                type="search"
+                name="q"
+                value="{{ request.GET.q|default:'' }}"
+                placeholder="Search assigned orders..."
+                aria-label="Search assigned orders">
 
-            <p class="opacity-75">
-                Laboratory Control Center — Diagnostics, Processing & Reports
-            </p>
+        </form>
 
-            <p class="small opacity-75">
-                {{ now|date:"l, F j, Y – H:i" }}
-            </p>
+        <div class="sd-actions">
 
-            <!-- ================= HERO STATS ================= -->
+            <a class="sd-btn sd-btn-primary"
+               href="{% url 'scientist_orders' %}">
+                <i class="bi bi-clipboard2-pulse"></i>
+                View Test Orders
+            </a>
 
-            <div class="row justify-content-center hero-stats g-4">
-
-                <div class="col-md-3">
-
-                    <div class="hero-card">
-
-                        <h6>Ready Orders</h6>
-
-                        <h3 class="fw-bold">
-                            {{ total_orders }}
-                        </h3>
-
-                    </div>
-
-                </div>
-
-                <div class="col-md-3">
-
-                    <div class="hero-card">
-
-                        <h6>In Progress</h6>
-
-                        <h3 class="fw-bold">
-                            {{ in_progress_count|default:"0" }}
-                        </h3>
-
-                    </div>
-
-                </div>
-
-                <div class="col-md-3">
-
-                    <div class="hero-card">
-
-                        <h6>Completed Today</h6>
-
-                        <h3 class="fw-bold">
-                            {{ completed_today|default:"0" }}
-                        </h3>
-
-                    </div>
-
-                </div>
-
-            </div>
+            <a class="sd-btn"
+               href="{% url 'result_report_list' %}">
+                <i class="bi bi-file-earmark-medical"></i>
+                View Results
+            </a>
 
         </div>
 
     </div>
 
-</div>
 
-<!-- ================= METRICS ================= -->
+    <!-- WELCOME PANEL -->
 
-<div class="container mb-5">
+    <section class="sd-welcome" aria-labelledby="sd-dashboard-title">
 
-    <div class="row g-4">
+        <div class="sd-welcome-copy">
 
-        <div class="col-md-3">
+            <h2 id="sd-dashboard-title">
+                Good day, {{ user.username|default:"Scientist" }}
+            </h2>
 
-            <div class="metric-card">
+            <p>
+                Welcome to the SOLUTION laboratory workspace. Review assigned
+                test orders, monitor processing progress, and manage laboratory
+                results from one place.
+            </p>
 
-                <div class="metric-icon">📦</div>
-
-                <h6>Total Assigned Orders</h6>
-
-                <h3 class="fw-bold">
-                    {{ total_orders }}
-                </h3>
-
+            <div class="sd-welcome-date">
+                <i class="bi bi-calendar3 me-1"></i>
+                {% now "l, j F Y" %}
             </div>
 
         </div>
 
-        <div class="col-md-3">
+        <div class="sd-welcome-icon" aria-hidden="true">
+            <i class="bi bi-microscope"></i>
+        </div>
 
-            <div class="metric-card">
+    </section>
 
-                <div class="metric-icon">💰</div>
 
-                <h6>Paid Orders</h6>
+    <!-- OVERVIEW -->
 
-                <h3 class="fw-bold">
-                    {{ paid_count|default:"0" }}
-                </h3>
+    <section class="sd-section" aria-labelledby="sd-overview-heading">
 
-            </div>
+        <div class="sd-section-heading">
+
+            <h2 id="sd-overview-heading">
+                Laboratory Overview
+            </h2>
+
+            <a href="{% url 'scientist_orders' %}">
+                View orders <i class="bi bi-arrow-up-right"></i>
+            </a>
 
         </div>
 
-        <div class="col-md-3">
+        <div class="sd-stat-grid">
 
-            <div class="metric-card">
+            <article class="sd-stat-card">
 
-                <div class="metric-icon">⏳</div>
+                <div class="sd-stat-icon green">
+                    <i class="bi bi-inbox-fill"></i>
+                </div>
 
-                <h6>Pending Payment</h6>
+                <div>
+                    <div class="sd-stat-label">
+                        Total Assigned Orders
+                    </div>
 
-                <h3 class="fw-bold">
-                    {{ unpaid_count|default:"0" }}
-                </h3>
+                    <p class="sd-stat-value">
+                        {{ total_orders|default:0 }}
+                    </p>
+                </div>
 
-            </div>
+            </article>
+
+
+            <article class="sd-stat-card">
+
+                <div class="sd-stat-icon blue">
+                    <i class="bi bi-arrow-repeat"></i>
+                </div>
+
+                <div>
+                    <div class="sd-stat-label">
+                        In Progress
+                    </div>
+
+                    <p class="sd-stat-value">
+                        {{ in_progress_count|default:0 }}
+                    </p>
+                </div>
+
+            </article>
+
+
+            <article class="sd-stat-card">
+
+                <div class="sd-stat-icon orange">
+                    <i class="bi bi-wallet2"></i>
+                </div>
+
+                <div>
+                    <div class="sd-stat-label">
+                        Pending Payment
+                    </div>
+
+                    <p class="sd-stat-value">
+                        {{ unpaid_count|default:0 }}
+                    </p>
+                </div>
+
+            </article>
+
+
+            <article class="sd-stat-card">
+
+                <div class="sd-stat-icon purple">
+                    <i class="bi bi-check2-circle"></i>
+                </div>
+
+                <div>
+                    <div class="sd-stat-label">
+                        Completed Today
+                    </div>
+
+                    <p class="sd-stat-value">
+                        {{ completed_today|default:0 }}
+                    </p>
+                </div>
+
+            </article>
 
         </div>
 
-        <div class="col-md-3">
+    </section>
 
-            <div class="metric-card">
 
-                <div class="metric-icon">✔</div>
+    <!-- QUICK ACCESS -->
 
-                <h6>Completed</h6>
+    <section class="sd-section" aria-labelledby="sd-modules-heading">
 
-                <h3 class="fw-bold">
-                    {{ completed_total|default:"0" }}
-                </h3>
+        <div class="sd-section-heading">
+            <h2 id="sd-modules-heading">
+                Quick Access
+            </h2>
+        </div>
 
-            </div>
+        <div class="sd-module-grid">
+
+            <a class="sd-module"
+               href="{% url 'scientist_orders' %}">
+
+                <span class="sd-module-icon">
+                    <i class="bi bi-clipboard2-pulse"></i>
+                </span>
+
+                <h3>Assigned Test Orders</h3>
+
+                <p>
+                    Review patient orders assigned to your laboratory workflow.
+                </p>
+
+            </a>
+
+
+            <a class="sd-module"
+               href="{% url 'result_report_list' %}">
+
+                <span class="sd-module-icon">
+                    <i class="bi bi-file-earmark-medical"></i>
+                </span>
+
+                <h3>Results & Reports</h3>
+
+                <p>
+                    Access laboratory results and available reports.
+                </p>
+
+            </a>
+
+
+            <a class="sd-module"
+               href="{% url 'scientist_orders' %}">
+
+                <span class="sd-module-icon">
+                    <i class="bi bi-hourglass-split"></i>
+                </span>
+
+                <h3>Pending Work</h3>
+
+                <p>
+                    Review orders that require processing or follow-up.
+                </p>
+
+            </a>
 
         </div>
 
-    </div>
+    </section>
 
-</div>
 
-<!-- ================= ORDERS TABLE ================= -->
+    <!-- RECENT ORDERS AND WORKFLOW -->
 
-<div class="container mb-5">
+    <div class="sd-lower-grid">
 
-    <div class="dashboard-table">
+        <!-- RECENT ASSIGNED ORDERS -->
 
-        <!-- HEADER -->
+        <section class="sd-panel"
+                 aria-labelledby="sd-recent-orders-heading">
 
-        <div class="p-4 border-bottom d-flex justify-content-between align-items-center">
+            <div class="sd-panel-header">
 
-            <h5 class="mb-0">
-                Assigned Test Orders
-            </h5>
+                <h2 id="sd-recent-orders-heading">
+                    Assigned Test Orders
+                </h2>
 
-            <div>
+                <a href="{% url 'scientist_orders' %}">
+                    View all <i class="bi bi-arrow-right"></i>
+                </a>
 
-                <a href="{% url 'scientist_orders' %}"
-                   class="btn btn-success btn-modern">
+            </div>
 
-                    View All Orders
+            <div class="sd-table-wrap">
+
+                <table class="sd-table">
+
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Patient</th>
+                            <th>Tests</th>
+                            <th>Payment</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                    {% for order in orders %}
+
+                        <tr>
+
+                            <td class="sd-order-id">
+                                #{{ order.id }}
+                            </td>
+
+                            <td>
+                                <span class="sd-patient-id">
+                                    {{ order.patient.patient_id }}
+                                </span>
+
+                                <span class="sd-patient-name">
+                                    {{ order.patient.first_name }}
+                                    {{ order.patient.last_name }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {{ order.order_tests.count }}
+                            </td>
+
+                            <!-- PAYMENT STATUS -->
+
+                            <td>
+
+                                {% if order.payment_status == "Paid" %}
+
+                                    <span class="sd-status sd-status-paid">
+                                        Paid
+                                    </span>
+
+                                {% elif order.payment_status == "Partially Paid" %}
+
+                                    <span class="sd-status sd-status-partial">
+                                        Partial
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="sd-status sd-status-unpaid">
+                                        Unpaid
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <!-- ORDER STATUS -->
+
+                            <td>
+
+                                {% if order.status == "collected" %}
+
+                                    <span class="sd-status sd-status-collected">
+                                        Collected
+                                    </span>
+
+                                {% elif order.status == "processing" %}
+
+                                    <span class="sd-status sd-status-processing">
+                                        Processing
+                                    </span>
+
+                                {% elif order.status == "awaiting_approval" %}
+
+                                    <span class="sd-status sd-status-awaiting">
+                                        Awaiting Approval
+                                    </span>
+
+                                {% elif order.status == "approved" %}
+
+                                    <span class="sd-status sd-status-approved">
+                                        Approved
+                                    </span>
+
+                                {% elif order.status == "completed" %}
+
+                                    <span class="sd-status sd-status-completed">
+                                        Completed
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="sd-status sd-status-default">
+                                        {{ order.status|title }}
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <!-- ACTION -->
+
+                            <td>
+
+                                {% if order.total_paid > 0 %}
+
+                                    <a href="{% url 'enter_results' order.id %}"
+                                       class="sd-process-btn">
+
+                                        <i class="bi bi-pencil-square"></i>
+                                        Process
+
+                                    </a>
+
+                                {% else %}
+
+                                    <span class="sd-process-disabled"
+                                          title="Payment is required before processing">
+
+                                        <i class="bi bi-lock-fill"></i>
+                                        Awaiting Payment
+
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+                            <td colspan="6" class="sd-empty">
+                                <i class="bi bi-inbox fs-4 d-block mb-2"></i>
+
+                                <strong>No assigned orders found</strong>
+
+                                <div class="mt-1">
+                                    Orders assigned to your workflow will appear here.
+                                </div>
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- WORKFLOW SHORTCUTS -->
+
+        <aside class="sd-panel"
+               aria-label="Laboratory workflow shortcuts">
+
+            <div class="sd-panel-header">
+                <h2>Workflow Shortcuts</h2>
+            </div>
+
+            <div class="sd-workflow">
+
+                <a class="sd-quick-link"
+                   href="{% url 'scientist_orders' %}">
+
+                    <span class="sd-quick-icon">
+                        <i class="bi bi-clipboard2-check"></i>
+                    </span>
+
+                    <span>
+                        <span class="sd-quick-title">
+                            Review test orders
+                        </span>
+
+                        <span class="sd-quick-desc">
+                            Open your assigned order register
+                        </span>
+                    </span>
+
+                    <i class="bi bi-chevron-right ms-auto text-muted"></i>
 
                 </a>
 
-                <a href="{% url 'result_report_list' %}"
-                   class="btn btn-success btn-modern">
 
-                    View Results
+                <a class="sd-quick-link"
+                   href="{% url 'result_report_list' %}">
+
+                    <span class="sd-quick-icon">
+                        <i class="bi bi-file-earmark-medical"></i>
+                    </span>
+
+                    <span>
+                        <span class="sd-quick-title">
+                            Results and reports
+                        </span>
+
+                        <span class="sd-quick-desc">
+                            Review available laboratory reports
+                        </span>
+                    </span>
+
+                    <i class="bi bi-chevron-right ms-auto text-muted"></i>
 
                 </a>
 
+
+                <div class="sd-note mt-3">
+
+                    <strong>
+                        <i class="bi bi-shield-check me-1"></i>
+                        Quality and Accuracy
+                    </strong>
+
+                    Verify patient identifiers, confirm the requested tests,
+                    and follow laboratory procedures when processing results.
+
+                </div>
+
             </div>
 
-        </div>
-
-        <!-- TABLE -->
-
-        <div class="table-responsive">
-
-            <table class="table mb-0">
-
-                <thead>
-
-                    <tr>
-
-                        <th>Order #</th>
-
-                        <th>Patient</th>
-
-                        <th>Tests</th>
-
-                        <th>Payment</th>
-
-                        <th>Status</th>
-
-                        <th>Action</th>
-
-                    </tr>
-
-                </thead>
-
-                <tbody>
-
-                {% for order in orders %}
-
-                <tr>
-
-                    <!-- ORDER -->
-
-                    <td>
-
-                        <strong>
-                            #{{ order.id }}
-                        </strong>
-
-                    </td>
-
-                    <!-- PATIENT -->
-
-                    <td>
-
-                        {{ order.patient.patient_id }}
-
-                        <br>
-
-                        <small class="text-muted">
-
-                            {{ order.patient.first_name }}
-                            {{ order.patient.last_name }}
-
-                        </small>
-
-                    </td>
-
-                    <!-- TEST COUNT -->
-
-                    <td>
-
-                        {{ order.order_tests.count }} Tests
-
-                    </td>
-
-                    <!-- PAYMENT -->
-
-                    <td>
-
-                        {% if order.payment_status == "Paid" %}
-
-                            <span class="badge bg-success">
-                                Paid
-                            </span>
-
-                        {% elif order.payment_status == "Partially Paid" %}
-
-                            <span class="badge bg-warning text-dark">
-                                Partial
-                            </span>
-
-                        {% else %}
-
-                            <span class="badge bg-danger">
-                                Unpaid
-                            </span>
-
-                        {% endif %}
-
-                    </td>
-
-                    <!-- STATUS -->
-
-                    <td>
-
-                        {% if order.status == "collected" %}
-
-                            <span class="badge bg-primary">
-                                Collected
-                            </span>
-
-                        {% elif order.status == "processing" %}
-
-                            <span class="badge bg-warning text-dark">
-                                Processing
-                            </span>
-
-                        {% elif order.status == "awaiting_approval" %}
-
-                            <span class="badge bg-info text-dark">
-                                Awaiting Approval
-                            </span>
-
-                        {% elif order.status == "approved" %}
-
-                            <span class="badge bg-success">
-                                Approved
-                            </span>
-
-                        {% elif order.status == "completed" %}
-
-                            <span class="badge bg-dark">
-                                Completed
-                            </span>
-
-                        {% else %}
-
-                            <span class="badge bg-secondary">
-                                {{ order.status }}
-                            </span>
-
-                        {% endif %}
-
-                    </td>
-
-                    <!-- ACTION -->
-
-                    <td>
-
-                        {% if order.total_paid > 0 %}
-
-                            <a href="{% url 'enter_results' order.id %}"
-                               class="btn btn-sm btn-success btn-modern">
-
-                                Process
-
-                            </a>
-
-                        {% else %}
-
-                            <button class="btn btn-sm btn-secondary btn-modern"
-                                    disabled>
-
-                                Awaiting Payment
-
-                            </button>
-
-                        {% endif %}
-
-                    </td>
-
-                </tr>
-
-                {% empty %}
-
-                <tr>
-
-                    <td colspan="6"
-                        class="text-center p-4">
-
-                        No collected orders found.
-
-                    </td>
-
-                </tr>
-
-                {% endfor %}
-
-                </tbody>
-
-            </table>
-
-        </div>
+        </aside>
 
     </div>
 
 </div>
-
 {% endblock %}

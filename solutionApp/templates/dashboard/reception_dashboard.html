@@ -1,602 +1,301 @@
-{% extends "base.html" %}
+{% extends "base2.html" %}
+
+{% block title %}Reception Dashboard | SOLUTION{% endblock %}
+{% block page_heading %}Reception Dashboard{% endblock %}
+{% block page_subtitle %}Manage patient registration, test orders, billing and daily front-desk activities.{% endblock %}
 
 {% block extra_css %}
 <style>
-
-/* ===================================================== */
-/* ================= DASHBOARD LAYOUT ================== */
-/* ===================================================== */
-
-.dashboard-wrapper{
-    background:#f4f7fb;
-    min-height:100vh;
-}
-
-/* ===================================================== */
-/* ================= HERO SECTION ====================== */
-/* ===================================================== */
-
-.dashboard-hero{
-
-    width:100vw;
-    position:relative;
-    left:50%;
-    right:50%;
-    margin-left:-50vw;
-    margin-right:-50vw;
-
-    padding:90px 0 70px;
-    overflow:hidden;
-    color:white;
-}
-
-/* Background Image */
-
-.dashboard-hero::before{
-    content:"";
-    position:absolute;
-    inset:0;
-    background:
-        url("https://res.cloudinary.com/deeoaqzok/image/upload/v1772628643/102572060-science-concept-background-laboratory-glassware-composition_ydvcxu.jpg")
-        no-repeat center center;
-    background-size:cover;
-    transform:scale(1.03);
-    opacity:0.35;
-}
-
-/* Professional Overlay */
-
-.dashboard-hero::after{
-    content:"";
-    position:absolute;
-    inset:0;
-    background:
-        linear-gradient(
-            135deg,
-            rgba(10,35,66,0.95),
-            rgba(12,97,86,0.92)
-        );
-}
-
-/* Content */
-
-.dashboard-content{
-    position:relative;
-    z-index:2;
-    max-width:1250px;
-    margin:auto;
-    padding:0 20px;
-}
-
-/* ===================================================== */
-/* ================= HERO TEXT ========================= */
-/* ===================================================== */
-
-.dashboard-title{
-    font-size:2.8rem;
-    font-weight:700;
-    letter-spacing:0.4px;
-}
-
-.dashboard-subtitle{
-    color:rgba(255,255,255,0.85);
-    max-width:700px;
-    margin:auto;
-    font-size:1rem;
-}
-
-/* ===================================================== */
-/* ================= BUTTONS =========================== */
-/* ===================================================== */
-
-.action-btn,
-.finance-btn{
-    border-radius:14px;
-    padding:13px 24px;
-    font-weight:600;
-    transition:0.25s ease;
-    border:none;
-    min-width:220px;
-    box-shadow:0 8px 18px rgba(0,0,0,0.12);
-}
-
-.action-btn:hover,
-.finance-btn:hover{
-    transform:translateY(-3px);
-}
-
-/* ===================================================== */
-/* ================= STATISTICS ======================== */
-/* ===================================================== */
-
-.stats-section{
-    margin-top:-40px;
-    position:relative;
-    z-index:5;
-}
-
-.stat-card{
-    border:none;
-    border-radius:22px;
-    background:white;
-    transition:0.3s ease;
-    overflow:hidden;
-    position:relative;
-    box-shadow:0 10px 25px rgba(15,23,42,0.08);
-}
-
-.stat-card:hover{
-    transform:translateY(-6px);
-    box-shadow:0 18px 35px rgba(15,23,42,0.14);
-}
-
-.stat-card .card-body{
-    padding:28px;
-}
-
-.stat-icon{
-    width:58px;
-    height:58px;
-    border-radius:16px;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    font-size:1.4rem;
-    margin-bottom:18px;
-}
-
-.stat-label{
-    color:#6c757d;
-    font-size:0.9rem;
-    margin-bottom:8px;
-}
-
-.stat-value{
-    font-size:2rem;
-    font-weight:700;
-    margin-bottom:0;
-}
-
-.icon-green{
-    background:#eaf8f1;
-    color:#198754;
-}
-
-.icon-blue{
-    background:#edf4ff;
-    color:#0d6efd;
-}
-
-.icon-red{
-    background:#fff0f0;
-    color:#dc3545;
-}
-
-/* ===================================================== */
-/* ================= SECTION HEADINGS ================= */
-/* ===================================================== */
-
-.section-title{
-    font-size:1.2rem;
-    font-weight:700;
-    color:#16324f;
-    margin-bottom:20px;
-}
-
-/* ===================================================== */
-/* ================= MODULE CARDS ====================== */
-/* ===================================================== */
-
-.module-card{
-    border:none;
-    border-radius:20px;
-    background:white;
-    transition:0.28s ease;
-    text-align:center;
-    box-shadow:0 8px 22px rgba(0,0,0,0.05);
-    overflow:hidden;
-    height:100%;
-}
-
-.module-card:hover{
-    transform:translateY(-6px);
-    box-shadow:0 16px 30px rgba(0,0,0,0.1);
-    background:#f9fcff;
-}
-
-.module-card .module-icon{
-    width:70px;
-    height:70px;
-    border-radius:18px;
-    background:#edf6ff;
-    color:#0d6efd;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    margin:auto;
-    font-size:1.7rem;
-}
-
-.module-card h6{
-    font-weight:700;
-    margin-top:18px;
-    color:#16324f;
-}
-
-.module-card p{
-    color:#6c757d;
-    font-size:0.9rem;
-    margin-bottom:0;
-}
-
-/* ===================================================== */
-/* ================= TABLE SECTION ===================== */
-/* ===================================================== */
-
-.table-card{
-    background:white;
-    border:none;
-    border-radius:22px;
-    overflow:hidden;
-    box-shadow:0 8px 24px rgba(0,0,0,0.06);
-}
-
-.dashboard-table{
-    margin-bottom:0;
-}
-
-.dashboard-table thead{
-    background:#16324f;
-    color:white;
-}
-
-.dashboard-table thead th{
-    border:none;
-    padding:16px;
-    font-size:0.9rem;
-    font-weight:600;
-}
-
-.dashboard-table tbody td{
-    padding:16px;
-    vertical-align:middle;
-    border-color:#eef2f7;
-}
-
-.dashboard-table tbody tr{
-    transition:0.2s ease;
-}
-
-.dashboard-table tbody tr:hover{
-    background:#f8fbff;
-}
-
-/* ===================================================== */
-/* ================= STATUS BADGES ===================== */
-/* ===================================================== */
-
-.badge-status{
-    padding:7px 14px;
-    border-radius:30px;
-    font-size:0.78rem;
-    font-weight:600;
-    letter-spacing:0.2px;
-}
-
-/* ===================================================== */
-/* ================= RESPONSIVE ======================== */
-/* ===================================================== */
-
-@media(max-width:768px){
-
-    .dashboard-title{
-        font-size:2rem;
+    .reception-dashboard {
+        --dash-teal: #087f8c;
+        --dash-teal-dark: #075c66;
+        --dash-text: #263746;
+        --dash-muted: #718096;
+        --dash-border: #e5edf0;
+        color: var(--dash-text);
     }
-
-    .action-btn,
-    .finance-btn{
-        width:100%;
+    .rd-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 20px;
     }
-
-    .stat-card .card-body{
-        padding:22px;
+    .rd-search {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        width: min(100%, 340px);
+        padding: 10px 13px;
+        background: #fff;
+        border: 1px solid var(--dash-border);
+        border-radius: 11px;
+        color: var(--dash-muted);
     }
-}
-
+    .rd-search input {
+        width: 100%;
+        min-width: 0;
+        border: 0;
+        outline: 0;
+        background: transparent;
+        color: var(--dash-text);
+        font-size: .88rem;
+    }
+    .rd-actions { display: flex; gap: 9px; flex-wrap: wrap; }
+    .rd-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 10px 14px;
+        border: 1px solid var(--dash-border);
+        border-radius: 10px;
+        background: #fff;
+        color: var(--dash-text);
+        font-size: .86rem;
+        font-weight: 650;
+        text-decoration: none;
+        transition: .2s ease;
+    }
+    .rd-btn:hover { border-color: var(--dash-teal); color: var(--dash-teal); transform: translateY(-1px); }
+    .rd-btn-primary { background: var(--dash-teal); color: #fff; border-color: var(--dash-teal); }
+    .rd-btn-primary:hover { background: var(--dash-teal-dark); border-color: var(--dash-teal-dark); color: #fff; }
+    .rd-welcome {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        overflow: hidden;
+        padding: 25px 28px;
+        margin-bottom: 24px;
+        border-radius: 16px;
+        color: #fff;
+        background: linear-gradient(115deg, #075c66 0%, #087f8c 70%, #159ba0 100%);
+    }
+    .rd-welcome:after {
+        content: "";
+        position: absolute;
+        width: 210px;
+        height: 210px;
+        right: -50px;
+        top: -100px;
+        border: 25px solid rgba(255,255,255,.07);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+    .rd-welcome-copy { position: relative; z-index: 1; }
+    .rd-welcome h2 { margin: 0 0 8px; font-size: clamp(1.25rem, 2vw, 1.75rem); font-weight: 750; }
+    .rd-welcome p { max-width: 650px; margin: 0; color: rgba(255,255,255,.88); line-height: 1.6; }
+    .rd-welcome-icon {
+        position: relative; z-index: 1; flex: 0 0 68px; width: 68px; height: 68px;
+        display: grid; place-items: center; border-radius: 20px;
+        background: rgba(255,255,255,.14); font-size: 2rem;
+    }
+    .rd-section { margin-bottom: 25px; }
+    .rd-section-heading {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 12px; margin-bottom: 13px;
+    }
+    .rd-section-heading h2 { margin: 0; font-size: 1rem; font-weight: 750; color: #203645; }
+    .rd-section-heading a { color: var(--dash-teal); font-size: .82rem; font-weight: 650; text-decoration: none; }
+    .rd-stat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .rd-stat-card {
+        display: flex; align-items: center; gap: 13px; min-width: 0;
+        padding: 17px; background: #fff; border: 1px solid var(--dash-border); border-radius: 14px;
+    }
+    .rd-stat-icon {
+        display: grid; place-items: center; flex: 0 0 44px; width: 44px; height: 44px;
+        border-radius: 13px; font-size: 1.15rem;
+    }
+    .rd-stat-icon.teal { color: #087f8c; background: #e6f7f8; }
+    .rd-stat-icon.blue { color: #2469c8; background: #eaf2ff; }
+    .rd-stat-icon.orange { color: #bf711e; background: #fff1e4; }
+    .rd-stat-label { margin-bottom: 5px; color: var(--dash-muted); font-size: .77rem; }
+    .rd-stat-value { margin: 0; color: #203645; font-size: 1.55rem; line-height: 1.1; font-weight: 750; overflow-wrap: anywhere; }
+    .rd-module-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
+    .rd-module {
+        display: block; height: 100%; padding: 18px 15px;
+        background: #fff; border: 1px solid var(--dash-border); border-radius: 14px;
+        color: inherit; text-align: center; text-decoration: none; transition: .2s ease;
+    }
+    .rd-module:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(23,54,75,.08); color: inherit; border-color: #c8e5e8; }
+    .rd-module-icon {
+        display: grid; place-items: center; width: 47px; height: 47px; margin: 0 auto 11px;
+        border-radius: 14px; background: #e8f7f8; color: var(--dash-teal); font-size: 1.3rem;
+    }
+    .rd-module h3 { margin: 0 0 6px; font-size: .88rem; font-weight: 750; }
+    .rd-module p { margin: 0; color: var(--dash-muted); font-size: .76rem; line-height: 1.5; }
+    .rd-lower-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(260px, .85fr); gap: 18px; align-items: start; }
+    .rd-panel { min-width: 0; background: #fff; border: 1px solid var(--dash-border); border-radius: 14px; overflow: hidden; }
+    .rd-panel-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 18px; border-bottom: 1px solid var(--dash-border); }
+    .rd-panel-header h2 { margin: 0; font-size: .95rem; font-weight: 750; color: #203645; }
+    .rd-panel-header a { color: var(--dash-teal); font-size: .8rem; font-weight: 650; text-decoration: none; white-space: nowrap; }
+    .rd-table-wrap { overflow-x: auto; }
+    .rd-table { width: 100%; min-width: 500px; margin: 0; border-collapse: collapse; }
+    .rd-table th { padding: 12px 15px; background: #f8fbfc; border-bottom: 1px solid var(--dash-border); color: #687886; font-size: .73rem; font-weight: 750; white-space: nowrap; }
+    .rd-table td { padding: 13px 15px; border-bottom: 1px solid #edf1f4; font-size: .81rem; vertical-align: middle; }
+    .rd-table tbody tr:last-child td { border-bottom: 0; }
+    .rd-order-id { color: var(--dash-teal); font-weight: 750; }
+    .rd-status { display: inline-block; padding: 5px 9px; border-radius: 20px; background: #e8f7ef; color: #16794f; font-size: .71rem; font-weight: 750; white-space: nowrap; }
+    .rd-empty { padding: 28px 15px !important; text-align: center; color: var(--dash-muted); }
+    .rd-workflow { padding: 5px 17px 12px; }
+    .rd-quick-link { display: flex; align-items: center; gap: 11px; padding: 13px 0; color: inherit; text-decoration: none; }
+    .rd-quick-link + .rd-quick-link { border-top: 1px solid #f0f3f5; }
+    .rd-quick-icon { display: grid; place-items: center; width: 39px; height: 39px; flex: 0 0 39px; border-radius: 11px; background: #edf7f8; color: var(--dash-teal); font-size: 1.05rem; }
+    .rd-quick-title { display: block; color: #243a48; font-size: .8rem; font-weight: 750; }
+    .rd-quick-desc { display: block; margin-top: 3px; color: var(--dash-muted); font-size: .72rem; }
+    .rd-note { padding: 14px; border-radius: 12px; background: #eff8f8; color: #46616c; font-size: .78rem; line-height: 1.55; }
+    .rd-note strong { display: block; margin-bottom: 4px; color: #1b5660; }
+    @media (max-width: 1050px) {
+        .rd-lower-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 767.98px) {
+        .rd-toolbar { align-items: stretch; }
+        .rd-search { width: 100%; }
+        .rd-actions { width: 100%; }
+        .rd-actions .rd-btn-primary { flex: 1; }
+        .rd-welcome { padding: 21px 18px; }
+        .rd-welcome-icon { flex-basis: 52px; width: 52px; height: 52px; border-radius: 15px; font-size: 1.55rem; }
+        .rd-stat-grid { grid-template-columns: 1fr; }
+        .rd-stat-card { padding: 14px; }
+        .rd-module-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 420px) {
+        .rd-module-grid { grid-template-columns: 1fr; }
+        .rd-welcome-icon { display: none; }
+    }
 </style>
 {% endblock %}
 
 {% block content %}
-
-<div class="dashboard-wrapper">
-
-    <!-- ===================================================== -->
-    <!-- ================= HERO SECTION ====================== -->
-    <!-- ===================================================== -->
-
-    <div class="dashboard-hero">
-
-        <div class="dashboard-content text-center">
-
-            <div class="mb-3">
-                <span class="badge bg-light text-success px-3 py-2 rounded-pill">
-                    Laboratory Information Management System
-                </span>
-            </div>
-
-            <h2 class="dashboard-title">
-                Reception Dashboard
-            </h2>
-
-            <p class="dashboard-subtitle mt-3">
-                Welcome back {{ user.username }} —
-                Efficiently manage patient registration,
-                laboratory requests, billing workflows,
-                and diagnostic operations from one centralized dashboard.
-            </p>
-
-            <!-- ===================================================== -->
-            <!-- ================= ACTION BUTTONS ==================== -->
-            <!-- ===================================================== -->
-
-            <div class="mt-5 d-flex flex-wrap justify-content-center gap-3">
-
-                <a href="{% url 'patient_create' %}"
-                   class="btn btn-light text-success action-btn">
-                    ➕ Register Patient
-                </a>
-
-                <a href="{% url 'order_create' %}"
-                   class="btn btn-light text-primary action-btn">
-                    📋 Create Test Order
-                </a>
-
-            </div>
-
-            <div class="mt-3 d-flex flex-wrap justify-content-center gap-3">
-
-                <a href="{% url 'billing_queue' %}"
-                   class="btn btn-success finance-btn">
-                    💰 Billing Queue
-                </a>
-
-                <a href="{% url 'payment_list' %}"
-                   class="btn btn-primary finance-btn">
-                    📊 Payment Records
-                </a>
-
-                <a href="{% url 'monthly_report' %}"
-                   class="btn btn-warning finance-btn">
-                    📈 Monthly Report
-                </a>
-
-            </div>
-
+<div class="reception-dashboard">
+    <div class="rd-toolbar">
+        <form class="rd-search" role="search" method="get" action="{% url 'order_list' %}">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <input type="search" name="q" value="{{ request.GET.q|default:'' }}" placeholder="Search test orders..." aria-label="Search test orders">
+        </form>
+        <div class="rd-actions">
+            <a class="rd-btn rd-btn-primary" href="{% url 'patient_create' %}"><i class="bi bi-person-plus"></i> Register patient</a>
+            <a class="rd-btn" href="{% url 'order_create' %}" aria-label="Create test order" title="Create test order"><i class="bi bi-clipboard-plus"></i><span class="d-sm-inline d-none">New test order</span></a>
+            <a class="rd-btn" href="{% url 'billing_queue' %}" aria-label="Billing queue" title="Billing queue"><i class="bi bi-receipt"></i></a>
         </div>
-
     </div>
 
-    <!-- ===================================================== -->
-    <!-- ================= STATISTICS ======================== -->
-    <!-- ===================================================== -->
-
-    <div class="container stats-section">
-
-        <div class="row g-4">
-
-            <!-- TOTAL PATIENTS -->
-
-            <div class="col-lg-4 col-md-6">
-
-                <div class="card stat-card h-100">
-
-                    <div class="card-body">
-
-                        <div class="stat-icon icon-green">
-                            <i class="bi bi-people-fill"></i>
-                        </div>
-
-                        <div class="stat-label">
-                            Total Patients
-                        </div>
-
-                        <h3 class="stat-value text-success">
-                            {{ total_patients }}
-                        </h3>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-            <!-- TODAY TEST ORDERS -->
-
-            <div class="col-lg-4 col-md-6">
-
-                <div class="card stat-card h-100">
-
-                    <div class="card-body">
-
-                        <div class="stat-icon icon-blue">
-                            <i class="bi bi-clipboard2-pulse-fill"></i>
-                        </div>
-
-                        <div class="stat-label">
-                            Today's Test Orders
-                        </div>
-
-                        <h3 class="stat-value text-primary">
-                            {{ today_test_orders_count }}
-                        </h3>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-            <!-- PENDING TEST ORDERS -->
-
-            <div class="col-lg-4 col-md-12">
-
-                <div class="card stat-card h-100">
-
-                    <div class="card-body">
-
-                        <div class="stat-icon icon-red">
-                            <i class="bi bi-hourglass-split"></i>
-                        </div>
-
-                        <div class="stat-label">
-                            Pending Test Orders
-                        </div>
-
-                        <h3 class="stat-value text-danger">
-                            {{ pending_test_orders }}
-                        </h3>
-
-                    </div>
-
-                </div>
-
-            </div>
-
+    <section class="rd-welcome" aria-labelledby="rd-dashboard-title">
+        <div class="rd-welcome-copy">
+            <h2 id="rd-dashboard-title">Good day, {{ user.username|default:"Team Member" }}</h2>
+            <p>Welcome to the MEDRELIX reception workspace. Manage patient registration, laboratory requests, billing and daily front-desk activities from one place.</p>
         </div>
+        <div class="rd-welcome-icon" aria-hidden="true"><i class="bi bi-clipboard2-pulse"></i></div>
+    </section>
 
-    </div>
-
-    <!-- ===================================================== -->
-    <!-- ================= MODULE SECTION ==================== -->
-    <!-- ===================================================== -->
-
-    <div class="container my-5">
-
-        <div class="d-flex justify-content-between align-items-center mb-4">
-
-            <h5 class="section-title mb-0">
-                System Modules
-            </h5>
-
+    <section class="rd-section" aria-labelledby="rd-overview-heading">
+        <div class="rd-section-heading">
+            <h2 id="rd-overview-heading">Today's overview</h2>
+            <a href="{% url 'monthly_report' %}">View reports <i class="bi bi-arrow-up-right"></i></a>
         </div>
+        <div class="rd-stat-grid">
+            <article class="rd-stat-card">
+                <div class="rd-stat-icon teal"><i class="bi bi-people-fill"></i></div>
+                <div><div class="rd-stat-label">Total patients</div><p class="rd-stat-value">{{ total_patients|default:0 }}</p></div>
+            </article>
+            <article class="rd-stat-card">
+                <div class="rd-stat-icon blue"><i class="bi bi-clipboard2-pulse-fill"></i></div>
+                <div><div class="rd-stat-label">Today's test orders</div><p class="rd-stat-value">{{ today_test_orders_count|default:0 }}</p></div>
+            </article>
+            <article class="rd-stat-card">
+                <div class="rd-stat-icon orange"><i class="bi bi-hourglass-split"></i></div>
+                <div><div class="rd-stat-label">Pending test orders</div><p class="rd-stat-value">{{ pending_test_orders|default:0 }}</p></div>
+            </article>
+        </div>
+    </section>
 
-        <div class="row g-4">
+    <section class="rd-section" aria-labelledby="rd-modules-heading">
+        <div class="rd-section-heading"><h2 id="rd-modules-heading">Quick access</h2></div>
+        <div class="rd-module-grid">
+            <a class="rd-module" href="{% url 'patient_create' %}">
+                <span class="rd-module-icon"><i class="bi bi-person-plus"></i></span>
+                <h3>Register patient</h3><p>Create a patient record and begin registration.</p>
+            </a>
+            <a class="rd-module" href="{% url 'order_create' %}">
+                <span class="rd-module-icon"><i class="bi bi-clipboard2-plus"></i></span>
+                <h3>Create test order</h3><p>Record a laboratory request for a registered patient.</p>
+            </a>
+            <a class="rd-module" href="{% url 'order_list' %}">
+                <span class="rd-module-icon"><i class="bi bi-journal-medical"></i></span>
+                <h3>Test orders</h3><p>Review laboratory requests and order statuses.</p>
+            </a>
+            <a class="rd-module" href="{% url 'billing_queue' %}">
+                <span class="rd-module-icon"><i class="bi bi-receipt-cutoff"></i></span>
+                <h3>Billing queue</h3><p>Review orders awaiting billing and payment processing.</p>
+            </a>
+            <a class="rd-module" href="{% url 'payment_list' %}">
+                <span class="rd-module-icon"><i class="bi bi-wallet2"></i></span>
+                <h3>Payment records</h3><p>Access recorded payments and transaction history.</p>
+            </a>
+            <a class="rd-module" href="{% url 'monthly_report' %}">
+                <span class="rd-module-icon"><i class="bi bi-bar-chart-line"></i></span>
+                <h3>Monthly report</h3><p>View monthly operational and financial summaries.</p>
+            </a>
+        </div>
+    </section>
 
-            <div class="col-lg-4 col-md-6">
-
-                <a href="{% url 'order_list' %}"
-                   class="text-decoration-none">
-
-                    <div class="card module-card p-4">
-
-                        <div class="module-icon">
-                            <i class="bi bi-journal-medical"></i>
-                        </div>
-
-                        <h6>
-                            Test Orders
-                        </h6>
-
-                        <p>
-                            Access and manage all laboratory test requests and patient orders.
-                        </p>
-
-                    </div>
-
-                </a>
-
+    <div class="rd-lower-grid">
+        <section class="rd-panel" aria-labelledby="rd-recent-orders-heading">
+            <div class="rd-panel-header">
+                <h2 id="rd-recent-orders-heading">Recent test orders</h2>
+                <a href="{% url 'order_list' %}">View all <i class="bi bi-arrow-right"></i></a>
             </div>
-
-        </div>
-
-    </div>
-
-    <!-- ===================================================== -->
-    <!-- ================= RECENT TEST ORDERS ================ -->
-    <!-- ===================================================== -->
-
-    <div class="container mb-5">
-
-        <div class="d-flex justify-content-between align-items-center mb-4">
-
-            <h5 class="section-title mb-0">
-                Recent Test Orders
-            </h5>
-
-        </div>
-
-        <div class="table-card">
-
-            <div class="table-responsive">
-
-                <table class="table dashboard-table align-middle">
-
-                    <thead>
-
-                        <tr>
-                            <th>ID</th>
-                            <th>Patient</th>
-                            <th>Total Amount</th>
-                            <th>Status</th>
-                        </tr>
-
-                    </thead>
-
+            <div class="rd-table-wrap">
+                <table class="rd-table">
+                    <thead><tr><th>Order ID</th><th>Patient</th><th>Total amount</th><th>Status</th></tr></thead>
                     <tbody>
-
-                        {% for order in recent_orders %}
-
+                    {% for order in recent_orders %}
                         <tr>
-
-                            <td class="fw-semibold">
-                                #{{ order.id }}
-                            </td>
-
-                            <td>
-                                {{ order.patient }}
-                            </td>
-
-                            <td class="fw-bold text-success">
-                                ₦{{ order.total_amount }}
-                            </td>
-
-                            <td>
-
-                                <span class="badge-status bg-success text-white">
-                                    {{ order.status }}
-                                </span>
-
-                            </td>
-
+                            <td class="rd-order-id">#{{ order.id }}</td>
+                            <td>{{ order.patient }}</td>
+                            <td><strong>₦{{ order.total_amount|default:"0.00" }}</strong></td>
+                            <td><span class="rd-status">{{ order.status|default:"Pending" }}</span></td>
                         </tr>
-
-                        {% empty %}
-
-                        <tr>
-
-                            <td colspan="4"
-                                class="text-center py-5 text-muted">
-
-                                <i class="bi bi-inbox fs-3 d-block mb-2"></i>
-
-                                No recent test orders found
-
-                            </td>
-
-                        </tr>
-
-                        {% endfor %}
-
+                    {% empty %}
+                        <tr><td colspan="4" class="rd-empty"><i class="bi bi-inbox fs-4 d-block mb-2"></i>No recent test orders found.</td></tr>
+                    {% endfor %}
                     </tbody>
-
                 </table>
-
             </div>
+        </section>
 
-        </div>
-
+        <aside class="rd-panel" aria-label="Reception workflow shortcuts">
+            <div class="rd-panel-header"><h2>Workflow shortcuts</h2></div>
+            <div class="rd-workflow">
+                <a class="rd-quick-link" href="{% url 'order_list' %}">
+                    <span class="rd-quick-icon"><i class="bi bi-clipboard2-check"></i></span>
+                    <span><span class="rd-quick-title">Review test orders</span><span class="rd-quick-desc">Open the order register</span></span>
+                    <i class="bi bi-chevron-right ms-auto text-muted"></i>
+                </a>
+                <a class="rd-quick-link" href="{% url 'billing_queue' %}">
+                    <span class="rd-quick-icon"><i class="bi bi-cash-coin"></i></span>
+                    <span><span class="rd-quick-title">Billing queue</span><span class="rd-quick-desc">Review billing workflow</span></span>
+                    <i class="bi bi-chevron-right ms-auto text-muted"></i>
+                </a>
+                <a class="rd-quick-link" href="{% url 'payment_list' %}">
+                    <span class="rd-quick-icon"><i class="bi bi-credit-card"></i></span>
+                    <span><span class="rd-quick-title">Payment records</span><span class="rd-quick-desc">Review recorded payments</span></span>
+                    <i class="bi bi-chevron-right ms-auto text-muted"></i>
+                </a>
+                <a class="rd-quick-link" href="{% url 'patient_create' %}">
+                    <span class="rd-quick-icon"><i class="bi bi-person-add"></i></span>
+                    <span><span class="rd-quick-title">Register a patient</span><span class="rd-quick-desc">Add a patient record</span></span>
+                    <i class="bi bi-chevron-right ms-auto text-muted"></i>
+                </a>
+                <div class="rd-note mt-3">
+                    <strong><i class="bi bi-calendar3 me-1"></i>{% now "l, j F Y" %}</strong>
+                    Confirm patient details and order information before saving or proceeding to billing.
+                </div>
+            </div>
+        </aside>
     </div>
-
 </div>
-
 {% endblock %}

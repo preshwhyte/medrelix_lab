@@ -1,107 +1,565 @@
-{% extends "base.html" %}
-{% block title %}All Test Orders{% endblock %}
+
+{% extends "base2.html" %}
+
+{% block title %}All Test Orders | SOLUTION{% endblock %}
+{% block page_heading %}All Test Orders{% endblock %}
+{% block page_subtitle %}Review assigned laboratory requests, monitor payment and processing status, and access test processing.{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ==================================================
+   SCIENTIST ORDERS
+================================================== */
+
+.scientist-orders {
+    --so-green: #198754;
+    --so-green-dark: #0f5132;
+    --so-text: #263746;
+    --so-muted: #718096;
+    --so-border: #e5edf0;
+    --so-soft: #e9f7ef;
+
+    color: var(--so-text);
+}
+
+/* Toolbar */
+
+.so-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.so-toolbar-copy h2 {
+    margin: 0 0 5px;
+    font-size: 1.05rem;
+    font-weight: 750;
+    color: #203645;
+}
+
+.so-toolbar-copy p {
+    margin: 0;
+    color: var(--so-muted);
+    font-size: .82rem;
+}
+
+.so-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+}
+
+.so-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 9px 14px;
+    border: 1px solid var(--so-border);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--so-text);
+    font-size: .84rem;
+    font-weight: 650;
+    text-decoration: none;
+    transition: .2s ease;
+    white-space: nowrap;
+}
+
+.so-btn:hover {
+    border-color: var(--so-green);
+    color: var(--so-green);
+    transform: translateY(-1px);
+}
+
+.so-btn-primary {
+    background: var(--so-green);
+    color: #fff;
+    border-color: var(--so-green);
+}
+
+.so-btn-primary:hover {
+    background: var(--so-green-dark);
+    color: #fff;
+    border-color: var(--so-green-dark);
+}
+
+.so-btn:disabled {
+    cursor: not-allowed;
+    opacity: .65;
+    transform: none;
+}
+
+/* Summary banner */
+
+.so-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px 23px;
+    margin-bottom: 22px;
+    border: 1px solid #d8eee0;
+    border-radius: 14px;
+    background: linear-gradient(115deg, #f0faf3, #ffffff);
+}
+
+.so-banner h2 {
+    margin: 0 0 5px;
+    font-size: 1rem;
+    font-weight: 750;
+    color: var(--so-green-dark);
+}
+
+.so-banner p {
+    margin: 0;
+    color: #61746a;
+    font-size: .82rem;
+    line-height: 1.6;
+}
+
+.so-banner-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 48px;
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: var(--so-soft);
+    color: var(--so-green);
+    font-size: 1.4rem;
+}
+
+/* Main panel */
+
+.so-panel {
+    min-width: 0;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid var(--so-border);
+    border-radius: 14px;
+}
+
+.so-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 17px 19px;
+    border-bottom: 1px solid var(--so-border);
+}
+
+.so-panel-header h2 {
+    margin: 0;
+    color: #203645;
+    font-size: .98rem;
+    font-weight: 750;
+}
+
+.so-panel-header p {
+    margin: 5px 0 0;
+    color: var(--so-muted);
+    font-size: .78rem;
+}
+
+/* Table */
+
+.so-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.so-table {
+    width: 100%;
+    min-width: 790px;
+    margin: 0;
+    border-collapse: collapse;
+}
+
+.so-table thead th {
+    padding: 13px 15px;
+    background: #f6faf7;
+    border-bottom: 1px solid var(--so-border);
+    color: #687886;
+    font-size: .73rem;
+    font-weight: 750;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.so-table tbody td {
+    padding: 14px 15px;
+    border-bottom: 1px solid #edf1f4;
+    font-size: .81rem;
+    vertical-align: middle;
+}
+
+.so-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.so-table tbody tr:hover td {
+    background: #f8fcf9;
+}
+
+.so-order-id {
+    color: var(--so-green);
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.so-patient-id {
+    display: block;
+    color: #243a48;
+    font-weight: 750;
+}
+
+.so-patient-name {
+    display: block;
+    margin-top: 4px;
+    color: var(--so-muted);
+    font-size: .74rem;
+}
+
+.so-test-count {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #526471;
+    white-space: nowrap;
+}
+
+/* Status badges */
+
+.so-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: .71rem;
+    font-weight: 750;
+    line-height: 1.3;
+    white-space: nowrap;
+}
+
+.so-payment-paid,
+.so-status-approved {
+    background: #e8f7ef;
+    color: #16794f;
+}
+
+.so-payment-partial,
+.so-status-processing {
+    background: #fff1d6;
+    color: #8a5a00;
+}
+
+.so-payment-unpaid {
+    background: #fde8e7;
+    color: #a52a2a;
+}
+
+.so-status-collected {
+    background: #eaf2ff;
+    color: #2469c8;
+}
+
+.so-status-awaiting {
+    background: #e5f5fa;
+    color: #146579;
+}
+
+.so-status-completed {
+    background: #edf0f2;
+    color: #46515b;
+}
+
+.so-status-default {
+    background: #edf1f3;
+    color: #53616a;
+}
+
+/* Empty state */
+
+.so-empty {
+    padding: 48px 20px !important;
+    text-align: center;
+    color: var(--so-muted);
+}
+
+.so-empty-icon {
+    display: grid;
+    place-items: center;
+    width: 55px;
+    height: 55px;
+    margin: 0 auto 13px;
+    border-radius: 16px;
+    background: #f0f7f2;
+    color: var(--so-green);
+    font-size: 1.5rem;
+}
+
+.so-empty strong {
+    display: block;
+    margin-bottom: 5px;
+    color: #334b3c;
+    font-size: .9rem;
+}
+
+.so-empty span {
+    font-size: .8rem;
+}
+
+/* Pagination */
+
+.so-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 13px;
+    padding: 16px 19px;
+    border-top: 1px solid var(--so-border);
+}
+
+.so-page-info {
+    color: var(--so-muted);
+    font-size: .79rem;
+}
+
+.so-pagination .pagination {
+    gap: 4px;
+}
+
+.so-pagination .page-link {
+    border: 1px solid var(--so-border);
+    border-radius: 8px;
+    color: var(--so-green-dark);
+    font-size: .79rem;
+    padding: 7px 11px;
+}
+
+.so-pagination .page-item.active .page-link {
+    border-color: var(--so-green);
+    background: var(--so-green);
+    color: #fff;
+}
+
+.so-pagination .page-item.disabled .page-link {
+    color: #a0aab2;
+    background: #f7f9fa;
+}
+
+/* Footer note */
+
+.so-footer-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 18px;
+    padding: 13px 15px;
+    border-radius: 11px;
+    background: #eff8f2;
+    color: #466155;
+    font-size: .78rem;
+    line-height: 1.55;
+}
+
+.so-footer-note i {
+    margin-top: 2px;
+    color: var(--so-green);
+}
+
+/* Responsive */
+
+@media (max-width: 767.98px) {
+    .so-toolbar {
+        align-items: stretch;
+    }
+
+    .so-actions {
+        width: 100%;
+    }
+
+    .so-actions .so-btn {
+        flex: 1;
+    }
+
+    .so-banner {
+        padding: 17px;
+    }
+
+    .so-banner-icon {
+        flex-basis: 42px;
+        width: 42px;
+        height: 42px;
+    }
+
+    .so-panel-header {
+        padding: 15px;
+    }
+
+    .so-pagination {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 14px;
+    }
+
+    .so-pagination nav {
+        max-width: 100%;
+        overflow-x: auto;
+    }
+}
+
+@media (max-width: 420px) {
+    .so-banner-icon {
+        display: none;
+    }
+
+    .so-actions .so-btn {
+        padding: 9px 10px;
+        font-size: .78rem;
+    }
+}
+</style>
+{% endblock %}
+
 
 {% block content %}
+<div class="scientist-orders">
 
-<div class="container mt-4 mb-5">
+    <!-- PAGE TOOLBAR -->
 
-    <!-- ================= PAGE HEADER ================= -->
+    <div class="so-toolbar">
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div class="so-toolbar-copy">
+            <h2>
+                <i class="bi bi-clipboard2-pulse me-1"></i>
+                Order register
+            </h2>
 
-        <h3 class="fw-bold">
-            🧪 All Test Orders
-        </h3>
+            <p>
+                Review test requests and access the laboratory processing workflow.
+            </p>
+        </div>
 
-        <a href="{% url 'dashboard' %}"
-           class="btn btn-secondary">
+        <div class="so-actions">
 
-            ← Back to Dashboard
+            <a href="{% url 'dashboard' %}" class="so-btn">
+                <i class="bi bi-arrow-left"></i>
+                Dashboard
+            </a>
 
-        </a>
+            <a href="{% url 'result_report_list' %}"
+               class="so-btn so-btn-primary">
+                <i class="bi bi-file-earmark-medical"></i>
+                View results
+            </a>
+
+        </div>
 
     </div>
 
-    <!-- ================= TABLE CARD ================= -->
 
-    <div class="card shadow border-0 rounded-4">
+    <!-- INTRODUCTION BANNER -->
 
-        <div class="card-body p-0">
+    <section class="so-banner">
 
-            <div class="table-responsive">
+        <div>
+            <h2>Laboratory test orders</h2>
 
-                <table class="table table-hover align-middle mb-0">
+            <p>
+                Review patient identifiers, requested tests, payment status
+                and current processing stage before proceeding with laboratory work.
+            </p>
+        </div>
 
-                    <!-- ================= TABLE HEAD ================= -->
+        <div class="so-banner-icon" aria-hidden="true">
+            <i class="bi bi-microscope"></i>
+        </div>
 
-                    <thead class="table-success">
+    </section>
 
-                        <tr>
 
-                            <th>Order #</th>
+    <!-- ORDERS TABLE -->
 
-                            <th>Patient</th>
+    <section class="so-panel" aria-labelledby="so-orders-heading">
 
-                            <th>Tests</th>
+        <div class="so-panel-header">
 
-                            <th>Payment</th>
+            <div>
+                <h2 id="so-orders-heading">All test orders</h2>
 
-                            <th>Status</th>
+                <p>
+                    Select an eligible order to enter or process results.
+                </p>
+            </div>
 
-                            <th>Action</th>
+            <span class="so-badge so-status-default">
+                <i class="bi bi-list-check me-1"></i>
+                Order register
+            </span>
 
-                        </tr>
+        </div>
 
-                    </thead>
 
-                    <!-- ================= TABLE BODY ================= -->
+        <div class="so-table-wrap">
 
-                    <tbody>
+            <table class="so-table">
 
-                    {% for order in orders %}
+                <thead>
+                    <tr>
+                        <th>Order #</th>
+                        <th>Patient</th>
+                        <th>Tests</th>
+                        <th>Payment</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                {% for order in orders %}
 
                     <tr>
 
                         <!-- ORDER ID -->
 
                         <td>
-
-                            <strong>
+                            <span class="so-order-id">
                                 #{{ order.id }}
-                            </strong>
-
+                            </span>
                         </td>
+
 
                         <!-- PATIENT -->
 
                         <td>
-
-                            <strong>
+                            <span class="so-patient-id">
                                 {{ order.patient.patient_id }}
-                            </strong>
+                            </span>
 
-                            <br>
-
-                            <small class="text-muted">
-
+                            <span class="so-patient-name">
                                 {{ order.patient.first_name }}
                                 {{ order.patient.last_name }}
-
-                            </small>
-
+                            </span>
                         </td>
+
 
                         <!-- TEST COUNT -->
 
                         <td>
-
-                            <span class="badge bg-light text-dark">
-
+                            <span class="so-test-count">
+                                <i class="bi bi-eyedropper"></i>
                                 {{ order.order_tests.count }} Tests
-
                             </span>
-
                         </td>
+
 
                         <!-- PAYMENT STATUS -->
 
@@ -109,31 +567,26 @@
 
                             {% if order.payment_status == "Paid" %}
 
-                                <span class="badge bg-success">
-
+                                <span class="so-badge so-payment-paid">
                                     Paid
-
                                 </span>
 
                             {% elif order.payment_status == "Partially Paid" %}
 
-                                <span class="badge bg-warning text-dark">
-
+                                <span class="so-badge so-payment-partial">
                                     Partial
-
                                 </span>
 
                             {% else %}
 
-                                <span class="badge bg-danger">
-
+                                <span class="so-badge so-payment-unpaid">
                                     Unpaid
-
                                 </span>
 
                             {% endif %}
 
                         </td>
+
 
                         <!-- ORDER STATUS -->
 
@@ -141,47 +594,44 @@
 
                             {% if order.status == "collected" %}
 
-                                <span class="badge bg-primary">
-
+                                <span class="so-badge so-status-collected">
                                     Collected
-
                                 </span>
 
                             {% elif order.status == "processing" %}
 
-                                <span class="badge bg-warning text-dark">
-
+                                <span class="so-badge so-status-processing">
                                     Processing
-
                                 </span>
 
                             {% elif order.status == "awaiting_approval" %}
 
-                                <span class="badge bg-info text-dark">
-
+                                <span class="so-badge so-status-awaiting">
                                     Awaiting Approval
-
                                 </span>
 
                             {% elif order.status == "approved" %}
 
-                                <span class="badge bg-success">
-
+                                <span class="so-badge so-status-approved">
                                     Approved
+                                </span>
 
+                            {% elif order.status == "completed" %}
+
+                                <span class="so-badge so-status-completed">
+                                    Completed
                                 </span>
 
                             {% else %}
 
-                                <span class="badge bg-secondary">
-
-                                    {{ order.status }}
-
+                                <span class="so-badge so-status-default">
+                                    {{ order.status|title }}
                                 </span>
 
                             {% endif %}
 
                         </td>
+
 
                         <!-- ACTION -->
 
@@ -190,19 +640,19 @@
                             {% if order.total_paid > 0 %}
 
                                 <a href="{% url 'enter_results' order.id %}"
-                                   class="btn btn-sm btn-success">
-
+                                   class="so-btn so-btn-primary">
+                                    <i class="bi bi-pencil-square"></i>
                                     Process
-
                                 </a>
 
                             {% else %}
 
-                                <button class="btn btn-sm btn-secondary"
-                                        disabled>
-
+                                <button type="button"
+                                        class="so-btn"
+                                        disabled
+                                        title="Payment is required before processing">
+                                    <i class="bi bi-lock"></i>
                                     Awaiting Payment
-
                                 </button>
 
                             {% endif %}
@@ -211,126 +661,142 @@
 
                     </tr>
 
-                    {% empty %}
-
-                    <!-- EMPTY STATE -->
+                {% empty %}
 
                     <tr>
+                        <td colspan="6" class="so-empty">
 
-                        <td colspan="6"
-                            class="text-center p-5 text-muted">
+                            <div class="so-empty-icon">
+                                <i class="bi bi-inbox"></i>
+                            </div>
 
-                            No orders found.
+                            <strong>No test orders found</strong>
 
-                        </td>
-
-                    </tr>
-
-                    {% endfor %}
-
-                    </tbody>
-
-                </table>
-
-            </div>
-
-        </div>
-
-    </div>
-
-    <!-- ================= PAGINATION ================= -->
-
-    {% if orders.has_other_pages %}
-
-    <div class="d-flex justify-content-between align-items-center mt-4">
-
-        <div class="text-muted small">
-
-            Page {{ orders.number }}
-            of
-            {{ orders.paginator.num_pages }}
-
-        </div>
-
-        <nav>
-
-            <ul class="pagination pagination-sm mb-0">
-
-                <!-- PREVIOUS -->
-
-                {% if orders.has_previous %}
-
-                <li class="page-item">
-
-                    <a class="page-link"
-                       href="?page={{ orders.previous_page_number }}">
-
-                        Previous
-
-                    </a>
-
-                </li>
-
-                {% endif %}
-
-                <!-- PAGE NUMBERS -->
-
-                {% for num in orders.paginator.page_range %}
-
-                    {% if orders.number == num %}
-
-                        <li class="page-item active">
-
-                            <span class="page-link">
-
-                                {{ num }}
-
+                            <span>
+                                There are currently no orders to display.
                             </span>
 
-                        </li>
-
-                    {% elif num > orders.number|add:'-3' and num < orders.number|add:'3' %}
-
-                        <li class="page-item">
-
-                            <a class="page-link"
-                               href="?page={{ num }}">
-
-                                {{ num }}
-
-                            </a>
-
-                        </li>
-
-                    {% endif %}
+                        </td>
+                    </tr>
 
                 {% endfor %}
 
-                <!-- NEXT -->
+                </tbody>
 
-                {% if orders.has_next %}
+            </table>
 
-                <li class="page-item">
+        </div>
 
-                    <a class="page-link"
-                       href="?page={{ orders.next_page_number }}">
 
-                        Next
+        <!-- PAGINATION -->
 
-                    </a>
+        {% if orders.has_other_pages %}
 
-                </li>
+            <div class="so-pagination">
 
-                {% endif %}
+                <div class="so-page-info">
+                    Page <strong>{{ orders.number }}</strong>
+                    of <strong>{{ orders.paginator.num_pages }}</strong>
+                </div>
 
-            </ul>
+                <nav aria-label="Test order pagination">
 
-        </nav>
+                    <ul class="pagination pagination-sm mb-0">
 
+                        <!-- PREVIOUS -->
+
+                        {% if orders.has_previous %}
+
+                            <li class="page-item">
+                                <a class="page-link"
+                                   href="?{% if request.GET.q %}q={{ request.GET.q|urlencode }}&amp;{% endif %}page={{ orders.previous_page_number }}">
+                                    <i class="bi bi-chevron-left me-1"></i>
+                                    Previous
+                                </a>
+                            </li>
+
+                        {% else %}
+
+                            <li class="page-item disabled">
+                                <span class="page-link">
+                                    <i class="bi bi-chevron-left me-1"></i>
+                                    Previous
+                                </span>
+                            </li>
+
+                        {% endif %}
+
+
+                        <!-- PAGE NUMBERS -->
+
+                        {% for num in orders.paginator.page_range %}
+
+                            {% if orders.number == num %}
+
+                                <li class="page-item active" aria-current="page">
+                                    <span class="page-link">{{ num }}</span>
+                                </li>
+
+                            {% elif num > orders.number|add:'-3' and num < orders.number|add:'3' %}
+
+                                <li class="page-item">
+                                    <a class="page-link"
+                                       href="?{% if request.GET.q %}q={{ request.GET.q|urlencode }}&amp;{% endif %}page={{ num }}">
+                                        {{ num }}
+                                    </a>
+                                </li>
+
+                            {% endif %}
+
+                        {% endfor %}
+
+
+                        <!-- NEXT -->
+
+                        {% if orders.has_next %}
+
+                            <li class="page-item">
+                                <a class="page-link"
+                                   href="?{% if request.GET.q %}q={{ request.GET.q|urlencode }}&amp;{% endif %}page={{ orders.next_page_number }}">
+                                    Next
+                                    <i class="bi bi-chevron-right ms-1"></i>
+                                </a>
+                            </li>
+
+                        {% else %}
+
+                            <li class="page-item disabled">
+                                <span class="page-link">
+                                    Next
+                                    <i class="bi bi-chevron-right ms-1"></i>
+                                </span>
+                            </li>
+
+                        {% endif %}
+
+                    </ul>
+
+                </nav>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- LABORATORY REMINDER -->
+
+    <div class="so-footer-note">
+        <i class="bi bi-shield-check"></i>
+
+        <div>
+            <strong>Laboratory workflow reminder</strong>
+            Confirm patient identification and requested investigations.
+            Follow laboratory procedures and applicable approval requirements
+            before releasing results.
+        </div>
     </div>
 
-    {% endif %}
-
 </div>
-
 {% endblock %}

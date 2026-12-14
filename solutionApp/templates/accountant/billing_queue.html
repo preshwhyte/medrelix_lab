@@ -1,121 +1,142 @@
-{% extends 'base.html' %}
+{% extends 'base2.html' %}
 {% block title %}Test Billing Queue{% endblock %}
 
 {% block extra_css %}
 <style>
-
-/* ================= HERO ================= */
-
-.billing-hero {
-    background: linear-gradient(135deg,#198754,#0d6efd);
-    color: white;
-    padding: 50px 0;
-    text-align: center;
-    border-radius: 0 0 40px 40px;
+.billing-page {
+    padding: 1.25rem 0 2rem;
 }
-
-.billing-hero h3 {
-    font-weight: 700;
+.billing-header {
+    background: linear-gradient(135deg, #0f766e, #0d9488);
+    color: #fff;
+    padding: 1.75rem 2rem;
+    border-radius: 18px;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 8px 24px rgba(15, 118, 110, .16);
 }
-
-/* ================= CARD ================= */
-
+.billing-header h2 {
+    font-size: clamp(1.35rem, 2.5vw, 1.9rem);
+    font-weight: 750;
+    margin: 0 0 .4rem;
+}
+.billing-header p {
+    margin: 0;
+    color: rgba(255,255,255,.86);
+}
 .billing-card {
-    border-radius: 20px;
-    border: none;
-    margin-top: -35px;
-    box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+    border: 1px solid #e5eeec;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 5px 20px rgba(15, 23, 42, .05);
+    overflow: hidden;
 }
-
-/* ================= TABLE ================= */
-
-.table-custom thead {
-    background: #198754;
-    color: white;
+.billing-card .card-body {
+    padding: clamp(1rem, 2.5vw, 1.5rem);
 }
-
-.table-custom tbody tr:hover {
-    background: #f0f9f4;
-    transition: 0.2s ease;
+.billing-table {
+    margin-bottom: 0;
+    white-space: nowrap;
 }
-
-.table-custom td,
-.table-custom th {
+.billing-table thead th {
+    background: #f0fdfa;
+    color: #115e59;
+    border-bottom: 1px solid #cce9e4;
+    padding: .9rem .8rem;
+    font-size: .78rem;
+    letter-spacing: .035em;
+    text-transform: uppercase;
+}
+.billing-table td {
     vertical-align: middle;
+    padding: .9rem .8rem;
 }
-
-/* ================= STATUS BADGES ================= */
-
-.badge-paid {
-    background: #198754;
-    color: white;
-    padding: 6px 10px;
-    border-radius: 20px;
-    font-size: 0.75rem;
+.billing-table tbody tr:hover {
+    background: #f7fcfb;
 }
-
-.badge-partial {
-    background: #ffc107;
-    color: black;
-    padding: 6px 10px;
-    border-radius: 20px;
-    font-size: 0.75rem;
+.billing-patient-id {
+    color: #0f766e;
+    font-weight: 750;
 }
-
-.badge-unpaid {
-    background: #dc3545;
-    color: white;
-    padding: 6px 10px;
-    border-radius: 20px;
-    font-size: 0.75rem;
+.billing-patient-name {
+    color: #64748b;
+    font-size: .83rem;
 }
-
-/* ================= BUTTON ================= */
-
-.pay-btn {
-    border-radius: 10px;
-    font-size: 0.75rem;
-    padding: 6px 12px;
+.billing-total {
+    color: #0f766e;
+    font-weight: 750;
 }
-
-/* ================= PAGINATION ================= */
-
-.pagination .page-link {
-    border-radius: 10px;
-    margin: 0 3px;
+.billing-balance {
+    color: #b91c1c;
+    font-weight: 750;
 }
-
-.pagination .active .page-link {
-    background: #198754;
-    border-color: #198754;
+.payment-status {
+    display: inline-block;
+    padding: .38rem .7rem;
+    border-radius: 999px;
+    font-size: .76rem;
+    font-weight: 700;
+    white-space: nowrap;
 }
-
+.payment-status-paid {
+    background: #dcfce7;
+    color: #166534;
+}
+.payment-status-partial {
+    background: #fef3c7;
+    color: #92400e;
+}
+.payment-status-unpaid {
+    background: #fee2e2;
+    color: #991b1b;
+}
+.billing-pay-btn {
+    border-radius: 9px;
+    font-size: .8rem;
+    font-weight: 650;
+}
+.billing-pagination {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: .25rem;
+    margin: 1.25rem 0 0;
+}
+.billing-pagination .page-link {
+    border-radius: 8px;
+    margin: 0;
+}
+.billing-pagination .active .page-link {
+    background: #0f766e;
+    border-color: #0f766e;
+}
+.billing-empty {
+    text-align: center;
+    color: #64748b;
+    padding: 2.5rem 1rem !important;
+}
+@media (max-width: 767.98px) {
+    .billing-header {
+        padding: 1.35rem 1.1rem;
+        border-radius: 14px;
+    }
+}
 </style>
 {% endblock %}
 
+{% block page_heading %}Test Billing Queue{% endblock %}
+{% block page_subtitle %}Manage payments, track outstanding balances, and process laboratory orders.{% endblock %}
 
 {% block content %}
+<div class="billing-page">
+    <div class="billing-header">
+        <h2>Test Billing Queue</h2>
+        <p>Review order totals, payments received, and outstanding balances.</p>
+    </div>
 
-<!-- ================= HERO ================= -->
-
-<div class="billing-hero">
-    <h3>💰 Test Billing Queue</h3>
-    <p class="opacity-75">
-        Manage payments, track balances and process outstanding orders.
-    </p>
-</div>
-
-
-<div class="container">
-
-    <div class="card billing-card">
-        <div class="card-body p-4">
-
-            <!-- ================= TABLE ================= -->
-
+    <div class="billing-card">
+        <div class="card-body">
             <div class="table-responsive">
-                <table class="table table-hover table-custom align-middle">
-
+                <table class="table table-hover billing-table align-middle">
                     <thead>
                         <tr>
                             <th>Order</th>
@@ -127,125 +148,83 @@
                             <th>Action</th>
                         </tr>
                     </thead>
-
                     <tbody>
-
-                    {% for order in orders %}
+                        {% for order in orders %}
                         <tr>
                             <td class="fw-bold">#{{ order.id }}</td>
-
                             <td>
-                                {{ order.patient.patient_id }} <br>
-                                <small class="text-muted">
-                                    {{ order.patient.first_name }}
-                                    {{ order.patient.last_name }}
-                                </small>
+                                <div class="billing-patient-id">{{ order.patient.patient_id }}</div>
+                                <div class="billing-patient-name">
+                                    {{ order.patient.first_name }} {{ order.patient.last_name }}
+                                </div>
                             </td>
-
-                            <td class="fw-bold text-success">
-                                ₦{{ order.total_amount|floatformat:2 }}
-                            </td>
-
-                            <td>
-                                ₦{{ order.total_paid|floatformat:2 }}
-                            </td>
-
-                            <td class="fw-bold text-danger">
-                                ₦{{ order.balance|floatformat:2 }}
-                            </td>
-
+                            <td class="billing-total">₦{{ order.total_amount|floatformat:2 }}</td>
+                            <td>₦{{ order.total_paid|floatformat:2 }}</td>
+                            <td class="billing-balance">₦{{ order.balance|floatformat:2 }}</td>
                             <td>
                                 {% if order.payment_status == "Paid" %}
-                                    <span class="badge-paid">
-                                        {{ order.payment_status }}
-                                    </span>
-
+                                    <span class="payment-status payment-status-paid">{{ order.payment_status }}</span>
                                 {% elif order.payment_status == "Partially Paid" %}
-                                    <span class="badge-partial">
-                                        {{ order.payment_status }}
-                                    </span>
-
+                                    <span class="payment-status payment-status-partial">{{ order.payment_status }}</span>
                                 {% else %}
-                                    <span class="badge-unpaid">
-                                        {{ order.payment_status }}
-                                    </span>
+                                    <span class="payment-status payment-status-unpaid">{{ order.payment_status }}</span>
                                 {% endif %}
                             </td>
-
                             <td>
                                 {% if order.balance > 0 %}
-                                    <a href="{% url 'make_payment' order.id %}"
-                                       class="btn btn-primary btn-sm pay-btn">
-                                        💳 Pay
+                                    <a href="{% url 'make_payment' order.id %}" class="btn btn-sm btn-success billing-pay-btn">
+                                        <i class="bi bi-credit-card me-1"></i> Pay
                                     </a>
                                 {% else %}
-                                    <span class="text-success fw-bold">
-                                        ✔ Paid
+                                    <span class="text-success fw-semibold">
+                                        <i class="bi bi-check-circle-fill me-1"></i> Paid
                                     </span>
                                 {% endif %}
                             </td>
-
                         </tr>
-
-                    {% empty %}
-
+                        {% empty %}
                         <tr>
-                            <td colspan="7"
-                                class="text-center text-muted py-4">
-                                No billing records found.
-                            </td>
+                            <td colspan="7" class="billing-empty">No billing records found.</td>
                         </tr>
-
-                    {% endfor %}
-
+                        {% endfor %}
                     </tbody>
                 </table>
             </div>
 
-            <!-- ================= PAGINATION ================= -->
-
             {% if orders.has_other_pages %}
-            <nav class="mt-4">
-                <ul class="pagination justify-content-center">
-
+            <nav aria-label="Billing queue pagination">
+                <ul class="pagination billing-pagination">
                     {% if orders.has_previous %}
-                        <li class="page-item">
-                            <a class="page-link"
-                               href="?page={{ orders.previous_page_number }}">
-                                Previous
-                            </a>
-                        </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ orders.previous_page_number }}">Previous</a>
+                    </li>
+                    {% else %}
+                    <li class="page-item disabled"><span class="page-link">Previous</span></li>
                     {% endif %}
 
                     {% for num in orders.paginator.page_range %}
-                        {% if num >= orders.number|add:-2 and num <= orders.number|add:2 %}
-
-                            <li class="page-item {% if orders.number == num %}active{% endif %}">
-                                <a class="page-link"
-                                   href="?page={{ num }}">
-                                    {{ num }}
-                                </a>
-                            </li>
-
+                        {% if num >= orders.number|add:'-2' and num <= orders.number|add:'2' %}
+                        <li class="page-item {% if orders.number == num %}active{% endif %}">
+                            {% if orders.number == num %}
+                                <span class="page-link">{{ num }}</span>
+                            {% else %}
+                                <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                            {% endif %}
+                        </li>
                         {% endif %}
                     {% endfor %}
 
                     {% if orders.has_next %}
-                        <li class="page-item">
-                            <a class="page-link"
-                               href="?page={{ orders.next_page_number }}">
-                                Next
-                            </a>
-                        </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ orders.next_page_number }}">Next</a>
+                    </li>
+                    {% else %}
+                    <li class="page-item disabled"><span class="page-link">Next</span></li>
                     {% endif %}
-
                 </ul>
             </nav>
             {% endif %}
-
         </div>
     </div>
-
 </div>
-
 {% endblock %}

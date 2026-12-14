@@ -1,474 +1,1079 @@
-{% extends "base.html" %}
-{% load humanize %}
-{% block title %}Admin Dashboard{% endblock %}
+{% extends "base2.html" %}
+
+{% block title %}Admin Dashboard | SOLUTION LIS{% endblock %}
+
+{% block page_heading %}Admin Dashboard{% endblock %}
+
+{% block page_subtitle %}
+Monitor laboratory operations, patient activity, revenue, users and inventory from one central dashboard.
+{% endblock %}
 
 {% block extra_css %}
+{{ block.super }}
+
 <style>
-
-/* ===================================================== */
-/* ================= ROOT VARIABLES ==================== */
-/* ===================================================== */
-
-:root{
-    --primary:#0d6efd;
-    --success:#198754;
-    --danger:#dc3545;
-    --dark:#0f172a;
-    --gray:#64748b;
-    --light:#f8fafc;
-    --card-border:#e2e8f0;
-}
-
-/* ===================================================== */
-/* ================= GLOBAL ============================ */
-/* ===================================================== */
-
-body{
-    background:#f4f7fb;
-    overflow-x:hidden;
-}
-
-/* ===================================================== */
-/* ================= FULL WIDTH HERO =================== */
-/* ===================================================== */
-
-.admin-hero{
-    width:100vw;
-    position:relative;
-    left:50%;
-    right:50%;
-    margin-left:-50vw;
-    margin-right:-50vw;
-
-    padding:140px 0 100px;
-    color:#fff;
-    overflow:hidden;
-
-    background:linear-gradient(135deg, rgba(15,23,42,.97), rgba(13,110,253,.88));
-}
-
-.admin-hero::before{
-    content:"";
-    position:absolute;
-    inset:0;
-    background:radial-gradient(circle at top right, rgba(255,255,255,.12), transparent 100%);
-}
-
-.hero-content{
-    position:relative;
-    z-index:2;
-    max-width:1200px;
-    margin:auto;
-    padding:0 20px;
-}
-
-/* ===================================================== */
-/* ================= HERO TEXT ========================= */
-/* ===================================================== */
-
-.hero-title{
-    font-size:clamp(2rem,4.5vw,3.6rem);
-    font-weight:800;
-    margin-bottom:10px;
-}
-
-.hero-subtitle{
-    max-width:800px;
-    margin:auto;
-    opacity:.9;
-    font-size:1.05rem;
-}
-
-/* ===================================================== */
-/* ================= BUTTONS =========================== */
-/* ===================================================== */
-
-.hero-btn{
-    border-radius:14px;
-    padding:12px 22px;
-    font-weight:600;
-    transition:.25s ease;
-    border:none;
-    text-decoration:none;
-    box-shadow:0 10px 20px rgba(0,0,0,.12);
-}
-
-.hero-btn:hover{
-    transform:translateY(-4px);
-}
-
-/* ===================================================== */
-/* ================= SECTION =========================== */
-/* ===================================================== */
-
-.dashboard-section{
-    margin-top:55px;
-}
-
-.section-title{
-    font-size:1.25rem;
-    font-weight:700;
-    margin-bottom:22px;
-    color:var(--dark);
-    display:flex;
-    align-items:center;
-    gap:10px;
-}
-
-.section-title::after{
-    content:"";
-    width:65px;
-    height:4px;
-    background:var(--primary);
-    border-radius:10px;
-}
-
-/* ===================================================== */
-/* ================= METRIC CARD ======================= */
-/* ===================================================== */
-
-.metric-card{
-    background:#fff;
-    border-radius:18px;
-    padding:24px;
-    height:100%;
-    border:1px solid var(--card-border);
-    box-shadow:0 6px 18px rgba(15,23,42,.05);
-    transition:.25s ease;
-    position:relative;
-    overflow:hidden;
-}
-
-.metric-card:hover{
-    transform:translateY(-5px);
-    box-shadow:0 18px 40px rgba(15,23,42,.12);
-}
-
-.metric-title{
-    color:var(--gray);
-    font-size:.92rem;
-    margin-bottom:8px;
-    font-weight:600;
-}
-
-.metric-value{
-    font-size:1.9rem;
-    font-weight:800;
-    color:var(--dark);
-    margin:0;
-}
-
-.metric-success{ color:var(--success); }
-.metric-danger{ color:var(--danger); }
-.metric-primary{ color:var(--primary); }
-
-/* ===================================================== */
-/* ================= QUICK LINKS ======================= */
-/* ===================================================== */
-
-.quick-link{
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    text-align:center;
-    min-height:110px;
-    background:#fff;
-    border-radius:18px;
-    border:1px solid var(--card-border);
-    text-decoration:none;
-    color:var(--dark);
-    font-weight:700;
-    padding:20px;
-    transition:.25s ease;
-    box-shadow:0 8px 20px rgba(15,23,42,.04);
-}
-
-.quick-link:hover{
-    color:var(--primary);
-    transform:translateY(-4px);
-    box-shadow:0 16px 35px rgba(15,23,42,.10);
-}
-
-/* ===================================================== */
-/* ================= FINANCE CARDS ===================== */
-/* ===================================================== */
-
-.finance-card{
-    border-radius:18px;
-    padding:24px;
-    height:100%;
-    color:#fff;
-    box-shadow:0 10px 25px rgba(0,0,0,.08);
-}
-
-/* ===================================================== */
-/* ================= RESPONSIVE ======================== */
-/* ===================================================== */
-
-@media (max-width:768px){
-
-    .admin-hero{
-        padding:100px 0 80px;
+    .ad-dashboard {
+        width: 100%;
+        min-width: 0;
+        color: #172b4d;
     }
 
-    .hero-title{
-        font-size:2rem;
+    .ad-dashboard a {
+        text-decoration: none;
     }
 
-    .metric-value{
-        font-size:1.5rem;
+    /* Welcome section */
+    .ad-welcome {
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        padding: 30px;
+        margin-bottom: 25px;
+        border-radius: 18px;
+        color: #fff;
+        background: linear-gradient(120deg, #146c43 0%, #198754 58%, #20a36b 100%);
+        box-shadow: 0 12px 28px rgba(25, 135, 84, 0.15);
     }
-}
 
+    .ad-welcome::after {
+        content: "";
+        position: absolute;
+        width: 250px;
+        height: 250px;
+        right: -70px;
+        top: -115px;
+        border: 35px solid rgba(255,255,255,0.08);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+
+    .ad-welcome-content {
+        position: relative;
+        z-index: 1;
+    }
+
+    .ad-welcome-eyebrow {
+        display: block;
+        margin-bottom: 9px;
+        color: rgba(255,255,255,0.8);
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 1.3px;
+        text-transform: uppercase;
+    }
+
+    .ad-welcome h2 {
+        margin: 0 0 10px;
+        color: #fff;
+        font-size: clamp(1.45rem, 2.5vw, 2rem);
+        font-weight: 800;
+        line-height: 1.25;
+    }
+
+    .ad-welcome p {
+        max-width: 650px;
+        margin: 0;
+        color: rgba(255,255,255,0.9);
+        font-size: 0.92rem;
+        line-height: 1.7;
+    }
+
+    .ad-welcome-date {
+        position: relative;
+        z-index: 1;
+        flex-shrink: 0;
+        padding: 13px 17px;
+        border: 1px solid rgba(255,255,255,0.22);
+        border-radius: 12px;
+        background: rgba(255,255,255,0.12);
+        color: #fff;
+        font-size: 0.85rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    /* Section headings */
+    .ad-section {
+        margin-bottom: 28px;
+    }
+
+    .ad-section-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        margin-bottom: 16px;
+    }
+
+    .ad-section-title {
+        margin: 0;
+        color: #172b4d;
+        font-size: 1.08rem;
+        font-weight: 800;
+    }
+
+    .ad-section-description {
+        margin: 5px 0 0;
+        color: #64748b;
+        font-size: 0.82rem;
+        line-height: 1.5;
+    }
+
+    .ad-section-link {
+        color: #198754;
+        font-size: 0.83rem;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .ad-section-link:hover {
+        color: #11643d;
+    }
+
+    /* Statistics cards */
+    .ad-stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 17px;
+    }
+
+    .ad-stat-card {
+        position: relative;
+        min-width: 0;
+        padding: 21px;
+        border: 1px solid #e5eaf1;
+        border-radius: 14px;
+        background: #fff;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.035);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .ad-stat-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 24px rgba(15, 23, 42, 0.07);
+    }
+
+    .ad-stat-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+
+    .ad-stat-label {
+        color: #64748b;
+        font-size: 0.82rem;
+        font-weight: 600;
+        line-height: 1.5;
+    }
+
+    .ad-stat-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        width: 43px;
+        height: 43px;
+        border-radius: 12px;
+        font-size: 1.2rem;
+        font-weight: 800;
+    }
+
+    .ad-icon-green {
+        color: #198754;
+        background: #e5f5ec;
+    }
+
+    .ad-icon-blue {
+        color: #0d6efd;
+        background: #e8f1ff;
+    }
+
+    .ad-icon-purple {
+        color: #7952b3;
+        background: #f0eafd;
+    }
+
+    .ad-icon-orange {
+        color: #c77716;
+        background: #fff2df;
+    }
+
+    .ad-icon-red {
+        color: #dc3545;
+        background: #fde9ec;
+    }
+
+    .ad-icon-teal {
+        color: #0f8b8d;
+        background: #e1f7f5;
+    }
+
+    .ad-stat-value {
+        margin: 0 0 7px;
+        color: #172b4d;
+        font-size: clamp(1.45rem, 2.2vw, 1.95rem);
+        font-weight: 800;
+        line-height: 1.2;
+        overflow-wrap: anywhere;
+    }
+
+    .ad-stat-note {
+        color: #8290a3;
+        font-size: 0.76rem;
+        line-height: 1.5;
+    }
+
+    .ad-stat-link {
+        display: block;
+        margin-top: 15px;
+        color: #198754;
+        font-size: 0.79rem;
+        font-weight: 700;
+    }
+
+    /* Quick actions */
+    .ad-actions-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 15px;
+    }
+
+    .ad-action-card {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        min-width: 0;
+        padding: 18px;
+        border: 1px solid #e5eaf1;
+        border-radius: 13px;
+        background: #fff;
+        transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .ad-action-card:hover {
+        transform: translateY(-2px);
+        border-color: #198754;
+    }
+
+    .ad-action-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        width: 45px;
+        height: 45px;
+        border-radius: 12px;
+        background: #e5f5ec;
+        color: #198754;
+        font-size: 1.2rem;
+        font-weight: 800;
+    }
+
+    .ad-action-card h3 {
+        margin: 0 0 5px;
+        color: #172b4d;
+        font-size: 0.88rem;
+        font-weight: 800;
+        line-height: 1.4;
+    }
+
+    .ad-action-card p {
+        margin: 0;
+        color: #8290a3;
+        font-size: 0.76rem;
+        line-height: 1.5;
+    }
+
+    /* Main panels */
+    .ad-panels-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.3fr) minmax(300px, 0.7fr);
+        gap: 20px;
+        align-items: start;
+    }
+
+    .ad-panel {
+        min-width: 0;
+        overflow: hidden;
+        border: 1px solid #e5eaf1;
+        border-radius: 14px;
+        background: #fff;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.035);
+    }
+
+    .ad-panel-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 20px 22px;
+        border-bottom: 1px solid #edf1f6;
+    }
+
+    .ad-panel-header h3 {
+        margin: 0;
+        color: #172b4d;
+        font-size: 0.98rem;
+        font-weight: 800;
+    }
+
+    .ad-panel-header p {
+        margin: 5px 0 0;
+        color: #8290a3;
+        font-size: 0.78rem;
+        line-height: 1.5;
+    }
+
+    .ad-panel-body {
+        padding: 20px 22px;
+    }
+
+    .ad-workflow-item {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        padding: 14px 0;
+        border-bottom: 1px solid #edf1f6;
+    }
+
+    .ad-workflow-item:first-child {
+        padding-top: 0;
+    }
+
+    .ad-workflow-item:last-child {
+        padding-bottom: 0;
+        border-bottom: 0;
+    }
+
+    .ad-workflow-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        width: 42px;
+        height: 42px;
+        border-radius: 11px;
+        background: #f0f5fa;
+        color: #334e68;
+        font-size: 1.1rem;
+        font-weight: 800;
+    }
+
+    .ad-workflow-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .ad-workflow-info h4 {
+        margin: 0 0 5px;
+        color: #243b53;
+        font-size: 0.86rem;
+        font-weight: 700;
+    }
+
+    .ad-workflow-info p {
+        margin: 0;
+        color: #8290a3;
+        font-size: 0.77rem;
+        line-height: 1.5;
+    }
+
+    .ad-workflow-count {
+        flex-shrink: 0;
+        min-width: 36px;
+        padding: 6px 9px;
+        border-radius: 8px;
+        background: #f1f5f9;
+        color: #334e68;
+        font-size: 0.82rem;
+        font-weight: 800;
+        text-align: center;
+    }
+
+    .ad-workflow-count.is-warning {
+        background: #fff2df;
+        color: #b76e0b;
+    }
+
+    .ad-workflow-count.is-success {
+        background: #e5f5ec;
+        color: #198754;
+    }
+
+    .ad-workflow-count.is-info {
+        background: #e8f1ff;
+        color: #0d6efd;
+    }
+
+    /* Financial overview */
+    .ad-finance-total {
+        padding: 19px;
+        margin-bottom: 15px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #e5f5ec, #f2fbf6);
+    }
+
+    .ad-finance-total span {
+        display: block;
+        margin-bottom: 8px;
+        color: #527764;
+        font-size: 0.81rem;
+        font-weight: 600;
+    }
+
+    .ad-finance-total strong {
+        display: block;
+        color: #146c43;
+        font-size: clamp(1.5rem, 2vw, 2rem);
+        font-weight: 800;
+        overflow-wrap: anywhere;
+    }
+
+    .ad-finance-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        padding: 15px 0;
+        border-bottom: 1px solid #edf1f6;
+    }
+
+    .ad-finance-row:last-of-type {
+        border-bottom: 0;
+    }
+
+    .ad-finance-label {
+        color: #64748b;
+        font-size: 0.83rem;
+    }
+
+    .ad-finance-value {
+        color: #172b4d;
+        font-size: 0.9rem;
+        font-weight: 800;
+        text-align: right;
+        overflow-wrap: anywhere;
+    }
+
+    .ad-finance-value.is-outstanding {
+        color: #dc3545;
+    }
+
+    .ad-panel-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        margin-top: 17px;
+        color: #198754;
+        font-size: 0.83rem;
+        font-weight: 700;
+    }
+
+    /* Management modules */
+    .ad-modules-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .ad-module-card {
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+        padding: 20px;
+        border: 1px solid #e5eaf1;
+        border-radius: 13px;
+        background: #fff;
+        transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .ad-module-card:hover {
+        transform: translateY(-2px);
+        border-color: #b6dec9;
+    }
+
+    .ad-module-card h3 {
+        margin: 0 0 6px;
+        color: #172b4d;
+        font-size: 0.9rem;
+        font-weight: 800;
+    }
+
+    .ad-module-card p {
+        margin: 0 0 12px;
+        color: #8290a3;
+        font-size: 0.79rem;
+        line-height: 1.6;
+    }
+
+    .ad-module-link {
+        color: #198754;
+        font-size: 0.8rem;
+        font-weight: 700;
+    }
+
+    /* Inventory notice */
+    .ad-inventory-notice {
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+        padding: 19px 21px;
+        border: 1px solid #f5dca8;
+        border-radius: 13px;
+        background: #fffaf0;
+    }
+
+    .ad-inventory-notice .ad-notice-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        width: 42px;
+        height: 42px;
+        border-radius: 11px;
+        background: #fff0cc;
+        color: #a66a00;
+        font-size: 1.15rem;
+        font-weight: 800;
+    }
+
+    .ad-inventory-notice h3 {
+        margin: 0 0 5px;
+        color: #805500;
+        font-size: 0.91rem;
+        font-weight: 800;
+    }
+
+    .ad-inventory-notice p {
+        margin: 0;
+        color: #8a6b32;
+        font-size: 0.82rem;
+        line-height: 1.6;
+    }
+
+    .ad-notice-link {
+        display: inline-block;
+        margin-top: 10px;
+        color: #8a5a00;
+        font-size: 0.81rem;
+        font-weight: 800;
+    }
+
+    .ad-dashboard-footer {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding-top: 18px;
+        border-top: 1px solid #e5eaf1;
+        color: #8290a3;
+        font-size: 0.76rem;
+    }
+
+    @media (max-width: 1250px) {
+        .ad-stats-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .ad-actions-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .ad-modules-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 850px) {
+        .ad-panels-grid {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .ad-welcome {
+            align-items: flex-start;
+            flex-direction: column;
+            padding: 25px;
+        }
+    }
+
+    @media (max-width: 550px) {
+        .ad-stats-grid,
+        .ad-actions-grid,
+        .ad-modules-grid {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .ad-stat-card {
+            padding: 18px;
+        }
+
+        .ad-welcome {
+            padding: 21px;
+        }
+
+        .ad-section-header {
+            align-items: flex-start;
+        }
+
+        .ad-panel-header,
+        .ad-panel-body {
+            padding-left: 16px;
+            padding-right: 16px;
+        }
+
+        .ad-dashboard-footer {
+            flex-direction: column;
+        }
+    }
 </style>
 {% endblock %}
 
+{% block admin_content %}
+<div class="ad-dashboard">
 
-{% block content %}
+    <!-- Welcome -->
+    <section class="ad-welcome">
+        <div class="ad-welcome-content">
+            <span class="ad-welcome-eyebrow">Administration Overview</span>
 
-<!-- ===================================================== -->
-<!-- ================= HERO SECTION ===================== -->
-<!-- ===================================================== -->
+            <h2>
+                Good day, {{ request.user.first_name|default:request.user.username|default:"Administrator" }}.
+            </h2>
 
-<section class="admin-hero">
+            <p>
+                Welcome to your SOLUTION Laboratory Information System dashboard.
+                Review today's activity, monitor laboratory performance and access
+                the tools required to manage daily operations.
+            </p>
+        </div>
 
-    <div class="hero-content text-center">
+        <div class="ad-welcome-date">
+            {{ now|date:"l, d F Y" }}
+        </div>
+    </section>
 
-        <h1 class="hero-title">
-            Laboratory Admin Dashboard
-        </h1>
-
-        <p class="hero-subtitle">
-            Manage laboratory operations, patients, finance, inventory,
-            users and test workflows from one centralized system.
-        </p>
-
-        <p class="opacity-75 mt-3 mb-5">
-            {{ now|date:"l, F j, Y" }}
-        </p>
-        <!-- ===================================================== -->
-<!-- ================= ACTION BUTTONS ==================== -->
-<!-- ===================================================== -->
-
-<div class="mt-5">
-
-    <!-- Primary Actions -->
-    <div class="d-flex flex-wrap justify-content-center gap-3 mb-4">
-
-        <a href="{% url 'patient_create' %}" class="btn btn-light text-success hero-btn">
-            ➕ Register Patient
-        </a>
-
-        <a href="{% url 'order_create' %}" class="btn btn-light text-primary hero-btn">
-            📋 Create Test Order
-        </a>
-
-        <a href="{% url 'patient_list' %}" class="btn btn-light hero-btn">
-            🧑‍⚕️ Patients
-        </a>
-
-        <a href="{% url 'order_list' %}" class="btn btn-light hero-btn">
-            🧪 Test Orders
-        </a>
-
-    </div>
-
-    <!-- Admin / Setup Actions -->
-    <div class="d-flex flex-wrap justify-content-center gap-3 mb-4">
-
-        <a href="{% url 'testcategory_create' %}" class="btn btn-light hero-btn">
-            ➕ Add Test Category
-        </a>
-
-        <a href="{% url 'test_create' %}" class="btn btn-light hero-btn">
-            ➕ Add Test
-        </a>
-
-        <a href="{% url 'test_list' %}" class="btn btn-light hero-btn">
-            📄 Test List
-        </a>
-
-        <a href="{% url 'admin_user_management' %}" class="btn btn-warning hero-btn">
-            👥 Manage Users
-        </a>
-
-    </div>
-
-    <!-- Finance / Inventory -->
-    <div class="d-flex flex-wrap justify-content-center gap-3">
-
-        <a href="{% url 'inventory_dashboard' %}" class="btn btn-light hero-btn">
-            📦 Inventory
-        </a>
-
-        <a href="{% url 'inventory_dashboard' %}?low_stock=1" class="btn btn-danger hero-btn">
-            🔴 Low Stock
-        </a>
-
-        <a href="{% url 'payment_list' %}" class="btn btn-light hero-btn">
-            💳 Payments
-        </a>
-
-        <a href="{% url 'register' %}" class="btn btn-warning hero-btn">
-            👥 Add Staff
-        </a>
-
-    </div>
-
-</div>
-
-
-
-    </div>
-
-</section>
-
-<!-- ===================================================== -->
-<!-- ================= USER OVERVIEW ==================== -->
-<!-- ===================================================== -->
-
-<div class="container dashboard-section">
-
-    <h4 class="section-title">User Overview</h4>
-
-    <div class="row g-4">
-
-        <div class="col-lg-3 col-md-6">
-            <div class="metric-card text-center">
-                <div class="metric-title">Total Users</div>
-                <h3 class="metric-value">{{ total_users|intcomma }}</h3>
+    <!-- Key metrics -->
+    <section class="ad-section">
+        <div class="ad-section-header">
+            <div>
+                <h2 class="ad-section-title">System Overview</h2>
+                <p class="ad-section-description">
+                    Key indicators across users, patients and laboratory services.
+                </p>
             </div>
         </div>
 
-        <div class="col-lg-3 col-md-6">
-            <div class="metric-card text-center">
-                <div class="metric-title">Active Users</div>
-                <h3 class="metric-value metric-success">{{ active_users|intcomma }}</h3>
-            </div>
-        </div>
+        <div class="ad-stats-grid">
 
-    </div>
-</div>
-
-<!-- ===================================================== -->
-<!-- ================= DAILY OVERVIEW =================== -->
-<!-- ===================================================== -->
-
-<div class="container dashboard-section">
-
-    <h4 class="section-title">Daily Overview</h4>
-
-    <div class="row g-4">
-
-        <div class="col-lg-4">
-            <a href="{% url 'today_test_orders' %}" class="text-decoration-none">
-                <div class="metric-card text-center">
-                    <div class="metric-title">Today's Orders</div>
-                    <h3 class="metric-value">{{ today_test_orders_count|intcomma }}</h3>
+            <article class="ad-stat-card">
+                <div class="ad-stat-top">
+                    <span class="ad-stat-label">Total System Users</span>
+                    <span class="ad-stat-icon ad-icon-blue">♙</span>
                 </div>
-            </a>
-        </div>
-
-        <div class="col-lg-4">
-            <a href="{% url 'today_patients' %}" class="text-decoration-none">
-                <div class="metric-card text-center">
-                    <div class="metric-title">New Patients</div>
-                    <h3 class="metric-value metric-primary">{{ today_patients|intcomma }}</h3>
+                <h3 class="ad-stat-value">{{ total_users|default:0 }}</h3>
+                <div class="ad-stat-note">
+                    Registered accounts in the system
                 </div>
-            </a>
-        </div>
+                <a class="ad-stat-link" href="{% url 'admin_user_management' %}">
+                    Manage users →
+                </a>
+            </article>
 
-        <div class="col-lg-4">
-            <a href="{% url 'today_lab_revenue' %}" class="text-decoration-none">
-                <div class="metric-card text-center">
-                    <div class="metric-title">Revenue</div>
-                    <h3 class="metric-value metric-success">₦{{ today_revenue|floatformat:2|intcomma }}</h3>
+            <article class="ad-stat-card">
+                <div class="ad-stat-top">
+                    <span class="ad-stat-label">Active Users</span>
+                    <span class="ad-stat-icon ad-icon-green">✓</span>
                 </div>
-            </a>
+                <h3 class="ad-stat-value">{{ active_users|default:0 }}</h3>
+                <div class="ad-stat-note">
+                    Accounts currently marked active
+                </div>
+                <a class="ad-stat-link" href="{% url 'admin_user_management' %}">
+                    View user accounts →
+                </a>
+            </article>
+
+            <article class="ad-stat-card">
+                <div class="ad-stat-top">
+                    <span class="ad-stat-label">Patients Registered Today</span>
+                    <span class="ad-stat-icon ad-icon-purple">＋</span>
+                </div>
+                <h3 class="ad-stat-value">{{ today_patients|default:0 }}</h3>
+                <div class="ad-stat-note">
+                    Patient registrations for today
+                </div>
+                <a class="ad-stat-link" href="{% url 'today_patients' %}">
+                    View today's patients →
+                </a>
+            </article>
+
+            <article class="ad-stat-card">
+                <div class="ad-stat-top">
+                    <span class="ad-stat-label">Test Orders Today</span>
+                    <span class="ad-stat-icon ad-icon-orange">☷</span>
+                </div>
+                <h3 class="ad-stat-value">{{ today_test_orders_count|default:0 }}</h3>
+                <div class="ad-stat-note">
+                    Laboratory orders created today
+                </div>
+                <a class="ad-stat-link" href="{% url 'today_test_orders' %}">
+                    View today's orders →
+                </a>
+            </article>
+
+            <article class="ad-stat-card">
+                <div class="ad-stat-top">
+                    <span class="ad-stat-label">Total Laboratory Orders</span>
+                    <span class="ad-stat-icon ad-icon-blue">▤</span>
+                </div>
+                <h3 class="ad-stat-value">{{ total_lab_orders|default:0 }}</h3>
+                <div class="ad-stat-note">
+                    Orders recorded across the system
+                </div>
+                <a class="ad-stat-link" href="{% url 'order_list' %}">
+                    View all orders →
+                </a>
+            </article>
+
+            <article class="ad-stat-card">
+                <div class="ad-stat-top">
+                    <span class="ad-stat-label">Pending Orders</span>
+                    <span class="ad-stat-icon ad-icon-orange">◷</span>
+                </div>
+                <h3 class="ad-stat-value">{{ pending_lab|default:0 }}</h3>
+                <div class="ad-stat-note">
+                    Orders awaiting the next workflow stage
+                </div>
+                <a class="ad-stat-link" href="{% url 'order_list' %}">
+                    Review orders →
+                </a>
+            </article>
+
+            <article class="ad-stat-card">
+                <div class="ad-stat-top">
+                    <span class="ad-stat-label">Orders Processing</span>
+                    <span class="ad-stat-icon ad-icon-purple">⟳</span>
+                </div>
+                <h3 class="ad-stat-value">{{ processing_lab|default:0 }}</h3>
+                <div class="ad-stat-note">
+                    Orders currently being processed
+                </div>
+                <a class="ad-stat-link" href="{% url 'order_list' %}">
+                    Monitor workflow →
+                </a>
+            </article>
+
+            <article class="ad-stat-card">
+                <div class="ad-stat-top">
+                    <span class="ad-stat-label">Completed Orders</span>
+                    <span class="ad-stat-icon ad-icon-green">✓</span>
+                </div>
+                <h3 class="ad-stat-value">{{ completed_lab|default:0 }}</h3>
+                <div class="ad-stat-note">
+                    Orders marked as completed
+                </div>
+                <a class="ad-stat-link" href="{% url 'order_list' %}">
+                    View order records →
+                </a>
+            </article>
+
         </div>
+    </section>
 
-    </div>
-</div>
-
-<!-- ===================================================== -->
-<!-- ================= LAB OVERVIEW ===================== -->
-<!-- ===================================================== -->
-
-<div class="container dashboard-section">
-
-    <h4 class="section-title">Laboratory Overview</h4>
-
-    <div class="row g-4">
-
-        <div class="col-lg-3"><div class="metric-card text-center"><div class="metric-title">Total Orders</div><h3 class="metric-value">{{ total_lab_orders|intcomma }}</h3></div></div>
-        <div class="col-lg-3"><div class="metric-card text-center"><div class="metric-title">Pending</div><h3 class="metric-value metric-danger">{{ pending_lab|intcomma }}</h3></div></div>
-        <div class="col-lg-3"><div class="metric-card text-center"><div class="metric-title">Processing</div><h3 class="metric-value metric-primary">{{ processing_lab|intcomma }}</h3></div></div>
-        <div class="col-lg-3"><div class="metric-card text-center"><div class="metric-title">Completed</div><h3 class="metric-value metric-success">{{ completed_lab|intcomma }}</h3></div></div>
-
-    </div>
-</div>
-
-<!-- ===================================================== -->
-<!-- ================= FINANCE ========================== -->
-<!-- ===================================================== -->
-
-<div class="container dashboard-section">
-
-    <h4 class="section-title">Financial Overview</h4>
-
-    <div class="row g-4">
-
-        <div class="col-lg-3">
-            <a href="{% url 'payment_list' %}" class="text-decoration-none">
-                <div class="quick-link">💳 Payments</div>
-            </a>
-        </div>
-
-        <div class="col-lg-3">
-            <div class="finance-card bg-success text-center">
-                <div class="metric-title text-white">Total Revenue</div>
-                <h3 class="text-white">₦{{ total_revenue|floatformat:2|intcomma }}</h3>
+    <!-- Quick actions -->
+    <section class="ad-section">
+        <div class="ad-section-header">
+            <div>
+                <h2 class="ad-section-title">Quick Actions</h2>
+                <p class="ad-section-description">
+                    Shortcuts to common administrative tasks.
+                </p>
             </div>
         </div>
 
-        <div class="col-lg-3">
-            <div class="finance-card bg-primary text-center">
-                <div class="metric-title text-white">Today Revenue</div>
-                <h3 class="text-white">₦{{ today_revenue|floatformat:2|intcomma }}</h3>
-            </div>
-        </div>
+        <div class="ad-actions-grid">
 
-        <div class="col-lg-3">
-            <div class="finance-card bg-warning text-center text-dark">
-                <div class="metric-title">Outstanding</div>
-                <h3>₦{{ total_outstanding_balance|floatformat:2|intcomma }}</h3>
-            </div>
-        </div>
-
-    </div>
-</div>
-
-<!-- ===================================================== -->
-<!-- ================= INVENTORY ======================== -->
-<!-- ===================================================== -->
-
-<div class="container dashboard-section mb-5">
-
-    <h4 class="section-title">Inventory</h4>
-
-    <div class="row g-4">
-
-        <div class="col-lg-3">
-            <a href="{% url 'inventory_dashboard' %}?low_stock=1" class="text-decoration-none">
-                <div class="metric-card text-center">
-                    <div class="metric-title">Low Stock</div>
-                    <h3 class="metric-value metric-danger">{{ low_stock_count|intcomma }}</h3>
-                </div>
+            <a href="{% url 'patient_create' %}" class="ad-action-card">
+                <span class="ad-action-icon">＋</span>
+                <span>
+                    <h3>Register Patient</h3>
+                    <p>Create a new patient record</p>
+                </span>
             </a>
+
+            <a href="{% url 'order_create' %}" class="ad-action-card">
+                <span class="ad-action-icon">☷</span>
+                <span>
+                    <h3>Create Test Order</h3>
+                    <p>Initiate a laboratory request</p>
+                </span>
+            </a>
+
+            <a href="{% url 'test_create' %}" class="ad-action-card">
+                <span class="ad-action-icon">⚕</span>
+                <span>
+                    <h3>Add Laboratory Test</h3>
+                    <p>Configure a test in the system</p>
+                </span>
+            </a>
+
+            <a href="{% url 'register' %}" class="ad-action-card">
+                <span class="ad-action-icon">♧</span>
+                <span>
+                    <h3>Register System User</h3>
+                    <p>Create a staff account</p>
+                </span>
+            </a>
+
+        </div>
+    </section>
+
+    <!-- Workflow and finance -->
+    <section class="ad-section">
+        <div class="ad-panels-grid">
+
+            <div class="ad-panel">
+                <div class="ad-panel-header">
+                    <div>
+                        <h3>Laboratory Workflow</h3>
+                        <p>Current order distribution and operational monitoring.</p>
+                    </div>
+                    <a class="ad-section-link" href="{% url 'order_list' %}">
+                        All orders →
+                    </a>
+                </div>
+
+                <div class="ad-panel-body">
+
+                    <div class="ad-workflow-item">
+                        <span class="ad-workflow-icon">◷</span>
+                        <div class="ad-workflow-info">
+                            <h4>Pending Orders</h4>
+                            <p>Orders awaiting processing or the next workflow step.</p>
+                        </div>
+                        <span class="ad-workflow-count is-warning">
+                            {{ pending_lab|default:0 }}
+                        </span>
+                    </div>
+
+                    <div class="ad-workflow-item">
+                        <span class="ad-workflow-icon">⟳</span>
+                        <div class="ad-workflow-info">
+                            <h4>In Progress</h4>
+                            <p>Orders currently being handled by the laboratory.</p>
+                        </div>
+                        <span class="ad-workflow-count is-info">
+                            {{ processing_lab|default:0 }}
+                        </span>
+                    </div>
+
+                    <div class="ad-workflow-item">
+                        <span class="ad-workflow-icon">✓</span>
+                        <div class="ad-workflow-info">
+                            <h4>Completed Orders</h4>
+                            <p>Orders recorded as completed in the system.</p>
+                        </div>
+                        <span class="ad-workflow-count is-success">
+                            {{ completed_lab|default:0 }}
+                        </span>
+                    </div>
+
+                    <div class="ad-workflow-item">
+                        <span class="ad-workflow-icon">▤</span>
+                        <div class="ad-workflow-info">
+                            <h4>Total Orders</h4>
+                            <p>All laboratory orders recorded to date.</p>
+                        </div>
+                        <span class="ad-workflow-count">
+                            {{ total_lab_orders|default:0 }}
+                        </span>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="ad-panel">
+                <div class="ad-panel-header">
+                    <div>
+                        <h3>Financial Overview</h3>
+                        <p>Revenue and outstanding balances.</p>
+                    </div>
+                    <span class="ad-stat-icon ad-icon-green">₦</span>
+                </div>
+
+                <div class="ad-panel-body">
+
+                    <div class="ad-finance-total">
+                        <span>Total Recorded Revenue</span>
+                        <strong>₦{{ total_revenue|default:0|floatformat:2 }}</strong>
+                    </div>
+
+                    <div class="ad-finance-row">
+                        <span class="ad-finance-label">Today's Revenue</span>
+                        <strong class="ad-finance-value">
+                            ₦{{ today_revenue|default:0|floatformat:2 }}
+                        </strong>
+                    </div>
+
+                    <div class="ad-finance-row">
+                        <span class="ad-finance-label">Outstanding Balance</span>
+                        <strong class="ad-finance-value is-outstanding">
+                            ₦{{ total_outstanding_balance|default:0|floatformat:2 }}
+                        </strong>
+                    </div>
+
+                    <a href="{% url 'payment_list' %}" class="ad-panel-link">
+                        Manage payment records →
+                    </a>
+
+                    <br>
+
+                    <a href="{% url 'today_lab_revenue' %}" class="ad-panel-link">
+                        View today's revenue →
+                    </a>
+
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Inventory alert -->
+    <section class="ad-section">
+        <div class="ad-section-header">
+            <div>
+                <h2 class="ad-section-title">Inventory Monitoring</h2>
+                <p class="ad-section-description">
+                    Keep track of supplies that may require replenishment.
+                </p>
+            </div>
         </div>
 
-    </div>
+        <div class="ad-inventory-notice">
+            <span class="ad-notice-icon">!</span>
+
+            <div>
+                <h3>Low-Stock Inventory Items: {{ low_stock_count|default:0 }}</h3>
+                <p>
+                    Review inventory levels regularly to help maintain laboratory
+                    operations and reduce the risk of running out of essential supplies.
+                </p>
+
+                <a href="{% url 'inventory_dashboard' %}" class="ad-notice-link">
+                    Open inventory dashboard →
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Management modules -->
+    <section class="ad-section">
+        <div class="ad-section-header">
+            <div>
+                <h2 class="ad-section-title">Management Modules</h2>
+                <p class="ad-section-description">
+                    Access the core modules used to administer SOLUTION LIS.
+                </p>
+            </div>
+        </div>
+
+        <div class="ad-modules-grid">
+
+            <article class="ad-module-card">
+                <span class="ad-action-icon">♙</span>
+                <div>
+                    <h3>Patient Management</h3>
+                    <p>
+                        Register patients, maintain demographic records and
+                        access existing patient information.
+                    </p>
+                    <a href="{% url 'patient_list' %}" class="ad-module-link">
+                        Manage patients →
+                    </a>
+                </div>
+            </article>
+
+            <article class="ad-module-card">
+                <span class="ad-action-icon">☷</span>
+                <div>
+                    <h3>Order Management</h3>
+                    <p>
+                        Review laboratory requests and monitor their
+                        progress through the testing workflow.
+                    </p>
+                    <a href="{% url 'order_list' %}" class="ad-module-link">
+                        Manage orders →
+                    </a>
+                </div>
+            </article>
+
+            <article class="ad-module-card">
+                <span class="ad-action-icon">⚕</span>
+                <div>
+                    <h3>Test Configuration</h3>
+                    <p>
+                        Maintain laboratory test records and organize
+                        tests by category.
+                    </p>
+                    <a href="{% url 'test_list' %}" class="ad-module-link">
+                        Manage tests →
+                    </a>
+                </div>
+            </article>
+
+            <article class="ad-module-card">
+                <span class="ad-action-icon">▣</span>
+                <div>
+                    <h3>Inventory Management</h3>
+                    <p>
+                        Monitor laboratory stock and identify items
+                        requiring replenishment.
+                    </p>
+                    <a href="{% url 'inventory_dashboard' %}" class="ad-module-link">
+                        Manage inventory →
+                    </a>
+                </div>
+            </article>
+
+            <article class="ad-module-card">
+                <span class="ad-action-icon">₦</span>
+                <div>
+                    <h3>Payments & Revenue</h3>
+                    <p>
+                        Review payment records and access financial
+                        information available to the system.
+                    </p>
+                    <a href="{% url 'payment_list' %}" class="ad-module-link">
+                        View payments →
+                    </a>
+                </div>
+            </article>
+
+            <article class="ad-module-card">
+                <span class="ad-action-icon">♧</span>
+                <div>
+                    <h3>User Administration</h3>
+                    <p>
+                        Manage system accounts and review the users
+                        registered on the platform.
+                    </p>
+                    <a href="{% url 'admin_user_management' %}" class="ad-module-link">
+                        Manage users →
+                    </a>
+                </div>
+            </article>
+
+        </div>
+    </section>
+
+    <footer class="ad-dashboard-footer">
+        <span>SOLUTION LIS · Administration Dashboard</span>
+        <span>Laboratory operations and management</span>
+    </footer>
 
 </div>
-
 {% endblock %}

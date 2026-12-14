@@ -80,6 +80,26 @@ urlpatterns = [
     path('today_test_orders/', views.today_test_orders, name='today_test_orders'),
     path('today-patients/', views.today_patients, name='today_patients'),
     path('today-lab-revenue/', views.today_lab_revenue, name='today_lab_revenue'),
+
+    path(
+    "inventory/test-configuration/",
+    views.test_inventory_config,
+    name="test_inventory_config"
+    ),
+
+    path(
+        "inventory/test-configuration/<int:test_id>/",
+        views.configure_test_inventory,
+        name="configure_test_inventory"
+    ),
+
+    path(
+    "inventory/notifications/",
+    views.inventory_notifications,
+    name="inventory_notifications"
+    ),
+
+    
    
     
 

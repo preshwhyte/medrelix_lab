@@ -1,416 +1,218 @@
+
 {% extends 'base.html' %}
-{% block title %}Payment Receipt{% endblock %}
+{% block title %}Payment Receipt | SOLUTION LIS{% endblock %}
+
+{% block extra_css %}
+<style>
+.receipt-page { padding: 24px 0 35px; color: #212529; }
+.receipt-toolbar, .receipt-card { max-width: 620px; margin-left: auto; margin-right: auto; }
+.receipt-toolbar { margin-bottom: 18px; }
+.receipt-card { border: 1px solid #e2e8e4; border-radius: 12px; overflow: hidden; background: #fff; }
+.receipt-body { padding: 25px; }
+.receipt-header { text-align: center; }
+.receipt-logo { color: #198754; font-size: 25px; margin-bottom: 5px; }
+.receipt-header h4 { color: #176b45; font-size: 1.25rem; font-weight: 800; margin: 0 0 4px; }
+.receipt-title { color: #6c757d; font-size: .8rem; }
+.receipt-number { display: inline-block; margin-top: 9px; padding: 4px 10px; border-radius: 20px; background: #edf7f0; color: #176b45; font-size: .75rem; font-weight: 700; }
+.receipt-section-title { margin: 18px 0 8px; color: #176b45; font-size: .85rem; font-weight: 800; }
+.receipt-table, .test-table, .summary-table { width: 100%; margin-bottom: 0; }
+.receipt-table th, .receipt-table td { padding: 5px 4px; font-size: .78rem; vertical-align: top; overflow-wrap: anywhere; }
+.receipt-table th { width: 43%; color: #6c757d; font-weight: 600; }
+.receipt-table td { text-align: right; font-weight: 600; }
+.test-table { border-color: #e2e8e4; }
+.test-table th { background: #f0f6f2; font-size: .72rem; }
+.test-table th, .test-table td { padding: 6px 5px; vertical-align: top; overflow-wrap: anywhere; }
+.test-table td { font-size: .75rem; }
+.test-description { font-weight: 650; }
+.panel-component-list { margin: 4px 0 0; padding-left: 14px; color: #6c757d; font-size: .7rem; font-weight: 400; }
+.amount-cell { text-align: right; white-space: nowrap; font-weight: 700; }
+.summary-table th, .summary-table td { padding: 6px 4px; border-bottom: 1px solid #edf0ee; font-size: .77rem; }
+.summary-table th { color: #59635d; font-weight: 600; }
+.summary-table td { text-align: right; font-weight: 700; overflow-wrap: anywhere; }
+.summary-table tr:last-child th, .summary-table tr:last-child td { border-bottom: 0; }
+.discount-text { color: #b76a00; }
+.paid-text { color: #198754; }
+.balance-text { color: #dc3545; }
+.final-bill-row th, .final-bill-row td { background: #eef5ff; color: #0d56b3; font-weight: 800; }
+.payment-amount-row th, .payment-amount-row td { background: #edf8f0; }
+.receipt-status { display: inline-block; padding: 3px 7px; border-radius: 15px; font-size: .68rem; font-weight: 750; }
+.status-paid { background: #d1e7dd; color: #146c43; }
+.status-partial { background: #fff3cd; color: #795400; }
+.status-unpaid { background: #f8d7da; color: #b02a37; }
+.receipt-footer { margin-top: 18px; padding-top: 12px; border-top: 1px dashed #ced4da; text-align: center; }
+.receipt-footer strong { display: block; color: #176b45; font-size: .78rem; }
+.receipt-footer small { color: #6c757d; font-size: .68rem; }
+
+@media (max-width: 576px) {
+    .receipt-page { padding-top: 12px; }
+    .receipt-body { padding: 16px 12px; }
+    .receipt-toolbar h3 { font-size: 1.15rem; }
+    .receipt-table th, .receipt-table td,
+    .summary-table th, .summary-table td { font-size: .72rem; }
+    .test-table th, .test-table td { padding: 5px 3px; font-size: .68rem; }
+}
+
+@media print {
+    @page { size: A8; margin: 12mm; }
+
+    html, body {
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #fff !important;
+        color: #000 !important;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+
+    body * { visibility: hidden !important; }
+    #receipt, #receipt * { visibility: visible !important; }
+
+    #receipt {
+        position: absolute !important;
+        top: 0 !important;
+        left: 0 !important;
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        overflow: visible !important;
+    }
+
+    #receipt .receipt-body { padding: 0 !important; }
+    #receipt table { width: 100% !important; }
+    #receipt tr, #receipt .receipt-header, #receipt .receipt-footer {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    .no-print, nav, header, footer, .sidebar {
+        display: none !important;
+    }
+
+    .container, .receipt-page {
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .receipt-section-title {
+        break-after: avoid;
+        page-break-after: avoid;
+    }
+}
+</style>
+{% endblock %}
 
 {% block content %}
+<div class="container receipt-page">
 
-<style>
-
-/* ================= PRINT ================= */
-@media print {
-
-    body *{
-        visibility:hidden;
-    }
-
-    #receipt,
-    #receipt *{
-        visibility:visible;
-    }
-
-    #receipt{
-        position:absolute;
-        left:0;
-        top:0;
-        width:80mm;
-        min-height:210mm;
-        box-shadow:none !important;
-        border:none !important;
-    }
-
-    .no-print{
-        display:none !important;
-    }
-
-    @page{
-        size:A8;
-        margin:6mm;
-    }
-}
-
-/* ================= RECEIPT ================= */
-.receipt-card{
-    max-width:500px;
-    margin:auto;
-    border:none;
-    border-radius:18px;
-    overflow:hidden;
-}
-
-.receipt-header{
-    text-align:center;
-    padding-bottom:10px;
-}
-
-.receipt-header h4{
-    font-weight:700;
-    margin-bottom:2px;
-}
-
-.receipt-title{
-    color:#6c757d;
-    font-size:14px;
-}
-
-/* ================= TABLES ================= */
-.receipt-table th{
-    width:45%;
-    font-weight:600;
-    color:#495057;
-}
-
-.receipt-table td{
-    text-align:end;
-}
-
-.test-table th{
-    font-size:13px;
-}
-
-.test-table td{
-    vertical-align:middle;
-}
-
-/* ================= SUMMARY ================= */
-.summary-row{
-    font-weight:600;
-}
-
-.balance-text{
-    color:#dc3545;
-    font-weight:700;
-}
-
-.paid-text{
-    color:#198754;
-    font-weight:700;
-}
-
-.discount-text{
-    color:#fd7e14;
-    font-weight:700;
-}
-
-/* ================= FOOTER ================= */
-.receipt-footer{
-    text-align:center;
-    margin-top:30px;
-}
-
-.receipt-footer small{
-    color:#6c757d;
-}
-
-/* ================= BADGES ================= */
-.badge{
-    font-size:12px;
-    padding:6px 10px;
-}
-
-/* ================= MOBILE ================= */
-@media(max-width:576px){
-
-    .receipt-card{
-        border-radius:12px;
-    }
-
-    .table td,
-    .table th{
-        font-size:13px;
-    }
-}
-
-</style>
-
-<div class="container py-4">
-
-    <!-- ================= HEADER ================= -->
-    <div class="d-flex justify-content-between align-items-center mb-4 no-print">
-
-        <h3 class="fw-bold text-success mb-0">
-            🧾 Payment Receipt
-        </h3>
-
-        <div class="d-flex gap-2">
-
-            <button
-                onclick="window.print()"
-                class="btn btn-success"
-            >
-                🖨 Print Receipt
-            </button>
-
-            <a
-                href="{% url 'payment_list' %}"
-                class="btn btn-outline-secondary"
-            >
-                ← Back
-            </a>
-
+    <div class="receipt-toolbar d-flex justify-content-between align-items-center flex-wrap gap-2 no-print">
+        <h3 class="fw-bold text-success mb-0">Payment Receipt</h3>
+        <div class="d-flex flex-wrap gap-2">
+            <button type="button" onclick="window.print()" class="btn btn-success">Print Receipt</button>
+            <a href="{% url 'payment_list' %}" class="btn btn-outline-secondary">Back to Payments</a>
         </div>
-
     </div>
 
-    <!-- ================= RECEIPT ================= -->
-    <div id="receipt" class="card shadow-sm receipt-card">
+    <div id="receipt" class="card receipt-card">
+        <div class="receipt-body">
 
-        <div class="card-body p-4">
-
-            <!-- ================= HOSPITAL HEADER ================= -->
             <div class="receipt-header">
-
-                <h4 class="text-success">
-                    AJ Medical Services
-                </h4>
-
-                <div class="receipt-title">
-                    Official Payment Receipt
-                </div>
-
+                <div class="receipt-logo">✚</div>
+                <h4>AJ Medical Services</h4>
+                <div class="receipt-title">Official Payment Receipt</div>
+                <div class="receipt-number">Receipt No: #{{ payment.id }}</div>
             </div>
 
             <hr>
 
-            <!-- ================= RECEIPT DETAILS ================= -->
-            <table class="table table-sm receipt-table mb-4">
-
-                <tr>
-                    <th>Receipt No</th>
-                    <td class="fw-semibold">
-                        #{{ payment.id }}
-                    </td>
-                </tr>
-
-                <tr>
-                    <th>Order ID</th>
-                    <td>
-                        #{{ order.id }}
-                    </td>
-                </tr>
-
-                <tr>
-                    <th>Patient ID</th>
-                    <td>
-                        {{ order.patient.patient_id }}
-                    </td>
-                </tr>
-
-                <tr>
-                    <th>Patient Name</th>
-                    <td>
-                        {{ order.patient.first_name }}
-                        {{ order.patient.last_name }}
-                    </td>
-                </tr>
-
-                <tr>
-                    <th>Payment Method</th>
-                    <td>
-                        {{ payment.get_payment_method_display }}
-                    </td>
-                </tr>
-
-                <tr>
-                    <th>Date Paid</th>
-                    <td>
-                        {{ payment.date_paid|date:"M d, Y H:i" }}
-                    </td>
-                </tr>
-
+            <h6 class="receipt-section-title">Payment Information</h6>
+            <table class="table table-sm table-borderless receipt-table">
+                <tbody>
+                    <tr><th>Order Reference</th><td>#{{ order.id }}</td></tr>
+                    <tr><th>Patient ID</th><td>{{ order.patient.patient_id }}</td></tr>
+                    <tr><th>Patient Name</th><td>{{ order.patient.first_name }} {{ order.patient.last_name }}</td></tr>
+                    <tr><th>Payment Method</th><td>{{ payment.get_payment_method_display }}</td></tr>
+                    <tr><th>Date Paid</th><td>{{ payment.date_paid|date:"d M Y, H:i" }}</td></tr>
+                    <tr>
+                        <th>Received By</th>
+                        <td>
+                            {% if payment.received_by %}
+                                {{ payment.received_by.get_full_name|default:payment.received_by.username }}
+                            {% else %}—{% endif %}
+                        </td>
+                    </tr>
+                </tbody>
             </table>
 
-            <!-- ================= TESTS ================= -->
-            <h6 class="fw-bold text-success mb-3">
-                🧪 Tests Paid For
-            </h6>
-
-            <div class="table-responsive">
-
-                <table class="table table-sm table-bordered test-table mb-4">
-
-                    <thead class="table-light">
-                        <tr>
-                            <th style="width:50px;">#</th>
-                            <th>Description</th>
-                            <th class="text-end">Amount</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-
-                        {% for item in processed_data %}
-
-                        <tr>
-
-                            <td>
-                                {{ forloop.counter }}
-                            </td>
-
-                            <td>
-
-                                {% if item.type == 'panel' %}
-
-                                    <strong>
-                                        {{ item.name }}
-                                    </strong>
-
-                                    {% if item.items %}
-                                        <div class="small text-muted mt-1">
-
-                                            {% for sub in item.items %}
-                                                • {{ sub.test.name }}<br>
-                                            {% endfor %}
-
-                                        </div>
-                                    {% endif %}
-
-                                {% else %}
-
-                                    {{ item.name }}
-
-                                {% endif %}
-
-                            </td>
-
-                            <td class="text-end">
-                                ₦{{ item.total|floatformat:2 }}
-                            </td>
-
-                        </tr>
-
-                        {% empty %}
-
-                        <tr>
-                            <td colspan="3" class="text-center text-muted">
-                                No tests found
-                            </td>
-                        </tr>
-
-                        {% endfor %}
-
-                    </tbody>
-
-                </table>
-
-            </div>
-
-            <!-- ================= PAYMENT SUMMARY ================= -->
-            <h6 class="fw-bold text-success mb-3">
-                💳 Payment Summary
-            </h6>
-
-            <table class="table table-sm receipt-table">
-
-                <tr class="summary-row">
-                    <th>Total Bill</th>
-                    <td>
-                        ₦{{ total_amount|floatformat:2 }}
-                    </td>
-                </tr>
-
-                <tr class="summary-row">
-                    <th>Discount</th>
-                    <td class="discount-text">
-                        - ₦{{ discount|floatformat:2 }}
-                    </td>
-                </tr>
-
-                <tr class="summary-row">
-                    <th>Bill After Discount</th>
-                    <td class="text-primary fw-bold">
-                        ₦{{ discounted_total|floatformat:2 }}
-                    </td>
-                </tr>
-
-                <tr class="summary-row">
-                    <th>This Payment</th>
-                    <td class="paid-text">
-                        ₦{{ payment.amount|floatformat:2 }}
-                    </td>
-                </tr>
-
-                <tr class="summary-row">
-                    <th>Total Paid</th>
-                    <td class="paid-text">
-                        ₦{{ total_paid|floatformat:2 }}
-                    </td>
-                </tr>
-
-                <tr class="summary-row">
-                    <th>Remaining Balance</th>
-
-                    {% if balance > 0 %}
-                        <td class="balance-text">
-                            ₦{{ balance|floatformat:2 }}
+            <h6 class="receipt-section-title">Tests Covered by This Order</h6>
+            <table class="table table-bordered test-table">
+                <thead>
+                    <tr><th style="width: 28px;">#</th><th>Description</th><th class="text-end">Amount</th></tr>
+                </thead>
+                <tbody>
+                    {% for item in processed_data %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td>
+                            <div class="test-description">{{ item.name }}</div>
+                            {% if item.type == 'panel' and item.items %}
+                            <ul class="panel-component-list">
+                                {% for sub in item.items %}
+                                <li>{{ sub.test.name }}</li>
+                                {% endfor %}
+                            </ul>
+                            {% endif %}
                         </td>
-                    {% else %}
-                        <td class="paid-text">
-                            ₦0.00
-                        </td>
-                    {% endif %}
-                </tr>
+                        <td class="amount-cell">₦{{ item.total|default_if_none:0|floatformat:2 }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="3" class="text-center text-muted">No tests found for this order.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
 
-                <tr class="summary-row">
-                    <th>Status</th>
-                    <td>
-
-                        {% if payment_status == "Paid" %}
-
-                            <span class="badge bg-success">
-                                {{ payment_status }}
-                            </span>
-
-                        {% elif payment_status == "Partially Paid" %}
-
-                            <span class="badge bg-warning text-dark">
-                                {{ payment_status }}
-                            </span>
-
+            <h6 class="receipt-section-title">Payment Summary</h6>
+            <table class="table table-sm table-borderless summary-table">
+                <tbody>
+                    <tr><th>Total Amount</th><td>₦{{ total_amount|default_if_none:0|floatformat:2 }}</td></tr>
+                    <tr><th>Discount</th><td class="discount-text">− ₦{{ discount|default_if_none:0|floatformat:2 }}</td></tr>
+                    <tr class="final-bill-row"><th>Bill After Discount</th><td>₦{{ discounted_total|default_if_none:0|floatformat:2 }}</td></tr>
+                    <tr class="payment-amount-row"><th>This Payment</th><td class="paid-text">₦{{ payment.amount|default_if_none:0|floatformat:2 }}</td></tr>
+                    <tr><th>Total Paid</th><td class="paid-text">₦{{ total_paid|default_if_none:0|floatformat:2 }}</td></tr>
+                    <tr>
+                        <th>Remaining Balance</th>
+                        {% if balance > 0 %}
+                        <td class="balance-text">₦{{ balance|floatformat:2 }}</td>
                         {% else %}
-
-                            <span class="badge bg-danger">
-                                {{ payment_status }}
-                            </span>
-
+                        <td class="paid-text">₦0.00</td>
                         {% endif %}
-
-                    </td>
-                </tr>
-
-                <tr>
-                    <th>Received By</th>
-                    <td>
-                        {{ payment.received_by.username }}
-                    </td>
-                </tr>
-
+                    </tr>
+                    <tr>
+                        <th>Payment Status</th>
+                        <td>
+                            {% if payment_status == "Paid" %}
+                                <span class="receipt-status status-paid">{{ payment_status }}</span>
+                            {% elif payment_status == "Partially Paid" %}
+                                <span class="receipt-status status-partial">{{ payment_status }}</span>
+                            {% else %}
+                                <span class="receipt-status status-unpaid">{{ payment_status }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                </tbody>
             </table>
 
-            <hr>
-
-            <!-- ================= FOOTER ================= -->
             <div class="receipt-footer">
-
-                <small>
-                    Thank you for choosing
-                    AJ Medical Services
-                </small>
-
+                <strong>Thank you for choosing AJ Medical Services.</strong>
+                <small>Please retain this receipt for your records.</small><br>
+                <small>Powered by SOLUTION LIS</small>
             </div>
 
         </div>
-
     </div>
-
 </div>
-
 {% endblock %}

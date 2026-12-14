@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'django.contrib.humanize',
+    # 'solutionApp.apps.SolutionAppConfig',
     'solutionApp',
 ]
 
@@ -69,6 +70,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                "solutionApp.context_processors.inventory_notification_count",
             ],
         },
     },
@@ -86,6 +88,17 @@ DATABASES = {
         'NAME': BASE_DIR / 'db.sqlite3',
     }
 }
+
+# DATABASES = {
+#     'default': {
+#         'ENGINE': 'django.db.backends.postgresql',
+#        'NAME': os.getenv("sln"),
+#        'USER': 'postgres',
+#        'PASSWORD':os.getenv("pwd"),
+       
+
+#     }
+# }
 
 
 # Password validation
@@ -126,3 +139,18 @@ USE_TZ = True
 STATIC_URL = 'static/'
 
 AUTH_USER_MODEL = 'solutionApp.User'
+
+EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+
+EMAIL_HOST = "smtp.gmail.com"
+EMAIL_PORT = 465
+EMAIL_USE_SSL = True
+
+EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USERs")
+
+EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORDs")
+
+
+
+DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
+

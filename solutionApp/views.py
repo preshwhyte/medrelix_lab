@@ -14,7 +14,10 @@ from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
 from collections import defaultdict
 
 from django.db.models.functions import Coalesce
+from django.core.exceptions import ValidationError
 
+from .models import TestInventoryRequirement
+from .forms import TestInventoryRequirementFormSet
 
 import logging
 
@@ -29,6 +32,9 @@ from .models import (
     AntibioticResult,
     CultureResult,
     InventoryItem,
+    InventoryTransaction,
+    TestInventoryRequirement,
+    InventoryNotification,
     MacroscopyResult,
     MicroscopyResult,
     OrderTest,
@@ -40,6 +46,9 @@ from .models import (
     TestOrder,
     User,
     WidalResult,
+    HormonalProfileResult,
+    MalariaParasiteResult,
+    UrinalysisResult,
 
 )
 
@@ -48,6 +57,7 @@ from .forms import (
     AdminResetPasswordForm,
     AdminUserEditForm,
     InventoryForm,
+    InventoryTransactionForm,
     PatientForm,
     LoginForm,
     PaymentForm,
@@ -81,7 +91,7 @@ from reportlab.platypus import KeepTogether
 # Create your views here.
 
 def index(request):
-    return render(request, 'base.html')
+    return render(request, 'index.html')
 
 # -------------------
 # LOGIN VIEW
@@ -622,67 +632,328 @@ def patient_delete(request, pk):
 
     return redirect('patient_list')
 
+# @login_required
+# def order_create(request):
+
+#     # =========================
+#     # ACCESS CONTROL
+#     # =========================
+#     if request.user.role != 'reception':
+#         return redirect('dashboard')
+
+#     patients = None
+#     selected_patient = None
+
+#     query = request.GET.get('q')
+#     selected_patient_id = request.GET.get('patient_id')
+
+#     try:
+
+#         # =========================
+#         # PATIENT SEARCH
+#         # =========================
+#         if query:
+
+#             patients = Patient.objects.filter(
+#                 Q(first_name__icontains=query) |
+#                 Q(last_name__icontains=query) |
+#                 Q(patient_id__icontains=query)
+#             )
+
+#         # =========================
+#         # SELECT PATIENT
+#         # =========================
+#         if selected_patient_id:
+
+#             selected_patient = get_object_or_404(
+#                 Patient,
+#                 id=selected_patient_id
+#             )
+
+#         # =========================
+#         # FORM
+#         # =========================
+#         form = TestOrderForm(
+#             request.POST or None
+#         )
+
+#         # =========================
+#         # CREATE ORDER
+#         # =========================
+#         if request.method == 'POST' and form.is_valid():
+
+#             patient = get_object_or_404(
+#                 Patient,
+#                 id=request.POST.get('patient')
+#             )
+
+#             # Discount entered from form
+#             discount = Decimal(
+#                 request.POST.get('discount', 0)
+#             )
+
+#             with transaction.atomic():
+
+#                 # =========================
+#                 # CREATE ORDER
+#                 # =========================
+#                 order = TestOrder.objects.create(
+#                     patient=patient,
+#                     ordered_by=request.user,
+#                     discount=discount
+#                 )
+
+#                 # =========================
+#                 # GET SELECTED TESTS
+#                 # =========================
+#                 test_ids = form.cleaned_data['tests']
+
+#                 tests = Test.objects.filter(
+#                     id__in=test_ids
+#                 )
+
+#                 # =========================
+#                 # ADD TESTS TO ORDER
+#                 # =========================
+#                 for test in tests:
+#                     OrderTest.create_from_test(
+#                         order,
+#                         test
+#                     )
+
+#                 # =========================
+#                 # CALCULATE TOTAL
+#                 # =========================
+#                 order.calculate_total()
+
+#                 # =========================
+#                 # VALIDATE DISCOUNT
+#                 # =========================
+#                 if order.discount > order.total_amount:
+
+#                     transaction.set_rollback(True)
+
+#                     messages.error(
+#                         request,
+#                         "Discount cannot exceed total amount."
+#                     )
+
+#                     return redirect(
+#                         'order_create'
+#                     )
+
+#             # =========================
+#             # SUCCESS MESSAGE
+#             # =========================
+#             messages.success(
+#                 request,
+#                 (
+#                     f"Order created successfully. "
+#                     f"Total: ₦{order.total_amount} | "
+#                     f"Discount: ₦{order.discount} | "
+#                     f"Final Bill: ₦{order.discounted_total}"
+#                 )
+#             )
+
+#             return redirect('order_list')
+
+#     except Exception as e:
+
+#         messages.error(
+#             request,
+#             f"Error creating order: {str(e)}"
+#         )
+
+#         return redirect('order_list')
+
+#     # =========================
+#     # TEMPLATE
+#     # =========================
+#     return render(request, 'orders/order_form.html', {
+#         'form': form,
+#         'patients': patients,
+#         'selected_patient': selected_patient
+#     })
+
+
+from decimal import Decimal, InvalidOperation
+
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.db import transaction
+from django.db.models import Q
+from django.shortcuts import get_object_or_404, redirect, render
+
+
+
+
 @login_required
 def order_create(request):
 
     # =========================
     # ACCESS CONTROL
     # =========================
-    if request.user.role != 'reception':
-        return redirect('dashboard')
+    if request.user.role != "reception":
+        messages.error(
+            request,
+            "You do not have permission to create test orders."
+        )
+        return redirect("dashboard")
 
     patients = None
     selected_patient = None
 
-    query = request.GET.get('q')
-    selected_patient_id = request.GET.get('patient_id')
+    query = request.GET.get("q", "").strip()
+    selected_patient_id = request.GET.get("patient_id")
 
-    try:
+    # =========================
+    # PATIENT SEARCH
+    # =========================
+    if query:
+        patients = Patient.objects.filter(
+            Q(first_name__icontains=query)
+            | Q(middle_name__icontains=query)
+            | Q(last_name__icontains=query)
+            | Q(patient_id__icontains=query)
+        ).order_by("first_name", "last_name")
 
-        # =========================
-        # PATIENT SEARCH
-        # =========================
-        if query:
+    # =========================
+    # SELECT PATIENT
+    # =========================
+    if selected_patient_id:
+        selected_patient = get_object_or_404(
+            Patient,
+            pk=selected_patient_id
+        )
 
-            patients = Patient.objects.filter(
-                Q(first_name__icontains=query) |
-                Q(last_name__icontains=query) |
-                Q(patient_id__icontains=query)
-            )
+    form = TestOrderForm(request.POST or None)
 
-        # =========================
-        # SELECT PATIENT
-        # =========================
-        if selected_patient_id:
+    # =========================
+    # CREATE ORDER
+    # =========================
+    if request.method == "POST" and form.is_valid():
 
-            selected_patient = get_object_or_404(
-                Patient,
-                id=selected_patient_id
-            )
+        patient_id = request.POST.get("patient")
 
-        # =========================
-        # FORM
-        # =========================
-        form = TestOrderForm(
-            request.POST or None
+        if not patient_id:
+            messages.error(request, "Please select a patient.")
+            return redirect("order_create")
+
+        patient = get_object_or_404(
+            Patient,
+            pk=patient_id
         )
 
         # =========================
-        # CREATE ORDER
+        # VALIDATE DISCOUNT
         # =========================
-        if request.method == 'POST' and form.is_valid():
-
-            patient = get_object_or_404(
-                Patient,
-                id=request.POST.get('patient')
-            )
-
-            # Discount entered from form
+        try:
             discount = Decimal(
-                request.POST.get('discount', 0)
+                request.POST.get("discount") or "0"
             )
+        except (InvalidOperation, TypeError, ValueError):
+            messages.error(
+                request,
+                "Please enter a valid discount amount."
+            )
+            return redirect("order_create")
 
+        if not discount.is_finite() or discount < Decimal("0.00"):
+            messages.error(
+                request,
+                "Discount must be a valid, non-negative amount."
+            )
+            return redirect("order_create")
+
+        # =========================
+        # NORMALIZE SELECTED TESTS
+        # =========================
+        # A ModelMultipleChoiceField normally returns model
+        # instances. However, this also safely handles a form
+        # that returns test IDs as strings.
+        selected_values = form.cleaned_data.get("tests")
+
+        if selected_values is None:
+            messages.error(
+                request,
+                "Please select at least one test."
+            )
+            return redirect("order_create")
+
+        selected_ids = []
+
+        for item in selected_values:
+            value = getattr(item, "pk", item)
+
+            try:
+                selected_ids.append(int(value))
+            except (TypeError, ValueError):
+                messages.error(
+                    request,
+                    "One or more selected tests are invalid. "
+                    "Please select your tests again."
+                )
+                return redirect("order_create")
+
+        selected_ids = list(dict.fromkeys(selected_ids))
+
+        if not selected_ids:
+            messages.error(
+                request,
+                "Please select at least one test."
+            )
+            return redirect("order_create")
+
+        try:
             with transaction.atomic():
+
+                # =========================
+                # RELOAD TEST MODEL INSTANCES
+                # =========================
+                tests_by_id = Test.objects.filter(
+                    pk__in=selected_ids,
+                    is_active=True
+                ).in_bulk()
+
+                # Ensure every selected test still exists
+                # and is active.
+                if len(tests_by_id) != len(selected_ids):
+                    raise ValueError(
+                        "One or more selected tests are no longer "
+                        "available. Please refresh and try again."
+                    )
+
+                # Preserve the selection order.
+                selected_tests = [
+                    tests_by_id[test_id]
+                    for test_id in selected_ids
+                ]
+
+                # =========================
+                # IDENTIFY SELECTED PANELS
+                # =========================
+                selected_panel_ids = {
+                    test.pk
+                    for test in selected_tests
+                    if test.test_type == "panel"
+                }
+
+                # If a panel is selected, do not process its
+                # components again as standalone tests.
+                tests_to_process = [
+                    test
+                    for test in selected_tests
+                    if not (
+                        test.test_type == "single"
+                        and test.parent_panel_id in selected_panel_ids
+                    )
+                ]
+
+                if not tests_to_process:
+                    raise ValueError(
+                        "No valid tests remain after checking "
+                        "the selected panels and components."
+                    )
 
                 # =========================
                 # CREATE ORDER
@@ -690,80 +961,83 @@ def order_create(request):
                 order = TestOrder.objects.create(
                     patient=patient,
                     ordered_by=request.user,
-                    discount=discount
+                    discount=Decimal("0.00")
                 )
 
                 # =========================
-                # GET SELECTED TESTS
+                # CREATE BILLING AND RESULT RECORDS
                 # =========================
-                test_ids = form.cleaned_data['tests']
-
-                tests = Test.objects.filter(
-                    id__in=test_ids
-                )
+                for test in tests_to_process:
+                    OrderTest.create_from_test(order, test)
 
                 # =========================
-                # ADD TESTS TO ORDER
+                # CALCULATE BILLABLE TOTAL
                 # =========================
-                for test in tests:
-                    OrderTest.create_from_test(
-                        order,
-                        test
-                    )
-
-                # =========================
-                # CALCULATE TOTAL
-                # =========================
+                # This method must sum only OrderTest records
+                # where is_billable=True.
                 order.calculate_total()
+                order.refresh_from_db()
 
                 # =========================
-                # VALIDATE DISCOUNT
+                # VALIDATE AND SAVE DISCOUNT
                 # =========================
-                if order.discount > order.total_amount:
-
-                    transaction.set_rollback(True)
-
-                    messages.error(
-                        request,
-                        "Discount cannot exceed total amount."
+                if discount > order.total_amount:
+                    raise ValueError(
+                        "Discount cannot exceed the total amount."
                     )
 
-                    return redirect(
-                        'order_create'
-                    )
+                order.discount = discount
+                order.save(update_fields=["discount"])
 
-            # =========================
-            # SUCCESS MESSAGE
-            # =========================
-            messages.success(
-                request,
-                (
-                    f"Order created successfully. "
-                    f"Total: ₦{order.total_amount} | "
-                    f"Discount: ₦{order.discount} | "
-                    f"Final Bill: ₦{order.discounted_total}"
-                )
+        except ValueError as exc:
+            logger.warning(
+                "Order validation failed: %s",
+                exc,
+                exc_info=True
             )
+            messages.error(request, str(exc))
+            return redirect("order_create")
 
-            return redirect('order_list')
+        except Exception:
+            logger.exception(
+                "Unexpected error while creating order"
+            )
+            messages.error(
+                request,
+                "An error occurred while creating the order. "
+                "Check the server terminal for the exact error."
+            )
+            return redirect("order_create")
 
-    except Exception as e:
-
-        messages.error(
+        # =========================
+        # SUCCESS MESSAGE
+        # =========================
+        messages.success(
             request,
-            f"Error creating order: {str(e)}"
+            (
+                f"Order created successfully. "
+                f"Total: ₦{order.total_amount:,.2f} | "
+                f"Discount: ₦{order.discount:,.2f} | "
+                f"Final Bill: ₦{order.discounted_total:,.2f}"
+            )
         )
 
-        return redirect('order_list')
+        return redirect("order_list")
 
     # =========================
     # TEMPLATE
     # =========================
-    return render(request, 'orders/order_form.html', {
-        'form': form,
-        'patients': patients,
-        'selected_patient': selected_patient
-    })
+    return render(
+        request,
+        "orders/order_form.html",
+        {
+            "form": form,
+            "patients": patients,
+            "selected_patient": selected_patient,
+        }
+    )
+
+
 
 @login_required
 def order_list(request):
@@ -1102,26 +1376,83 @@ def test_list_csv(request):
         # Return error info (helps debug)
         return HttpResponse(f"Error generating CSV: {str(e)}", content_type="text/plain")
 
+# @login_required
+# def test_create(request):
+#     if request.user.role not in ["admin"]:
+#         messages.error(request, "You do not have permission to add tests.")
+#         return redirect("dashboard")
+
+#     form = TestForm(request.POST or None)
+
+#     if request.method == "POST" and form.is_valid():
+#         try:
+#             test = form.save(commit=False)
+#             if test.test_type == "panel":
+#                 test.parent_panel = None
+#             test.save()
+#             messages.success(request, "Test added successfully.")
+#             return redirect("test_list")
+#         except Exception:
+#             messages.error(request, "Error saving test.")
+
+#     return render(request, "reception/test_form.html", {"form": form})
+
+
 @login_required
 def test_create(request):
-    if request.user.role not in ["admin"]:
-        messages.error(request, "You do not have permission to add tests.")
+    if request.user.role != "admin":
+        messages.error(
+            request,
+            "You do not have permission to add tests."
+        )
         return redirect("dashboard")
 
     form = TestForm(request.POST or None)
 
     if request.method == "POST" and form.is_valid():
         try:
-            test = form.save(commit=False)
-            if test.test_type == "panel":
-                test.parent_panel = None
-            test.save()
-            messages.success(request, "Test added successfully.")
-            return redirect("test_list")
-        except Exception:
-            messages.error(request, "Error saving test.")
+            with transaction.atomic():
+                test = form.save(commit=False)
 
-    return render(request, "reception/test_form.html", {"form": form})
+                if test.test_type == "panel":
+                    test.parent_panel = None
+
+                test.save()
+
+                if test.test_type == "panel":
+                    selected_components = form.cleaned_data.get(
+                        "components"
+                    )
+
+                    if selected_components:
+                        selected_components.update(
+                            parent_panel=test
+                        )
+
+                messages.success(
+                    request,
+                    "Panel and component tests saved successfully."
+                    if test.test_type == "panel"
+                    else "Test added successfully."
+                )
+
+                return redirect("test_list")
+
+        except Exception:
+            messages.error(
+                request,
+                "Unable to save the test. Please check your entries "
+                "and try again."
+            )
+
+    return render(
+        request,
+        "reception/test_form.html",
+        {"form": form}
+    )
+
+
+
 
 @login_required
 def test_edit(request, pk):
@@ -1179,7 +1510,7 @@ def test_delete(request, pk):
 
 @login_required
 def billing_queue(request):
-    if request.user.role != 'reception':
+    if request.user.role not in ["accountant", "admin"]:
         return redirect('dashboard')
 
     try:
@@ -1208,7 +1539,7 @@ def billing_queue(request):
 
 @login_required
 def payment_list(request):
-    if request.user.role not in ["reception", "admin"]:
+    if request.user.role not in ["accountant", "admin"]:
         return redirect("dashboard")
 
     selected_date = None
@@ -1278,7 +1609,7 @@ def payment_list(request):
 def make_payment(request, order_id):
 
     # Restrict access
-    if request.user.role != 'reception':
+    if request.user.role not in ["accountant", "admin"]:
         return redirect('dashboard')
 
     try:
@@ -1413,11 +1744,10 @@ def payment_detail(request, pk):
     # =========================
     # ACCESS CONTROL
     # =========================
-    if request.user.role != 'reception':
+    if request.user.role not in ["accountant", "admin"]:
         return redirect('dashboard')
 
     try:
-
         # =========================
         # FETCH PAYMENT
         # =========================
@@ -1437,59 +1767,104 @@ def payment_detail(request, pk):
         order = payment.order
 
         # =========================
-        # GROUP TESTS
+        # FETCH ORDER TESTS
         # =========================
-        grouped_tests = defaultdict(list)
+        order_tests = list(
+            order.order_tests.select_related(
+                'test',
+                'parent_panel'
+            ).order_by('id')
+        )
 
-        for item in order.order_tests.all():
-            grouped_tests[item.parent_panel].append(item)
+        # =========================
+        # IDENTIFY PANEL RECORDS
+        # =========================
+        # A panel's billable record is the OrderTest whose test
+        # is a panel and whose parent_panel is None.
+        panel_records = {
+            item.test_id: item
+            for item in order_tests
+            if item.test.test_type == 'panel'
+            and item.parent_panel_id is None
+        }
+
+        # Group actual component records by their parent panel.
+        panel_components = defaultdict(list)
+
+        for item in order_tests:
+            if item.parent_panel_id:
+                panel_components[item.parent_panel_id].append(item)
 
         processed_data = []
+        included_component_ids = set()
 
         # =========================
-        # PROCESS PANELS & TESTS
+        # PROCESS PANELS FIRST
         # =========================
-        for panel, items in grouped_tests.items():
+        for panel_id, panel_record in panel_records.items():
 
-            # PANEL TESTS
-            if panel:
+            components = panel_components.get(panel_id, [])
 
-                total = sum(
-                    (i.price for i in items),
-                    Decimal('0.00')
-                )
+            # Remember components so they are not listed again
+            # as independent tests.
+            included_component_ids.update(
+                component.pk for component in components
+            )
 
+            processed_data.append({
+                'type': 'panel',
+                'name': panel_record.test.name,
+                'items': components,
+                # Charge the panel record only.
+                'total': (
+                    panel_record.price
+                    if panel_record.price is not None
+                    else Decimal('0.00')
+                ),
+            })
+
+        # =========================
+        # PROCESS STANDALONE TESTS
+        # =========================
+        for item in order_tests:
+
+            # Skip panel billing records already displayed above.
+            if (
+                item.test.test_type == 'panel'
+                and item.parent_panel_id is None
+            ):
+                continue
+
+            # Skip components already displayed inside their panel.
+            if item.pk in included_component_ids:
+                continue
+
+            # Skip any component whose panel has a billing record.
+            # This prevents duplicate display and duplicate charging.
+            if item.parent_panel_id in panel_records:
+                continue
+
+            # Display standalone single tests separately.
+            if item.test.test_type == 'single':
                 processed_data.append({
-                    'type': 'panel',
-                    'name': panel.name,
-                    'items': items,
-                    'total': total
+                    'type': 'single',
+                    'name': item.test.name,
+                    'total': (
+                        item.price
+                        if item.price is not None
+                        else Decimal('0.00')
+                    ),
+                    'items': [],
                 })
-
-            # SINGLE TESTS
-            else:
-
-                for i in items:
-
-                    processed_data.append({
-                        'type': 'single',
-                        'name': i.test.name,
-                        'total': i.price
-                    })
 
         # =========================
         # PAYMENT SUMMARY
         # =========================
         context = {
-
-            # Payment
             'payment': payment,
             'order': order,
-
-            # Tests
             'processed_data': processed_data,
 
-            # Billing Summary
             'total_amount': order.total_amount,
             'discount': order.discount,
             'discounted_total': order.discounted_total,
@@ -1504,19 +1879,25 @@ def payment_detail(request, pk):
             context
         )
 
-    except Exception as e:
+    except Exception:
+        # Log the detailed exception in the server logs rather
+        # than exposing internal error details on the receipt.
+        import logging
+        logging.getLogger(__name__).exception(
+            "Unable to load payment detail for payment ID %s",
+            pk
+        )
 
         messages.error(
             request,
-            f"Unable to load payment details: {str(e)}"
+            "Unable to load payment details. Please try again."
         )
 
-        return redirect('payment_list')
 
 
 @login_required
 def monthly_report(request):
-    if request.user.role != 'reception':
+    if request.user.role not in ['accountant','admin']:
         return redirect('dashboard')
 
     today = timezone.now()
@@ -1697,52 +2078,156 @@ def scientist_orders(request):
 # RESULT REPORTS
 # -----------------------------
 
+from django.contrib.auth.decorators import login_required
+from django.contrib import messages
+from django.core.paginator import Paginator
+from django.db.models import Max, Q
+from django.shortcuts import render, redirect
+from django.utils.dateparse import parse_date
+
 
 @login_required
 def result_report_list(request):
-    reports = TestOrder.objects.filter(
-        status="approved"
-    ).select_related(
-        "patient",
-        "approved_by"
-    ).order_by("-approved_at")
 
-    # 🔎 Search by Patient ID
-    patient_id = request.GET.get("patient_id")
+    # =====================================================
+    # FETCH ORDERS WITH AT LEAST ONE APPROVED RESULT
+    # =====================================================
+    reports = (
+        TestOrder.objects.annotate(
+            latest_result_approval=Max(
+                "order_tests__approved_at",
+                filter=Q(
+                    order_tests__test__test_type="single",
+                    order_tests__is_approved=True,
+                )
+            )
+        )
+        .filter(
+            latest_result_approval__isnull=False
+        )
+        .select_related(
+            "patient",
+            "approved_by"
+        )
+        .prefetch_related(
+            "order_tests__test"
+        )
+        .distinct()
+        .order_by(
+            "-latest_result_approval",
+            "-created_at"
+        )
+    )
+
+    # =====================================================
+    # SEARCH BY PATIENT ID
+    # =====================================================
+    patient_id = request.GET.get("patient_id", "").strip()
+
     if patient_id:
         reports = reports.filter(
             patient__patient_id__icontains=patient_id
         )
 
-    # 📅 Filter by date range
-    start_date = request.GET.get("start_date")
-    end_date = request.GET.get("end_date")
+    # =====================================================
+    # FILTER BY RESULT APPROVAL DATE
+    # Uses individual OrderTest approval dates,
+    # not the overall TestOrder approval date.
+    # =====================================================
+    start_date = request.GET.get("start_date", "").strip()
+    end_date = request.GET.get("end_date", "").strip()
 
-    try:
-        if start_date:
-            reports = reports.filter(approved_at__date__gte=start_date)
-        if end_date:
-            reports = reports.filter(approved_at__date__lte=end_date)
-    except ValueError:
-        messages.error(request, "Invalid date format provided.")
-        return redirect("result_report_list")
+    if start_date:
+        parsed_start_date = parse_date(start_date)
 
+        if not parsed_start_date:
+            messages.error(request, "Invalid start date provided.")
+            return redirect("result_report_list")
+
+        reports = reports.filter(
+            latest_result_approval__date__gte=parsed_start_date
+        )
+
+    if end_date:
+        parsed_end_date = parse_date(end_date)
+
+        if not parsed_end_date:
+            messages.error(request, "Invalid end date provided.")
+            return redirect("result_report_list")
+
+        reports = reports.filter(
+            latest_result_approval__date__lte=parsed_end_date
+        )
+
+    # =====================================================
     # PAGINATION
+    # =====================================================
     paginator = Paginator(reports, 20)
     page_number = request.GET.get("page")
-    try:
-        reports = paginator.get_page(page_number)
-    except Exception:
-        reports = paginator.page(1)
+    reports = paginator.get_page(page_number)
 
+    # =====================================================
+    # CONTEXT
+    # =====================================================
     context = {
         "reports": reports,
         "patient_id": patient_id,
         "start_date": start_date,
-        "end_date": end_date
+        "end_date": end_date,
     }
 
-    return render(request, "reports/report_list.html", context)
+    return render(
+        request,
+        "reports/report_list.html",
+        context
+    )
+
+
+# @login_required
+# def result_report_list(request):
+#     reports = TestOrder.objects.filter(
+#         status="approved"
+#     ).select_related(
+#         "patient",
+#         "approved_by"
+#     ).order_by("-approved_at")
+
+#     # 🔎 Search by Patient ID
+#     patient_id = request.GET.get("patient_id")
+#     if patient_id:
+#         reports = reports.filter(
+#             patient__patient_id__icontains=patient_id
+#         )
+
+#     # 📅 Filter by date range
+#     start_date = request.GET.get("start_date")
+#     end_date = request.GET.get("end_date")
+
+#     try:
+#         if start_date:
+#             reports = reports.filter(approved_at__date__gte=start_date)
+#         if end_date:
+#             reports = reports.filter(approved_at__date__lte=end_date)
+#     except ValueError:
+#         messages.error(request, "Invalid date format provided.")
+#         return redirect("result_report_list")
+
+#     # PAGINATION
+#     paginator = Paginator(reports, 20)
+#     page_number = request.GET.get("page")
+#     try:
+#         reports = paginator.get_page(page_number)
+#     except Exception:
+#         reports = paginator.page(1)
+
+#     context = {
+#         "reports": reports,
+#         "patient_id": patient_id,
+#         "start_date": start_date,
+#         "end_date": end_date
+#     }
+
+#     return render(request, "reports/report_list.html", context)
 
 
 @login_required
@@ -1899,619 +2384,1834 @@ def download_all_reports_csv(request):
 # result
 # =====================================================
 
+
+import re
+
+
+
 @login_required
 def enter_results(request, order_id):
+
+    # ==========================================
+    # ACCESS CONTROL
+    # ==========================================
+    if request.user.role != "scientist":
+        messages.error(
+            request,
+            "You do not have permission to enter laboratory results."
+        )
+        return redirect("dashboard")
+
     try:
-        if request.user.role != 'scientist':
-            return redirect('dashboard')
-
-        order = get_object_or_404(TestOrder, id=order_id)
-
-        if order.total_paid <= 0:
-            messages.error(
-                request,"This order requires payment before processing.")
-
-        if order.status == 'approved':
-            messages.warning(request, "This result has already been approved.")
-            return redirect('dashboard')
-
-        order_tests = order.order_tests.select_related('test', 'parent_panel')
-
-        # ============================
-        # ✅ CENTRALIZED ANTIBIOTIC LIST
-        # ============================
-        antibiotics_list = [
-            "Ciprofloxacin", "Ampicillin", "Gentamicin", "Nitrofurantoin",
-            "Ceftriaxone", "Ofloxacin", "Levofloxacin", "Amoxicillin",
-            "Ceftazidime", "Cefuroxime", "Streptomycin", "Erythromycin",
-            "Azithromycin", "Cotrimoxazole"
-        ]
-
-        if request.method == "POST":
-
-            for ot in order_tests:
-                test_name = ot.test.name.lower()
-
-
-                
-
-
-                # =====================================================
-                # 🧪 MCS TEST HANDLER
-                # =====================================================
-                if 'mcs' in test_name:
-
-                    # -------- MICROSCOPY --------
-                    if not any(x in test_name for x in ['urethral swab', 'ear swab', 'blood culture']):
-                        microscopy, _ = MicroscopyResult.objects.get_or_create(order_test=ot)
-                        microscopy.pus_cells = request.POST.get(f"pus_{ot.id}")
-                        microscopy.rbc = request.POST.get(f"rbc_{ot.id}")
-                        microscopy.epithelial_cells = request.POST.get(f"epi_{ot.id}")
-                        microscopy.casts = request.POST.get(f"casts_{ot.id}")
-                        microscopy.crystals = request.POST.get(f"crystals_{ot.id}")
-                        microscopy.yeast_cells = request.POST.get(f"yeast_{ot.id}")
-                        microscopy.gram_reaction = request.POST.get(f"gram_{ot.id}")
-                        microscopy.save()
-
-                    # -------- MACROSCOPY --------
-                    if any(x in test_name for x in ['urine', 'semen']):
-                        macroscopy, _ = MacroscopyResult.objects.get_or_create(order_test=ot)
-                        macroscopy.appearance = request.POST.get(f"appearance_{ot.id}")
-                        macroscopy.color = request.POST.get(f"color_{ot.id}")
-                        macroscopy.turbidity = request.POST.get(f"turbidity_{ot.id}")
-                        macroscopy.save()
-
-                    # -------- CULTURE --------
-                    culture, _ = CultureResult.objects.get_or_create(order_test=ot)
-                    culture.organism = request.POST.get(f"organism_{ot.id}")
-                    culture.growth = request.POST.get(f"growth_{ot.id}")
-                    culture.save()
-
-                    # -------- ANTIBIOTICS --------
-                    AntibioticResult.objects.filter(culture=culture).delete()
-
-                    for ab in antibiotics_list:
-                        value = request.POST.get(f"{ab}_{ot.id}")
-                        if value:
-                            AntibioticResult.objects.create(
-                                culture=culture,
-                                antibiotic=ab,
-                                result=value
-                            )
-
-                # =====================================================
-                # 🧪 WIDAL TEST HANDLER
-                # =====================================================
-                elif 'widal' in test_name:
-
-                    widal, _ = WidalResult.objects.get_or_create(order_test=ot)
-
-                    # -------- TITERS --------
-                    widal.s_typhi_o = request.POST.get(f"typhi_o_{ot.id}")
-                    widal.s_typhi_h = request.POST.get(f"typhi_h_{ot.id}")
-
-                    widal.s_paratyphi_a_o = request.POST.get(f"para_a_o_{ot.id}")
-                    widal.s_paratyphi_a_h = request.POST.get(f"para_a_h_{ot.id}")
-
-                    widal.s_paratyphi_b_o = request.POST.get(f"para_b_o_{ot.id}")
-                    widal.s_paratyphi_b_h = request.POST.get(f"para_b_h_{ot.id}")
-
-                    widal.s_paratyphi_c_o = request.POST.get(f"para_c_o_{ot.id}")
-                    widal.s_paratyphi_c_h = request.POST.get(f"para_c_h_{ot.id}")
-
-                    # -------- COMMENT --------
-                    widal.comment = request.POST.get(f"comment_{ot.id}")
-
-                    # -------- SIGNIFICANCE CHECK --------
-                    def is_high(value):
-                        try:
-                            return int(value.split(":")[1]) >= 160
-                        except:
-                            return False
-
-                    widal.is_significant = any([
-                        is_high(widal.s_typhi_o),
-                        is_high(widal.s_typhi_h),
-                        is_high(widal.s_paratyphi_a_o),
-                        is_high(widal.s_paratyphi_a_h),
-                        is_high(widal.s_paratyphi_b_o),
-                        is_high(widal.s_paratyphi_b_h),
-                    ])
-
-                    widal.save()
-
-                # =====================================================
-                # 🧪 SEMEN ANALYSIS HANDLER
-                # =====================================================
-                elif 'semen analysis' in test_name:
-
-                    semen, _ = SemenAnalysis.objects.get_or_create(
-                        order_test=ot
-                    )
-
-                    # ============================
-                    # PATIENT INFO
-                    # ============================
-                    semen.days_of_abstinence = request.POST.get(
-                        f"days_of_abstinence_{ot.id}"
-                    )
-
-                    semen.method_of_production = request.POST.get(
-                        f"method_of_production_{ot.id}"
-                    )
-
-                    # ============================
-                    # TIMINGS
-                    # ============================
-                    semen.time_of_production = request.POST.get(
-                        f"time_of_production_{ot.id}"
-                    )
-
-                    semen.time_received = request.POST.get(
-                        f"time_received_{ot.id}"
-                    )
-
-                    semen.time_processed = request.POST.get(
-                        f"time_processed_{ot.id}"
-                    )
-
-                    # ============================
-                    # PHYSICAL EXAMINATION
-                    # ============================
-                    semen.volume = request.POST.get(
-                        f"volume_{ot.id}"
-                    )
-
-                    semen.colour = request.POST.get(
-                        f"colour_{ot.id}"
-                    )
-
-                    semen.ph = request.POST.get(
-                        f"ph_{ot.id}"
-                    )
-
-                    semen.viscosity = request.POST.get(
-                        f"viscosity_{ot.id}"
-                    )
-
-                    semen.liquefaction_time = request.POST.get(
-                        f"liquefaction_time_{ot.id}"
-                    )
-
-                    # ============================
-                    # MICROSCOPY
-                    # ============================
-                    semen.pus_cells = request.POST.get(
-                        f"pus_cells_{ot.id}"
-                    )
-
-                    semen.yeast_cells = request.POST.get(
-                        f"yeast_cells_{ot.id}"
-                    )
-
-                    semen.epithelial_cells = request.POST.get(
-                        f"epithelial_cells_{ot.id}"
-                    )
-
-                    semen.rbc = request.POST.get(
-                        f"rbc_{ot.id}"
-                    )
-
-                    # ============================
-                    # SPERM ANALYSIS
-                    # ============================
-                    semen.sperm_cell_concentration = request.POST.get(
-                        f"sperm_concentration_{ot.id}"
-                    )
-
-                    semen.total_sperm_cell_count = request.POST.get(
-                        f"total_sperm_count_{ot.id}"
-                    )
-
-                    semen.motility_active = request.POST.get(
-                        f"motility_active_{ot.id}"
-                    )
-
-                    semen.motility_sluggish = request.POST.get(
-                        f"motility_sluggish_{ot.id}"
-                    )
-
-                    semen.motility_non_motile = request.POST.get(
-                        f"motility_non_motile_{ot.id}"
-                    )
-
-                    semen.morphology_normal = request.POST.get(
-                        f"morphology_normal_{ot.id}"
-                    )
-
-                    # ============================
-                    # COMMENT
-                    # ============================
-                    semen.comment = request.POST.get(
-                        f"comment_{ot.id}"
-                    )
-
-                    semen.save()
-
-                # =====================================================
-                # 🧪 NORMAL TESTS
-                # =====================================================
-                else:
-                    result_value = request.POST.get(f"result_{ot.id}")
-
-                    if result_value:
-                        ot.result = result_value
-                        ot.is_abnormal = False
-
-                        if ot.reference_range:
-                            try:
-                                low, high = map(float, ot.reference_range.split('-'))
-                                result_float = float(result_value)
-
-                                if result_float < low or result_float > high:
-                                    ot.is_abnormal = True
-
-                            except ValueError:
-                                pass
-
-                        ot.save()
-
-            # ============================
-            # FINALIZE ORDER
-            # ============================
-            order.status = "awaiting_approval"
-            order.save()
-
-            messages.success(request, "Results submitted. Awaiting approval.")
-            return redirect('approve_results', order.id)
-
-        return render(request, "scientist/enter_results.html", {
-            "order": order,
-            "order_tests": order_tests,
-            "antibiotics_list": antibiotics_list
-        })
-
-    except Exception as e:
-        print("Error in enter_results:", e)
-        messages.error(request, "Unable to submit results. Please try again.")
-        return redirect('dashboard')
-
-@login_required
-def approve_results(request, order_id):
-    try:
-        if request.user.role != 'scientist':
-            return redirect('dashboard')
-
-        order = get_object_or_404(TestOrder, id=order_id)
-
-        # ============================
-        # ✅ Must be awaiting approval
-        # ============================
-        if order.status != 'awaiting_approval':
-            messages.warning(request, "This order is not awaiting approval.")
-            return redirect('dashboard')
-
-        # ============================
-        # ✅ Fetch tests
-        # ============================
-        order_tests = order.order_tests.select_related(
-            'test',
-            'parent_panel'
-        ).prefetch_related(
-            'culture__antibiotics'
+        order = get_object_or_404(
+            TestOrder,
+            pk=order_id
         )
 
-        # ============================
-        # ✅ Attach related objects safely
-        # ============================
-        for ot in order_tests:
-            test_name = ot.test.name.lower()
+        # ==========================================
+        # PAYMENT VALIDATION
+        # ==========================================
+        if order.total_paid <= 0:
+            messages.error(
+                request,
+                "This order requires payment before processing."
+            )
+            return redirect("dashboard")
 
-            # ----------------------------
-            # 🧪 SEMEN ANALYSIS HANDLING
-            # ----------------------------
-            if 'semen analysis' in test_name:
+        # ==========================================
+        # APPROVAL VALIDATION
+        # ==========================================
+        if order.status == "approved":
+            messages.warning(
+                request,
+                "This result has already been approved."
+            )
+            return redirect("dashboard")
 
-                ot.semen_analysis = getattr(ot, 'semen_analysis', None)
+        # ==========================================
+        # LOAD RESULT-ENTRY TESTS
+        # ==========================================
+        # Panel billing records are excluded.
+        # Standalone tests and panel component tests remain.
+        order_tests = list(
+            order.order_tests
+            .filter(test__test_type="single")
+            .select_related("test", "parent_panel")
+            .order_by("id")
+        )
 
-                # ensure others are None
-                ot.microscopy = None
-                ot.macroscopy = None
-                ot.culture = None
-                ot.widal_result = None
+        if not order_tests:
+            messages.error(
+                request,
+                "No laboratory tests are available for result entry."
+            )
+            return redirect("dashboard")
 
-            # ----------------------------
-            # 🧪 MCS TEST HANDLING
-            # ----------------------------
-            elif 'mcs' in test_name:
-
-                # ❌ Remove microscopy for urethral & ear swab
-                if any(x in test_name for x in ['urethral swab', 'ear swab']):
-                    ot.microscopy = None
-                else:
-                    ot.microscopy = getattr(ot, 'microscopy', None)
-
-                # ✅ Macroscopy only for urine & semen
-                if any(x in test_name for x in ['urine', 'semen']):
-                    ot.macroscopy = getattr(ot, 'macroscopy', None)
-                else:
-                    ot.macroscopy = None
-
-                ot.culture = getattr(ot, 'culture', None)
-                ot.widal_result = None
-                ot.semen_analysis = None
-
-            # ----------------------------
-            # 🧪 WIDAL TEST HANDLING
-            # ----------------------------
-            elif 'widal' in test_name:
-
-                ot.widal_result = getattr(ot, 'widal_result', None)
-
-                # ensure others are None
-                ot.microscopy = None
-                ot.macroscopy = None
-                ot.culture = None
-                ot.semen_analysis = None
-
-            # ----------------------------
-            # 🧪 NORMAL TESTS
-            # ----------------------------
-            else:
-                ot.microscopy = None
-                ot.macroscopy = None
-                ot.culture = None
-                ot.widal_result = None
-                ot.semen_analysis = None
-
-        # ============================
-        # ✅ Antibiotics list
-        # ============================
+        # ==========================================
+        # CENTRALIZED ANTIBIOTIC LIST
+        # ==========================================
         antibiotics_list = [
             "Ciprofloxacin",
             "Ampicillin",
             "Gentamicin",
             "Nitrofurantoin",
-            "Ceftriaxone"
+            "Ceftriaxone",
+            "Ofloxacin",
+            "Levofloxacin",
+            "Amoxicillin",
+            "Ceftazidime",
+            "Cefuroxime",
+            "Streptomycin",
+            "Erythromycin",
+            "Azithromycin",
+            "Cotrimoxazole",
         ]
 
-        # ============================
-        # ✅ APPROVAL ACTION
-        # ============================
+        # ==========================================
+        # HELPERS
+        # ==========================================
+        def save_posted_fields(instance, field_mapping):
+            """
+            Update only fields supplied by the form.
+
+            Blank nullable fields are set to None.
+            Blank non-nullable numeric/date/time fields are
+            left unchanged to avoid invalid database values.
+            Blank text fields are saved as empty strings.
+            """
+            numeric_or_temporal_types = {
+                "IntegerField",
+                "BigIntegerField",
+                "SmallIntegerField",
+                "PositiveIntegerField",
+                "PositiveSmallIntegerField",
+                "PositiveBigIntegerField",
+                "FloatField",
+                "DecimalField",
+                "DateField",
+                "DateTimeField",
+                "TimeField",
+                "DurationField",
+            }
+
+            for model_field, post_key in field_mapping.items():
+                if post_key not in request.POST:
+                    continue
+
+                value = request.POST.get(post_key, "")
+                model_field_obj = instance._meta.get_field(model_field)
+
+                if value == "":
+                    if model_field_obj.null:
+                        value = None
+                    elif (
+                        model_field_obj.get_internal_type()
+                        in numeric_or_temporal_types
+                    ):
+                        continue
+
+                setattr(instance, model_field, value)
+
+        def is_high_titer(value):
+            """Return True when a Widal titer denominator is >= 160."""
+            if not value:
+                return False
+
+            match = re.search(
+                r":\s*(\d+)",
+                str(value)
+            )
+
+            if not match:
+                return False
+
+            try:
+                return int(match.group(1)) >= 160
+            except (TypeError, ValueError):
+                return False
+
+        def check_numeric_abnormality(result_value, reference_range):
+            """
+            Compare numeric results with a simple range such as
+            '4-10' or '4.0 - 10.0'.
+
+            Qualitative results and unsupported ranges are not
+            automatically marked abnormal.
+            """
+            if not result_value or not reference_range:
+                return False
+
+            result_match = re.fullmatch(
+                r"\s*(-?\d+(?:\.\d+)?)\s*",
+                str(result_value)
+            )
+
+            range_match = re.fullmatch(
+                r"\s*(-?\d+(?:\.\d+)?)\s*-\s*"
+                r"(-?\d+(?:\.\d+)?)\s*",
+                str(reference_range)
+            )
+
+            if not result_match or not range_match:
+                return False
+
+            result_number = float(result_match.group(1))
+            lower_limit = float(range_match.group(1))
+            upper_limit = float(range_match.group(2))
+
+            return (
+                result_number < lower_limit
+                or result_number > upper_limit
+            )
+
+        # ==========================================
+        # SUBMIT RESULTS
+        # ==========================================
         if request.method == "POST":
-            remark = request.POST.get("remark")
 
-            order.remark = remark
-            order.status = "approved"
-            order.approved_by = request.user
-            order.approved_at = timezone.now()
-            order.save()
+            with transaction.atomic():
 
-            messages.success(request, "Results approved successfully.")
-            return redirect('dashboard')
+                # Recheck status and payment inside the transaction.
+                locked_order = (
+                    TestOrder.objects
+                    .select_for_update()
+                    .get(pk=order.pk)
+                )
 
-        return render(request, "scientist/approve_results.html", {
-            "order": order,
-            "order_tests": order_tests,
-            "antibiotics_list": antibiotics_list
-        })
+                if locked_order.status == "approved":
+                    messages.warning(
+                        request,
+                        "This result has already been approved."
+                    )
+                    return redirect("dashboard")
 
-    except Exception as e:
-        print("Error in approve_results:", e)
-        messages.error(request, "Unable to approve results. Please try again.")
-        return redirect('dashboard')
+                if locked_order.total_paid <= 0:
+                    messages.error(
+                        request,
+                        "This order requires payment before processing."
+                    )
+                    return redirect("dashboard")
+
+                for ot in order_tests:
+                    test_name = ot.test.name.lower().strip()
+
+                    # ==========================================
+                    # MCS TEST HANDLER
+                    # ==========================================
+                    if "mcs" in test_name:
+
+                        # ----------------------------------
+                        # MICROSCOPY
+                        # ----------------------------------
+                        excluded_microscopy = [
+                            "urethral swab",
+                            "ear swab",
+                            "blood culture",
+                        ]
+
+                        if not any(
+                            item in test_name
+                            for item in excluded_microscopy
+                        ):
+                            microscopy, _ = (
+                                MicroscopyResult.objects.get_or_create(
+                                    order_test=ot
+                                )
+                            )
+
+                            save_posted_fields(
+                                microscopy,
+                                {
+                                    "pus_cells": f"pus_{ot.id}",
+                                    "rbc": f"rbc_{ot.id}",
+                                    "epithelial_cells": f"epi_{ot.id}",
+                                    "casts": f"casts_{ot.id}",
+                                    "crystals": f"crystals_{ot.id}",
+                                    "yeast_cells": f"yeast_{ot.id}",
+                                    "bacteria": f"bacteria_{ot.id}",
+                                    "gram_reaction": f"gram_{ot.id}",
+                                },
+                            )
+
+                            microscopy.save()
+
+                        # ----------------------------------
+                        # MACROSCOPY
+                        # ----------------------------------
+                        if any(
+                            item in test_name
+                            for item in ["urine", "semen"]
+                        ):
+                            macroscopy, _ = (
+                                MacroscopyResult.objects.get_or_create(
+                                    order_test=ot
+                                )
+                            )
+
+                            save_posted_fields(
+                                macroscopy,
+                                {
+                                    "appearance": f"appearance_{ot.id}",
+                                    "color": f"color_{ot.id}",
+                                    "turbidity": f"turbidity_{ot.id}",
+                                },
+                            )
+
+                            macroscopy.save()
+
+                        # ----------------------------------
+                        # CULTURE
+                        # ----------------------------------
+                        culture, _ = (
+                            CultureResult.objects.get_or_create(
+                                order_test=ot
+                            )
+                        )
+
+                        save_posted_fields(
+                            culture,
+                            {
+                                "organism": f"organism_{ot.id}",
+                                "growth": f"growth_{ot.id}",
+                            },
+                        )
+
+                        culture.save()
+
+                        # ----------------------------------
+                        # ANTIBIOTIC SENSITIVITY
+                        # ----------------------------------
+                        antibiotic_fields_present = any(
+                            f"{antibiotic}_{ot.id}" in request.POST
+                            for antibiotic in antibiotics_list
+                        )
+
+                        if antibiotic_fields_present:
+                            AntibioticResult.objects.filter(
+                                culture=culture
+                            ).delete()
+
+                            for antibiotic in antibiotics_list:
+                                value = request.POST.get(
+                                    f"{antibiotic}_{ot.id}",
+                                    ""
+                                ).strip()
+
+                                if value:
+                                    AntibioticResult.objects.create(
+                                        culture=culture,
+                                        antibiotic=antibiotic,
+                                        result=value,
+                                    )
+
+                    # ==========================================
+                    # WIDAL TEST HANDLER
+                    # ==========================================
+                    elif "widal" in test_name:
+
+                        widal, _ = WidalResult.objects.get_or_create(
+                            order_test=ot
+                        )
+
+                        save_posted_fields(
+                            widal,
+                            {
+                                "s_typhi_o": f"typhi_o_{ot.id}",
+                                "s_typhi_h": f"typhi_h_{ot.id}",
+                                "s_paratyphi_a_o": f"para_a_o_{ot.id}",
+                                "s_paratyphi_a_h": f"para_a_h_{ot.id}",
+                                "s_paratyphi_b_o": f"para_b_o_{ot.id}",
+                                "s_paratyphi_b_h": f"para_b_h_{ot.id}",
+                                "s_paratyphi_c_o": f"para_c_o_{ot.id}",
+                                "s_paratyphi_c_h": f"para_c_h_{ot.id}",
+                                "comment": f"comment_{ot.id}",
+                            },
+                        )
+
+                        widal.is_significant = any(
+                            is_high_titer(value)
+                            for value in [
+                                widal.s_typhi_o,
+                                widal.s_typhi_h,
+                                widal.s_paratyphi_a_o,
+                                widal.s_paratyphi_a_h,
+                                widal.s_paratyphi_b_o,
+                                widal.s_paratyphi_b_h,
+                                widal.s_paratyphi_c_o,
+                                widal.s_paratyphi_c_h,
+                            ]
+                        )
+
+                        widal.save()
+
+                    # ==========================================
+                    # SEMEN ANALYSIS HANDLER
+                    # ==========================================
+                    elif "semen analysis" in test_name:
+
+                        semen, _ = SemenAnalysis.objects.get_or_create(
+                            order_test=ot
+                        )
+
+                        save_posted_fields(
+                            semen,
+                            {
+                                # Patient information
+                                "days_of_abstinence":
+                                    f"days_of_abstinence_{ot.id}",
+                                "method_of_production":
+                                    f"method_of_production_{ot.id}",
+
+                                # Timings
+                                "time_of_production":
+                                    f"time_of_production_{ot.id}",
+                                "time_received":
+                                    f"time_received_{ot.id}",
+                                "time_processed":
+                                    f"time_processed_{ot.id}",
+
+                                # Physical examination
+                                "volume": f"volume_{ot.id}",
+                                "colour": f"colour_{ot.id}",
+                                "ph": f"ph_{ot.id}",
+                                "viscosity": f"viscosity_{ot.id}",
+                                "liquefaction_time":
+                                    f"liquefaction_time_{ot.id}",
+
+                                # Microscopy
+                                "pus_cells": f"pus_cells_{ot.id}",
+                                "yeast_cells": f"yeast_cells_{ot.id}",
+                                "bacteria": f"bacteria_{ot.id}",
+                                "epithelial_cells":
+                                    f"epithelial_cells_{ot.id}",
+                                "rbc": f"rbc_{ot.id}",
+
+                                # Sperm analysis
+                                "sperm_cell_concentration":
+                                    f"sperm_concentration_{ot.id}",
+                                "total_sperm_cell_count":
+                                    f"total_sperm_count_{ot.id}",
+                                "motility_active":
+                                    f"motility_active_{ot.id}",
+                                "motility_sluggish":
+                                    f"motility_sluggish_{ot.id}",
+                                "motility_non_motile":
+                                    f"motility_non_motile_{ot.id}",
+                                "morphology_normal":
+                                    f"morphology_normal_{ot.id}",
+
+                                # Comment
+                                "comment": f"comment_{ot.id}",
+                            },
+                        )
+
+                        semen.save()
+                    # ==========================================
+                    # HORMONAL PROFILE HANDLER
+                    # ==========================================
+                    elif "hormonal profile" in test_name:
+
+                        hormonal, _ = HormonalProfileResult.objects.get_or_create(
+                            order_test=ot
+                        )
+
+                        save_posted_fields(
+                            hormonal,
+                            {
+                                "fsh": f"fsh_{ot.id}",
+                                "lh": f"lh_{ot.id}",
+                                "prolactin": f"prolactin_{ot.id}",
+                                "estradiol": f"estradiol_{ot.id}",
+                                "progesterone": f"progesterone_{ot.id}",
+
+                                "cycle_phase": f"cycle_phase_{ot.id}",
+
+                                "comment": f"hormonal_comment_{ot.id}",
+                            }
+                        )
+
+                        # Checkboxes must be handled explicitly because
+                        # unchecked checkboxes are not submitted by HTML.
+
+                        hormonal.day_3 = f"day_3_{ot.id}" in request.POST
+                        hormonal.day_21 = f"day_21_{ot.id}" in request.POST
+
+                        hormonal.save()
+
+                    # ==========================================
+                    # MALARIA PARASITE HANDLER
+                    # ==========================================
+                    elif "malaria" in test_name:
+
+                        malaria, _ = MalariaParasiteResult.objects.get_or_create(
+                            order_test=ot
+                        )
+
+                        save_posted_fields(
+                            malaria,
+                            {
+                                "result": f"malaria_result_{ot.id}",
+                            }
+                        )
+
+                        malaria.save()
+
+                    # ==========================================
+                    # URINALYSIS HANDLER
+                    # ==========================================
+                    elif "urinalysis" in test_name:
+
+                        urinalysis, _ = UrinalysisResult.objects.get_or_create(
+                            order_test=ot
+                        )
+
+                        save_posted_fields(
+                            urinalysis,
+                            {
+                                # Physical examination
+                                "colour": f"urine_colour_{ot.id}",
+                                "appearance": f"urine_appearance_{ot.id}",
+                                "specific_gravity": f"urine_specific_gravity_{ot.id}",
+                                "ph": f"urine_ph_{ot.id}",
+
+                                # Chemical examination
+                                "protein": f"urine_protein_{ot.id}",
+                                "glucose": f"urine_glucose_{ot.id}",
+                                "ketones": f"urine_ketones_{ot.id}",
+                                "bilirubin": f"urine_bilirubin_{ot.id}",
+                                "urobilinogen": f"urine_urobilinogen_{ot.id}",
+                                "blood": f"urine_blood_{ot.id}",
+                                "nitrite": f"urine_nitrite_{ot.id}",
+                                "leukocyte_esterase": f"urine_leukocyte_esterase_{ot.id}",
+                            }
+                        )
+
+                        urinalysis.save()
+
+                    # ==========================================
+                    # ROUTINE / OTHER TESTS
+                    # ==========================================
+                    else:
+                        result_key = f"result_{ot.id}"
+
+                        if result_key in request.POST:
+                            result_value = request.POST.get(
+                                result_key,
+                                ""
+                            ).strip()
+
+                            if result_value:
+                                ot.result = result_value
+                                ot.is_abnormal = (
+                                    check_numeric_abnormality(
+                                        result_value,
+                                        ot.reference_range
+                                    )
+                                )
+                                ot.save(
+                                    update_fields=[
+                                        "result",
+                                        "is_abnormal",
+                                    ]
+                                )
+
+                # ==========================================
+                # FINALIZE ORDER
+                # ==========================================
+                locked_order.status = "awaiting_approval"
+                locked_order.save(update_fields=["status"])
+
+            messages.success(
+                request,
+                "Results submitted successfully and are awaiting approval."
+            )
+
+            return redirect("approve_results", order.id)
+
+        # ==========================================
+        # DISPLAY RESULT-ENTRY PAGE
+        # ==========================================
+        return render(
+            request,
+            "scientist/enter_results.html",
+            {
+                "order": order,
+                "order_tests": order_tests,
+                "antibiotics_list": antibiotics_list,
+            },
+        )
+
+    except Exception:
+        logger.exception(
+            "Error in enter_results for order ID %s",
+            order_id
+        )
+
+        messages.error(
+            request,
+            "Unable to process laboratory results. "
+            "Check the server terminal for details."
+        )
+
+        return redirect("dashboard")
+
+
+
+import logging
+
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.db import transaction
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
+
+logger = logging.getLogger(__name__)
+
+def update_order_approval_status(order, approved_by=None):
+    """
+    Mark the order as approved only when every actual result-entry
+    test has been approved.
+
+    Panel billing rows are excluded because they do not contain
+    individual laboratory results.
+    """
+
+    order_tests = OrderTest.objects.filter(
+        order=order,
+        test__test_type="single"
+    )
+
+    if not order_tests.exists():
+        return
+
+    if order_tests.filter(is_approved=False).exists():
+
+        order.status = "awaiting_approval"
+        order.approved_by = None
+        order.approved_at = None
+
+    else:
+
+        order.status = "approved"
+        order.approved_at = timezone.now()
+
+        # Record the scientist who completed the final approval.
+        if approved_by:
+            order.approved_by = approved_by
+
+    order.save(update_fields=[
+        "status",
+        "approved_by",
+        "approved_at",
+    ])
+
+
+
+@login_required
+def approve_results(request, order_id):
+
+    # ==========================================
+    # ACCESS CONTROL
+    # ==========================================
+    if request.user.role != "scientist":
+
+        messages.error(
+            request,
+            "You do not have permission to approve laboratory results."
+        )
+
+        return redirect("dashboard")
+
+    try:
+
+        order = get_object_or_404(
+            TestOrder,
+            pk=order_id
+        )
+
+        # ==========================================
+        # VALIDATE ORDER STATUS
+        # ==========================================
+        if order.status not in ["awaiting_approval", "approved"]:
+
+            messages.warning(
+                request,
+                "This order is not available for result approval."
+            )
+
+            return redirect("dashboard")
+
+        # ==========================================
+        # FETCH RESULT-ENTRY TESTS
+        # ==========================================
+        order_tests = list(
+            order.order_tests
+            .filter(test__test_type="single")
+            .select_related(
+                "test",
+                "parent_panel",
+                "approved_by",
+            )
+            .prefetch_related(
+                "culture__antibiotics",
+            )
+            .order_by("id")
+        )
+
+        if not order_tests:
+
+            messages.error(
+                request,
+                "No laboratory results are available for approval."
+            )
+
+            return redirect("dashboard")
+
+        # ==========================================
+        # ATTACH RELATED RESULT OBJECTS
+        # ==========================================
+        for ot in order_tests:
+
+            test_name = ot.test.name.lower().strip()
+
+            ot.microscopy = None
+            ot.macroscopy = None
+            ot.culture = None
+            ot.widal_result = None
+            ot.semen_analysis = None
+
+            ot.hormonal_profile_result = getattr(
+                ot, "hormonal_profile", None
+            )
+
+            ot.malaria_result = getattr(
+                ot, "malaria_parasite", None
+            )
+
+            ot.urinalysis_result = getattr(
+                ot, "urinalysis", None
+            )
+
+            # --------------------------------------
+            # SEMEN ANALYSIS
+            # --------------------------------------
+            if "semen analysis" in test_name:
+
+                ot.semen_analysis = getattr(
+                    ot,
+                    "semen_analysis",
+                    None
+                )
+
+            # --------------------------------------
+            # HORMONAL PROFILE
+            # --------------------------------------
+            if "hormonal profile" in test_name:
+
+                hormonal = ot.hormonal_profile_result
+
+                if hormonal:
+
+                    if hormonal.day_3:
+                        selected_phase = "day_3"
+
+                    elif hormonal.day_21:
+                        selected_phase = "day_21"
+
+                    else:
+                        selected_phase = (
+                            hormonal.cycle_phase.lower().strip()
+                        )
+
+                    phase_aliases = {
+                        "follicular phase": "follicular",
+                        "ovulation phase": "ovulation",
+                        "luteal phase": "luteal",
+                        "post menopausal": "postmenopausal",
+                        "post-menopausal": "postmenopausal",
+                    }
+
+                    selected_phase = phase_aliases.get(
+                        selected_phase,
+                        selected_phase
+                    )
+
+                    for hormone in [
+                        "fsh",
+                        "lh",
+                        "prolactin",
+                        "estradiol",
+                        "progesterone",
+                    ]:
+
+                        hormone_phase = (
+                            "" if hormone == "prolactin"
+                            else selected_phase
+                        )
+
+            # --------------------------------------
+            # MALARIA PARASITE
+            # --------------------------------------
+            elif "malaria" in test_name:
+
+                ot.malaria_result = getattr(
+                    ot,
+                    "malaria_parasite",
+                    None
+                )
+
+            # --------------------------------------
+            # URINALYSIS
+            # --------------------------------------
+            elif "urinalysis" in test_name:
+
+                ot.urinalysis_result = getattr(
+                    ot,
+                    "urinalysis",
+                    None
+                )
+
+            # --------------------------------------
+            # MCS
+            # --------------------------------------
+            elif "mcs" in test_name:
+
+                excluded_microscopy = [
+                    "urethral swab",
+                    "ear swab",
+                    "blood culture",
+                ]
+
+                if not any(
+                    item in test_name
+                    for item in excluded_microscopy
+                ):
+
+                    ot.microscopy = getattr(
+                        ot,
+                        "microscopy",
+                        None
+                    )
+
+                if any(
+                    item in test_name
+                    for item in ["urine", "semen"]
+                ):
+
+                    ot.macroscopy = getattr(
+                        ot,
+                        "macroscopy",
+                        None
+                    )
+
+                ot.culture = getattr(
+                    ot,
+                    "culture",
+                    None
+                )
+
+            # --------------------------------------
+            # WIDAL
+            # --------------------------------------
+            elif "widal" in test_name:
+
+                ot.widal_result = getattr(
+                    ot,
+                    "widal_result",
+                    None
+                )
+
+        # ==========================================
+        # CENTRALIZED ANTIBIOTIC LIST
+        # ==========================================
+        antibiotics_list = [
+            "Ciprofloxacin",
+            "Ampicillin",
+            "Gentamicin",
+            "Nitrofurantoin",
+            "Ceftriaxone",
+            "Ofloxacin",
+            "Levofloxacin",
+            "Amoxicillin",
+            "Ceftazidime",
+            "Cefuroxime",
+            "Streptomycin",
+            "Erythromycin",
+            "Azithromycin",
+            "Cotrimoxazole",
+        ]
+
+        # ==========================================
+        # INDIVIDUAL TEST APPROVAL ACTION
+        # ==========================================
+        if request.method == "POST":
+
+            order_test_id = request.POST.get("approve_test")
+
+            report_type = request.POST.get(
+                "report_type",
+                "normal"
+            ).strip()
+
+            remark = request.POST.get(
+                "remark",
+                ""
+            ).strip()
+
+            # --------------------------------------
+            # VALIDATE APPROVAL DATA
+            # --------------------------------------
+            if not order_test_id:
+
+                messages.error(
+                    request,
+                    "Please select a test to approve."
+                )
+
+                return redirect(
+                    "approve_results",
+                    order_id=order.id
+                )
+
+            if report_type not in ["normal", "separate"]:
+
+                messages.error(
+                    request,
+                    "Invalid report type selected."
+                )
+
+                return redirect(
+                    "approve_results",
+                    order_id=order.id
+                )
+
+            # ======================================
+            # TRANSACTIONAL APPROVAL
+            # ======================================
+            with transaction.atomic():
+
+                locked_order = (
+                    TestOrder.objects
+                    .select_for_update()
+                    .get(pk=order.id)
+                )
+
+                order_test = get_object_or_404(
+                    OrderTest.objects.select_for_update(),
+                    pk=order_test_id,
+                    order=locked_order,
+                    test__test_type="single"
+                )
+
+                # ----------------------------------
+                # CHECK IF ALREADY APPROVED
+                # ----------------------------------
+                if order_test.is_approved:
+
+                    messages.warning(
+                        request,
+                        f"{order_test.test.name} has already been approved."
+                    )
+
+                    return redirect(
+                        "approve_results",
+                        order_id=locked_order.id
+                    )
+
+                # ==================================
+                # NEW: AUTOMATIC INVENTORY DEDUCTION
+                # ==================================
+
+                # Check whether stock has already been
+                # deducted for this individual test.
+                if order_test.inventory_deducted_at:
+
+                    messages.error(
+                        request,
+                        "Inventory has already been deducted for this test."
+                    )
+
+                    return redirect(
+                        "approve_results",
+                        order_id=locked_order.id
+                    )
+
+                # Get inventory requirements assigned
+                # to this individual test.
+                requirements = list(
+                    order_test.test.inventory_requirements
+                    .select_related("inventory_item")
+                    .order_by("inventory_item_id")
+                )
+
+                # ----------------------------------
+                # CHECK AVAILABLE STOCK FIRST
+                # ----------------------------------
+                for requirement in requirements:
+
+                    inventory_item = (
+                        InventoryItem.objects
+                        .select_for_update()
+                        .get(pk=requirement.inventory_item_id)
+                    )
+
+                    if (
+                        inventory_item.quantity
+                        < requirement.quantity_required
+                    ):
+
+                        raise ValidationError(
+                            f"Insufficient stock for "
+                            f"{inventory_item.name}. "
+                            f"Available: {inventory_item.quantity} "
+                            f"{inventory_item.unit}; "
+                            f"Required: {requirement.quantity_required} "
+                            f"{inventory_item.unit}."
+                        )
+
+                # ----------------------------------
+                # DEDUCT INVENTORY
+                # ----------------------------------
+                for requirement in requirements:
+
+                    InventoryTransaction.objects.create(
+
+                        item_id=requirement.inventory_item_id,
+
+                        transaction_type="out",
+
+                        quantity=requirement.quantity_required,
+
+                        performed_by=request.user,
+
+                        order_test=order_test,
+
+                    )
+
+                # ----------------------------------
+                # RECORD INVENTORY DEDUCTION TIME
+                # ----------------------------------
+                # NEW: Mark processing complete even
+                # when the test has no stock requirements.
+                order_test.inventory_deducted_at = timezone.now()
+
+                order_test.save(
+                    update_fields=["inventory_deducted_at"]
+                )
+
+                # ==================================
+                # SAVE INDIVIDUAL TEST APPROVAL
+                # ==================================
+                order_test.is_approved = True
+                order_test.approved_by = request.user
+                order_test.approved_at = timezone.now()
+
+                order_test.report_type = report_type
+
+                order_test.save(
+                    update_fields=[
+                        "is_approved",
+                        "approved_by",
+                        "approved_at",
+                        "report_type",
+                    ]
+                )
+
+                # ----------------------------------
+                # UPDATE ORDER REMARK
+                # ----------------------------------
+                if remark:
+
+                    locked_order.remark = remark
+
+                    locked_order.save(
+                        update_fields=["remark"]
+                    )
+
+                # ----------------------------------
+                # UPDATE OVERALL ORDER STATUS
+                # ----------------------------------
+                update_order_approval_status(
+                    locked_order,
+                    approved_by=request.user
+                )
+
+            # ======================================
+            # SUCCESS MESSAGE
+            # ======================================
+            if report_type == "separate":
+
+                messages.success(
+                    request,
+                    f"{order_test.test.name} approved successfully. "
+                    "Inventory has been updated. "
+                    "It has been marked for a separate supplementary report."
+                )
+
+            else:
+
+                messages.success(
+                    request,
+                    f"{order_test.test.name} approved successfully. "
+                    "Inventory has been updated for this test."
+                )
+
+            return redirect(
+                "approve_results",
+                order_id=order.id
+            )
+
+        # ==========================================
+        # DISPLAY APPROVAL PAGE
+        # ==========================================
+        return render(
+            request,
+            "scientist/approve_results.html",
+            {
+                "order": order,
+                "order_tests": order_tests,
+                "antibiotics_list": antibiotics_list,
+            }
+        )
+
+    # ==========================================
+    # NEW: HANDLE INSUFFICIENT STOCK
+    # ==========================================
+    except ValidationError as e:
+
+        logger.warning(
+            "Inventory validation error during approval: %s",
+            str(e)
+        )
+
+        messages.error(
+            request,
+            str(e)
+        )
+
+        return redirect(
+            "approve_results",
+            order_id=order_id
+        )
+
+    except Exception:
+
+        logger.exception(
+            "Error approving results for order ID %s",
+            order_id
+        )
+
+        messages.error(
+            request,
+            "Unable to approve results. "
+            "Check the server terminal for details."
+        )
+
+        return redirect("dashboard")
+
+
+# def update_order_approval_status(order):
+#     """
+#     Mark the order approved only when every test is approved.
+#     An order with outstanding approvals remains awaiting approval.
+#     """
+#     order_tests = OrderTest.objects.filter(order=order)
+
+#     if not order_tests.exists():
+#         return
+
+#     if order_tests.filter(is_approved=False).exists():
+#         order.status = "awaiting_approval"
+#         order.approved_by = None
+#         order.approved_at = None
+#     else:
+#         order.status = "approved"
+#         order.approved_at = timezone.now()
+
+#     order.save(update_fields=[
+#         "status",
+#         "approved_by",
+#         "approved_at",
+#     ])
+
+
+# @login_required
+# def approve_results(request, order_id):
+
+#     # ==========================================
+#     # ACCESS CONTROL
+#     # ==========================================
+#     if request.user.role != "scientist":
+#         messages.error(
+#             request,
+#             "You do not have permission to approve laboratory results."
+#         )
+#         return redirect("dashboard")
+
+#     try:
+#         order = get_object_or_404(
+#             TestOrder,
+#             pk=order_id
+#         )
+
+#         # ==========================================
+#         # VALIDATE ORDER STATUS
+#         # ==========================================
+#         if order.status != "awaiting_approval":
+#             messages.warning(
+#                 request,
+#                 "This order is not awaiting approval."
+#             )
+#             return redirect("dashboard")
+
+#         # ==========================================
+#         # FETCH RESULT-ENTRY TESTS
+#         # ==========================================
+#         # Exclude panel billing rows. Include standalone tests
+#         # and the individual components belonging to panels.
+#         order_tests = list(
+#             order.order_tests
+#             .filter(test__test_type="single")
+#             .select_related(
+#                 "test",
+#                 "parent_panel",
+#             )
+#             .prefetch_related(
+#                 "culture__antibiotics",
+#             )
+#             .order_by("id")
+#         )
+
+#         if not order_tests:
+#             messages.error(
+#                 request,
+#                 "No laboratory results are available for approval."
+#             )
+#             return redirect("dashboard")
+
+#         # ==========================================
+#         # ATTACH RELATED RESULT OBJECTS
+#         # ==========================================
+#         for ot in order_tests:
+#             test_name = ot.test.name.lower().strip()
+
+#             # Initialize all result attributes.
+#             ot.microscopy = None
+#             ot.macroscopy = None
+#             ot.culture = None
+#             ot.widal_result = None
+#             ot.semen_analysis = None
+
+#             # --------------------------------------
+#             # SEMEN ANALYSIS
+#             # --------------------------------------
+#             if "semen analysis" in test_name:
+#                 ot.semen_analysis = getattr(
+#                     ot,
+#                     "semen_analysis",
+#                     None
+#                 )
+
+#             # --------------------------------------
+#             # MCS
+#             # --------------------------------------
+#             elif "mcs" in test_name:
+
+#                 # Microscopy is excluded for these specimen types.
+#                 excluded_microscopy = [
+#                     "urethral swab",
+#                     "ear swab",
+#                     "blood culture",
+#                 ]
+
+#                 if not any(
+#                     item in test_name
+#                     for item in excluded_microscopy
+#                 ):
+#                     ot.microscopy = getattr(
+#                         ot,
+#                         "microscopy",
+#                         None
+#                     )
+
+#                 # Macroscopy is shown for urine and semen MCS.
+#                 if any(
+#                     item in test_name
+#                     for item in ["urine", "semen"]
+#                 ):
+#                     ot.macroscopy = getattr(
+#                         ot,
+#                         "macroscopy",
+#                         None
+#                     )
+
+#                 ot.culture = getattr(
+#                     ot,
+#                     "culture",
+#                     None
+#                 )
+
+#             # --------------------------------------
+#             # WIDAL
+#             # --------------------------------------
+#             elif "widal" in test_name:
+#                 ot.widal_result = getattr(
+#                     ot,
+#                     "widal_result",
+#                     None
+#                 )
+
+#             # --------------------------------------
+#             # ROUTINE TESTS
+#             # --------------------------------------
+#             # Routine results are stored directly on OrderTest.
+#             # The initialized related result attributes remain None.
+
+#         # ==========================================
+#         # CENTRALIZED ANTIBIOTIC LIST
+#         # ==========================================
+#         antibiotics_list = [
+#             "Ciprofloxacin",
+#             "Ampicillin",
+#             "Gentamicin",
+#             "Nitrofurantoin",
+#             "Ceftriaxone",
+#             "Ofloxacin",
+#             "Levofloxacin",
+#             "Amoxicillin",
+#             "Ceftazidime",
+#             "Cefuroxime",
+#             "Streptomycin",
+#             "Erythromycin",
+#             "Azithromycin",
+#             "Cotrimoxazole",
+#         ]
+
+#         # ==========================================
+#         # APPROVAL ACTION
+#         # ==========================================
+#         if request.method == "POST":
+
+#             remark = request.POST.get(
+#                 "remark",
+#                 ""
+#             ).strip()
+
+#             with transaction.atomic():
+
+#                 # Lock and recheck the order to prevent
+#                 # concurrent or duplicate approval.
+#                 locked_order = (
+#                     TestOrder.objects
+#                     .select_for_update()
+#                     .get(pk=order.pk)
+#                 )
+
+#                 if locked_order.status != "awaiting_approval":
+#                     messages.warning(
+#                         request,
+#                         "This order has already been processed "
+#                         "or is no longer awaiting approval."
+#                     )
+#                     return redirect("dashboard")
+
+#                 # ======================================
+#                 # SAVE APPROVAL
+#                 # ======================================
+#                 locked_order.remark = remark
+#                 locked_order.status = "approved"
+#                 locked_order.approved_by = request.user
+#                 locked_order.approved_at = timezone.now()
+
+#                 locked_order.save(
+#                     update_fields=[
+#                         "remark",
+#                         "status",
+#                         "approved_by",
+#                         "approved_at",
+#                     ]
+#                 )
+
+#             messages.success(
+#                 request,
+#                 "Laboratory results approved successfully."
+#             )
+
+#             return redirect("dashboard")
+
+#         # ==========================================
+#         # DISPLAY APPROVAL PAGE
+#         # ==========================================
+#         return render(
+#             request,
+#             "scientist/approve_results.html",
+#             {
+#                 "order": order,
+#                 "order_tests": order_tests,
+#                 "antibiotics_list": antibiotics_list,
+#             }
+#         )
+
+#     except Exception:
+#         logger.exception(
+#             "Error approving results for order ID %s",
+#             order_id
+#         )
+
+#         messages.error(
+#             request,
+#             "Unable to approve results. "
+#             "Check the server terminal for details."
+#         )
+
+#         return redirect("dashboard")
+
 
 
 @login_required
 def download_result_pdf(request, order_id):
-    try:
+    import os
+    import re
+    import html
+    import logging
+    from collections import defaultdict
 
-        # =====================================================
-        # ✅ IMPORTS
-        # =====================================================
-        import os
-        import re
+    from django.conf import settings
+    from django.contrib import messages
+    from django.http import HttpResponse
+    from django.shortcuts import get_object_or_404, redirect
+    from reportlab.lib.enums import TA_CENTER
+    from reportlab.lib import colors
+    from reportlab.lib.enums import TA_CENTER
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import inch
+    from reportlab.platypus import (
+        HRFlowable,
+        Image,
+        KeepTogether,
+        Paragraph,
+        SimpleDocTemplate,
+        Spacer,
+        Table,
+        TableStyle,
+    )
 
-        from collections import defaultdict
+    logger = logging.getLogger(__name__)
 
-        from django.conf import settings
-        from django.contrib import messages
-        from django.http import HttpResponse
-        from django.shortcuts import get_object_or_404, redirect
-        from django.utils.html import strip_tags
 
-        from reportlab.lib import colors
-        from reportlab.lib.enums import TA_CENTER
-        from reportlab.lib.pagesizes import A4
-        from reportlab.lib.styles import (
-            ParagraphStyle,
-            getSampleStyleSheet
-        )
-        from reportlab.lib.units import inch
-
-        from reportlab.platypus import (
-            HRFlowable,
-            Image,
-            KeepTogether,
-            Paragraph,
-            SimpleDocTemplate,
-            Spacer,
-            Table,
-            TableStyle
-        )
-
-        # =====================================================
-        # ✅ HTML CLEANER
-        # =====================================================
-        import re
-
-       
-
+    from reportlab.pdfgen import canvas
         
+    class NumberedCanvas(canvas.Canvas):
+    
+        def __init__(self, *args, **kwargs):
+            canvas.Canvas.__init__(self, *args, **kwargs)
+            self._saved_page_states = []
+    
+        def showPage(self):
+            self._saved_page_states.append(dict(self.__dict__))
+            self._startPage()
+    
+        def save(self):
+            total_pages = len(self._saved_page_states)
+    
+            for page_num, page_state in enumerate(
+                self._saved_page_states,
+                start=1
+            ):
+                self.__dict__.update(page_state)
+    
+                # Signature ONLY on the final page
+                if page_num == total_pages:
+                    self.saveState()
+    
+                    block_width = 2 * inch
+                    x = A4[0] - 150 - block_width
+                    y = 10
+    
+                    self.setFont("Helvetica", 8)
+                    self.drawCentredString(
+                        x + block_width / 2,
+                        y + 50,
+                        "Signature"
+                    )
+    
+                    self.line(
+                        x,
+                        y + 20,
+                        x + block_width,
+                        y + 20
+                    )
+    
+                    self.setFont("Helvetica", 10)
+                    self.drawCentredString(
+                        x + block_width / 2,
+                        y + 5,
+                        "Medical Laboratory Scientist"
+                    )
+    
+                    self.restoreState()
+    
+                canvas.Canvas.showPage(self)
+    
+            canvas.Canvas.save(self)
 
-        def clean_html_for_pdf(text):
-            if not text:
-                return "-"
+    # =====================================================
+    # HTML CLEANER
+    # Preserve basic formatting while removing unsupported tags.
+    # =====================================================
+    def clean_html_for_pdf(value):
+        if value is None or value == "":
+            return "-"
 
-            text = str(text)
+        text = str(value)
 
-            # Convert safe tags
-            text = text.replace("<strong>", "<b>").replace("</strong>", "</b>")
-            text = text.replace("<em>", "<i>").replace("</em>", "</i>")
+        text = re.sub(
+            r"<\s*strong\b[^>]*>",
+            "<b>",
+            text,
+            flags=re.IGNORECASE,
+        )
+        text = re.sub(
+            r"</\s*strong\s*>",
+            "</b>",
+            text,
+            flags=re.IGNORECASE,
+        )
+        text = re.sub(
+            r"<\s*em\b[^>]*>",
+            "<i>",
+            text,
+            flags=re.IGNORECASE,
+        )
+        text = re.sub(
+            r"</\s*em\s*>",
+            "</i>",
+            text,
+            flags=re.IGNORECASE,
+        )
 
-            # Remove ONLY unwanted block/inline wrappers (NOT b/i)
-            text = re.sub(r'</?(p|span|div|br)[^>]*>', '', text, flags=re.IGNORECASE)
+        text = re.sub(
+            r"<\s*br\s*/?\s*>",
+            "<br/>",
+            text,
+            flags=re.IGNORECASE,
+        )
 
-            # DO NOT remove <b> or <i> or </b> or </i>
+        text = re.sub(
+            r"</\s*(p|div)\s*>",
+            "<br/>",
+            text,
+            flags=re.IGNORECASE,
+        )
 
-            # Remove attributes inside tags like <b style="">
-            text = re.sub(r'<(b|i)[^>]*>', r'<\1>', text)
+        # Remove unsupported tags and their attributes.
+        text = re.sub(
+            r"<(?!/?(?:b|i|br)\b)[^>]*>",
+            "",
+            text,
+            flags=re.IGNORECASE,
+        )
 
-            text = text.replace('&nbsp;', ' ')
-            text = re.sub(r'\s+', ' ', text).strip()
+        # Remove attributes from permitted formatting tags.
+        text = re.sub(
+            r"<\s*(b|i)\b[^>]*>",
+            lambda match: f"<{match.group(1).lower()}>",
+            text,
+            flags=re.IGNORECASE,
+        )
 
-            return text or "-"
-        # =====================================================
-        # 🔥 FIX: UNIFIED LEFT ALIGNMENT GUIDE
-        # =====================================================
-        LEFT_ALIGN_INDENT = 0  # keeps tables aligned with titles
+        text = re.sub(
+            r"<\s*/\s*(b|i)\s*>",
+            lambda match: f"</{match.group(1).lower()}>",
+            text,
+            flags=re.IGNORECASE,
+        )
 
-        # =====================================================
-        # ✅ FETCH ORDER
-        # =====================================================
+        text = html.escape(text, quote=False)
+
+        # Restore only the permitted formatting tags.
+        text = re.sub(r"&lt;(b|i)&gt;", r"<\1>", text)
+        text = re.sub(r"&lt;/(b|i)&gt;", r"</\1>", text)
+        text = text.replace("&lt;br/&gt;", "<br/>")
+
+        text = html.unescape(text)
+        text = re.sub(r"\s+", " ", text).strip()
+
+        return text or "-"
+
+    def safe_paragraph(value, style):
+        return Paragraph(clean_html_for_pdf(value), style)
+
+    # =====================================================
+    # FETCH APPROVED ORDER
+    # =====================================================
+    # =====================================================
+    # FETCH ORDER AND APPROVED RESULTS
+    # =====================================================
+    try:
         order = get_object_or_404(
             TestOrder.objects.select_related(
                 "patient",
-                "approved_by"
+                "approved_by",
             ),
-            id=order_id,
-            status="approved"
+            pk=order_id,
         )
 
-        # =====================================================
-        # ✅ FETCH TESTS + RELATIONS
-        # =====================================================
-        order_tests = order.order_tests.select_related(
-            "test",
-            "parent_panel",
-            "microscopy",
-            "macroscopy",
-            "culture",
-            "widal_result",
-            "semen_analysis"
-        ).prefetch_related(
-            "culture__antibiotics"
+        patient = order.patient
+
+        # Determine the requested report type.
+        report_type = request.GET.get(
+            "report_type",
+            "normal"
+        ).strip().lower()
+
+        if report_type not in ["normal", "separate"]:
+            messages.error(request, "Invalid report type.")
+            return redirect("result_report_list")
+
+        # Fetch approved result-bearing tests only.
+        # Panel billing records are excluded.
+        approved_tests = (
+            order.order_tests.filter(
+                test__test_type="single",
+                is_approved=True,
+            )
+            .select_related(
+                "test",
+                "parent_panel",
+                "microscopy",
+                "macroscopy",
+                "culture",
+                "widal_result",
+                "semen_analysis",
+                "hormonal_profile",
+                "malaria_parasite",
+                "urinalysis",
+            )
+            .prefetch_related(
+                "culture__antibiotics"
+            )
+            .order_by("id")
         )
 
-        # =====================================================
-        # ✅ FILE NAME
-        # =====================================================
-        patient_full_name = (
-            f"{order.patient.first_name}_"
-            f"{order.patient.last_name}"
-        )
+        # -------------------------------------------------
+        # NORMAL LABORATORY REPORT
+        # -------------------------------------------------
+        if report_type == "normal":
 
+            order_tests = list(
+                approved_tests.filter(
+                    report_type="normal"
+                )
+            )
+
+            report_title = "NORMAL LABORATORY REPORT"
+            report_status = "Normal Laboratory Report"
+            file_suffix = "Normal_Report"
+
+        # -------------------------------------------------
+        # SEPARATE SUPPLEMENTARY REPORT
+        # -------------------------------------------------
+        else:
+
+            order_test_id = request.GET.get("order_test_id")
+
+            if not order_test_id:
+                messages.error(
+                    request,
+                    "Please select a supplementary result."
+                )
+                return redirect("result_report_list")
+
+            order_tests = list(
+                approved_tests.filter(
+                    id=order_test_id,
+                    report_type="separate",
+                )
+            )
+
+            if not order_tests:
+                messages.error(
+                    request,
+                    "This supplementary result is not approved or does not exist."
+                )
+                return redirect("result_report_list")
+
+            report_title = "SUPPLEMENTARY LABORATORY REPORT"
+            report_status = "Supplementary Report"
+
+            file_suffix = (
+                f"Supplementary_{order_tests[0].id}"
+            )
+
+        # Do not generate an empty report.
+        if not order_tests:
+            messages.warning(
+                request,
+                "There are no approved results available for this report."
+            )
+            return redirect("result_report_list")
+
+        # Date for the selected report.
+        approved_at = max(
+            (
+                ot.approved_at
+                for ot in order_tests
+                if ot.approved_at
+            ),
+            default=order.approved_at,
+        )
+    # try:
+    #     order = get_object_or_404(
+    #         TestOrder.objects.select_related(
+    #             "patient",
+    #             "approved_by",
+    #         ),
+    #         pk=order_id,
+    #         status="approved",
+    #     )
+
+    #     patient = order.patient
+
+    #     # Fetch result-bearing tests only.
+    #     # Panel billing records are not individual laboratory results.
+    #     order_tests = list(
+    #         order.order_tests.filter(
+    #             test__test_type="single"
+    #         )
+    #         .select_related(
+    #             "test",
+    #             "parent_panel",
+    #             "microscopy",
+    #             "macroscopy",
+    #             "culture",
+    #             "widal_result",
+    #             "semen_analysis",
+    #         )
+    #         .prefetch_related(
+    #             "culture__antibiotics"
+    #         )
+    #         .order_by("id")
+    #     )
+
+        # =====================================================
+        # RESPONSE AND FILE NAME
+        # =====================================================
+        patient_full_name = re.sub(
+            r"[^A-Za-z0-9_-]+",
+            "_",
+            f"{patient.first_name}_{patient.last_name}",
+        ).strip("_")
+
+        # file_name = f"{patient_full_name}_Lab_Report_{order.pk}.pdf"
         file_name = (
-            f"{patient_full_name}_"
-            f"Lab_Report_{order.id}.pdf"
+            f"{patient_full_name}_{file_suffix}_"
+            f"Order_{order.pk}.pdf"
+        )
+
+        response = HttpResponse(content_type="application/pdf")
+        response["Content-Disposition"] = (
+            f'attachment; filename="{file_name}"'
         )
 
         # =====================================================
-        # ✅ RESPONSE
-        # =====================================================
-        response = HttpResponse(
-            content_type="application/pdf"
-        )
-
-        response[
-            "Content-Disposition"
-        ] = f'attachment; filename="{file_name}"'
-
-        # =====================================================
-        # ✅ DOCUMENT
+        # PDF DOCUMENT
         # =====================================================
         doc = SimpleDocTemplate(
             response,
             pagesize=A4,
             rightMargin=35,
             leftMargin=35,
-            topMargin=70,
-            bottomMargin=40
+            topMargin=10,
+            bottomMargin=40,
+            # title=f"Laboratory Report - Order {order.pk}",
+            title=f"{report_title} - Order {order.pk}",
+            author="SOLUTION LIS",
         )
 
         elements = []
-
         styles = getSampleStyleSheet()
 
         # =====================================================
-        # ✅ STYLES
+        # STYLES
         # =====================================================
         title_style = ParagraphStyle(
-            'TitleStyle',
-            parent=styles['Heading1'],
-            fontSize=20,
-            leading=24,
+            "ReportTitle",
+            parent=styles["Heading1"],
+            fontSize=18,
+            leading=22,
             alignment=TA_CENTER,
             textColor=colors.HexColor("#0F5132"),
-            spaceAfter=3
+            spaceAfter=3,
         )
 
         subtitle_style = ParagraphStyle(
-            'SubtitleStyle',
-            parent=styles['Normal'],
-            fontSize=9,
-            leading=12,
+            "ReportSubtitle",
+            parent=styles["Normal"],
+            fontSize=8,
+            leading=11,
             alignment=TA_CENTER,
-            textColor=colors.grey
+            textColor=colors.HexColor("#66736B"),
         )
 
         section_style = ParagraphStyle(
-            'SectionStyle',
-            parent=styles['Heading2'],
-            fontSize=12,
-            leading=16,
+            "ReportSection",
+            parent=styles["Heading2"],
+            fontSize=11,
+            leading=14,
             textColor=colors.HexColor("#0F5132"),
             spaceBefore=10,
-            spaceAfter=8
+            spaceAfter=6,
+            keepWithNext=True,
+            
         )
 
         label_style = ParagraphStyle(
-            'LabelStyle',
-            parent=styles['Normal'],
-            fontSize=9,
-            fontName='Helvetica-Bold',
-            textColor=colors.HexColor("#333333")
+            "ReportLabel",
+            parent=styles["Normal"],
+            fontName="Helvetica-Bold",
+            fontSize=8,
+            leading=10,
+            textColor=colors.HexColor("#333333"),
         )
 
         value_style = ParagraphStyle(
-            'ValueStyle',
-            parent=styles['Normal'],
-            fontSize=9,
-            leading=12,
-            allowHTML=True  # (not required in all versions, but safe to include conceptually)
+            "ReportValue",
+            parent=styles["Normal"],
+            fontSize=8,
+            leading=10,
+            wordWrap="CJK",
         )
 
         normal_style = ParagraphStyle(
-            'NormalStyle',
-            parent=styles['Normal'],
-            fontSize=9,
-            leading=12
+            "ResultNormal",
+            parent=value_style,
         )
 
         abnormal_style = ParagraphStyle(
-            'AbnormalStyle',
-            parent=styles['Normal'],
-            fontSize=9,
-            leading=12,
-            textColor=colors.red
+            "ResultAbnormal",
+            parent=value_style,
+            textColor=colors.red,
+        )
+
+        table_header_style = ParagraphStyle(
+            "TableHeader",
+            parent=styles["Normal"],
+            fontName="Helvetica-Bold",
+            fontSize=8,
+            leading=10,
+            textColor=colors.white,
         )
 
         # =====================================================
-        # ✅ HEADER
+        # HEADER
         # =====================================================
         logo_path = os.path.join(
             settings.BASE_DIR,
-            "static/images/logo.png"
+            "static",
+            "images",
+            "logo.png",
         )
 
         logo = ""
@@ -2519,667 +4219,1230 @@ def download_result_pdf(request, order_id):
         if os.path.exists(logo_path):
             logo = Image(
                 logo_path,
-                width=0.85 * inch,
-                height=0.85 * inch
+                width=0.75 * inch,
+                height=0.75 * inch,
             )
+            logo.hAlign = "CENTER"
+
+        # hospital_name = Paragraph(
+        #     "MEDICAL LABORATORY REPORT",
+        #     title_style,
+        # )
 
         hospital_name = Paragraph(
-            "<b>MEDICAL LABORATORY REPORT</b>",
-            title_style
+            report_title,
+            title_style,
         )
 
         hospital_subtitle = Paragraph(
             "Professional Diagnostic Laboratory Services<br/>"
-            "Accurate • Reliable • Timely",
-            subtitle_style
+            "Accurate | Reliable | Timely",
+            subtitle_style,
         )
 
         header_table = Table(
             [
                 [logo, hospital_name],
-                ["", hospital_subtitle]
+                ["", hospital_subtitle],
             ],
-            colWidths=[0.9 * inch, 5.9 * inch]
+            colWidths=[0.9 * inch, 5.9 * inch],
         )
 
-        header_table.setStyle(TableStyle([
-            ('SPAN', (1, 0), (1, 1)),
-            ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
-            ('ALIGN', (1, 0), (-1, -1), 'CENTER'),
-            ('LEFTPADDING', (0, 0), (-1, -1), 0),
-            ('RIGHTPADDING', (0, 0), (-1, -1), 0),
-        ]))
+        header_table.setStyle(
+            TableStyle([
+                ("SPAN", (1, 0), (1, 1)),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("ALIGN", (1, 0), (1, -1), "CENTER"),
+                ("LEFTPADDING", (0, 0), (-1, -1), 0),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+                ("TOPPADDING", (0, 0), (-1, -1), 2),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
+            ])
+        )
 
-        elements.append(header_table)
-        elements.append(Spacer(1, 15))
+        elements.extend([
+            header_table,
+            Spacer(1, 12),
+            HRFlowable(
+                width="100%",
+                thickness=1,
+                color=colors.HexColor("#0F5132"),
+            ),
+            Spacer(1, 4),
+        ])
 
         # =====================================================
-        # ✅ PATIENT INFORMATION
+        # PATIENT INFORMATION
         # =====================================================
         elements.append(
-            Paragraph(
-                "PATIENT INFORMATION",
-                section_style
-            )
+            Paragraph("PATIENT INFORMATION", section_style)
         )
 
-        full_name = (
-            f"{order.patient.first_name} "
-            f"{order.patient.middle_name or ''} "
-            f"{order.patient.last_name}"
+        full_name = " ".join(
+            part for part in [
+                patient.first_name,
+                getattr(patient, "middle_name", ""),
+                patient.last_name,
+            ]
+            if part
         )
+
+        # approved_at = getattr(order, "approved_at", None)
+        # approved_date = (
+        #     approved_at.strftime("%d %b %Y, %H:%M")
+        #     if approved_at
+        #     else "-"
+        # )
+
+        approved_date = (
+            approved_at.strftime("%d %b %Y, %H:%M")
+            if approved_at
+            else "-"
+        )
+
+        gender = (
+            patient.get_gender_display()
+            if hasattr(patient, "get_gender_display")
+            else "-"
+        )
+
+        age = getattr(patient, "age", None)
+        age_text = f"{age} years" if age is not None else "-"
 
         patient_data = [
-
             [
-                Paragraph("<b>Patient Name</b>", label_style),
-                Paragraph(full_name, value_style),
-
-                Paragraph("<b>Order ID</b>", label_style),
-                Paragraph(f"#{order.id}", value_style)
+                Paragraph("Patient Name", label_style),
+                safe_paragraph(full_name, value_style),
+                Paragraph("Order ID", label_style),
+                safe_paragraph(f"#{order.pk}", value_style),
             ],
-
             [
-                Paragraph("<b>Patient ID</b>", label_style),
-                Paragraph(order.patient.patient_id, value_style),
-
-                Paragraph("<b>Date Approved</b>", label_style),
-                Paragraph(
-                    order.approved_at.strftime("%d %b %Y %H:%M"),
-                    value_style
-                )
-            ],
-
-            [
-                Paragraph("<b>Age / Gender</b>", label_style),
-                Paragraph(
-                    f"{order.patient.age}Y / "
-                    f"{order.patient.get_gender_display()}",
-                    value_style
+                Paragraph("Patient ID", label_style),
+                safe_paragraph(
+                    getattr(patient, "patient_id", "-"),
+                    value_style,
                 ),
-
-                Paragraph("<b>Status</b>", label_style),
-                Paragraph("Final Report", value_style)
+                Paragraph("Date Approved", label_style),
+                safe_paragraph(approved_date, value_style),
             ],
-
             [
-                Paragraph("<b>Phone</b>", label_style),
-                Paragraph(order.patient.phone or "-", value_style),
-
-                Paragraph("<b>Address</b>", label_style),
-                Paragraph(order.patient.address or "-", value_style)
+                Paragraph("Age / Gender", label_style),
+                safe_paragraph(f"{age_text} / {gender}", value_style),
+                Paragraph("Report Status", label_style),
+                safe_paragraph("Final Report", value_style),
             ],
-
+            [
+                Paragraph("Phone", label_style),
+                safe_paragraph(
+                    getattr(patient, "phone", None) or "-",
+                    value_style,
+                ),
+                Paragraph("Address", label_style),
+                safe_paragraph(
+                    getattr(patient, "address", None) or "-",
+                    value_style,
+                ),
+            ],
         ]
 
         patient_table = Table(
             patient_data,
             colWidths=[
-                1.4 * inch,
-                2.0 * inch,
-                1.4 * inch,
-                2.0 * inch
+                1.15 * inch,
+                2.2 * inch,
+                1.15 * inch,
+                2.2 * inch,
             ],
-            hAlign='LEFT'
+            hAlign="LEFT",
         )
 
-        patient_table.setStyle(TableStyle([
-            ('LEFTPADDING', (0, 0), (-1, -1), 0),
-            ('RIGHTPADDING', (0, 0), (-1, -1), 4),
-            ('TOPPADDING', (0, 0), (-1, -1), 1),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 1),
-            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
-        ]))
-
-        elements.append(patient_table)
-        elements.append(Spacer(1, 0))
-
-        # =====================================================
-        # ✅ GENERAL RESULTS TABLE
-        # =====================================================
-        elements.append(
-            Paragraph(
-                "LABORATORY RESULTS",
-                section_style
-            )
+        patient_table.setStyle(
+            TableStyle([
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ("LEFTPADDING", (0, 0), (-1, -1), 2),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 4),
+                ("TOPPADDING", (0, 0), (-1, -1), 4),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                ("LINEBELOW", (0, -1), (-1, -1), 0.5,
+                 colors.HexColor("#E2E8E4")),
+            ])
         )
 
-        result_data = [[
-            "TEST",
-            "RESULT",
-            "UNIT",
-            "REFERENCE RANGE"
-        ]]
-
-        panel_groups = defaultdict(list)
-
-        for ot in order_tests:
-
-            key = (
-                ot.parent_panel.id
-                if ot.parent_panel
-                else ot.test.id
-            )
-
-            panel_groups[key].append(ot)
-
-        # =====================================================
-        # ✅ LOOP TESTS
-        # =====================================================
-        for key, tests in panel_groups.items():
-
-            panel_name = (
-                tests[0].parent_panel.name
-                if tests[0].parent_panel
-                else None
-            )
-
-            if panel_name:
-
-                result_data.append([
-                    Paragraph(
-                        f"<b>{panel_name}</b>",
-                        value_style
-                    ),
-                    "",
-                    "",
-                    ""
-                ])
-
-            for ot in tests:
-
-                test_name = ot.test.name.lower().strip()
-
-                is_semen_analysis = 'semen analysis' in test_name
-                is_widal = 'widal' in test_name
-                is_mcs = 'mcs' in test_name
-
-                # ❌ SKIP SPECIAL TESTS FROM GENERAL TABLE
-                if is_semen_analysis or is_widal or is_mcs:
-                    continue
-
-                result_style = (
-                    abnormal_style
-                    if ot.is_abnormal
-                    else normal_style
-                )
-
-                result_data.append([
-
-                    Paragraph(
-                        ot.test.name,
-                        value_style
-                    ),
-
-                    Paragraph(
-                        f"<b>{ot.result or '-'}</b>",
-                        result_style
-                    ),
-
-                    Paragraph(
-                        ot.unit or "-",
-                        value_style
-                    ),
-
-                    Paragraph(
-                        ot.reference_range or "-",
-                        value_style
-                    ),
-                ])
-
-        # =====================================================
-        # ✅ RESULT TABLE
-        # =====================================================
-        result_table = Table(
-            result_data,
-            colWidths=[
-                2.75 * inch,
-                1.55 * inch,
-                0.75 * inch,
-                1.55 * inch
-            ],
-            repeatRows=1,
-            hAlign='LEFT'
+        lab_results_style = ParagraphStyle(
+            'LabResultsStyle',
+            parent=styles['Normal'],
+            fontName='Helvetica-Bold',
+            fontSize=11,
+            alignment=TA_CENTER,
         )
 
-        result_table.setStyle(TableStyle([
+        elements.extend([
+            patient_table,
+            Spacer(1, 4),
+            Paragraph("LABORATORY RESULTS", lab_results_style),
+            # Paragraph("LABORATORY RESULTS", section_style),
+        ])
 
-            ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor("#0F5132")),
-            ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-
-            ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-
-            ('GRID', (0, 0), (-1, -1), 0.35, colors.lightgrey),
-
-            ('ROWBACKGROUNDS', (0, 1), (-1, -1), [
-                colors.white,
-                colors.HexColor("#FAFAFA")
-            ]),
-
-            ('FONTSIZE', (0, 0), (-1, -1), 9),
-
-            ('TOPPADDING', (0, 0), (-1, -1), 3),
-            ('BOTTOMPADDING', (0, 0), (-1, -1), 3),
-
-            ('LEFTPADDING', (0, 0), (-1, -1), 6),
-            ('RIGHTPADDING', (0, 0), (-1, -1), 6),
-
-            ('VALIGN', (0, 0), (-1, -1), 'TOP'),
-
-        ]))
-
-        elements.append(result_table)
-        elements.append(Spacer(1, 7))
-
+        
         # =====================================================
-        # ✅ MCS DETAILS
+        # HORMONAL PROFILE
         # =====================================================
         for ot in order_tests:
 
-            if 'mcs' not in ot.test.name.lower():
+            test_name_lower = ot.test.name.lower().strip()
+
+            if "hormonal profile" not in test_name_lower:
                 continue
 
-            display_name = ot.test.name
-
-            # Remove MCS only for specific tests
-            if (
-                'blood culture' in display_name.lower()
-                or 'urethral' in display_name.lower()
-            ):
-                display_name = re.sub(
-                    r'\bmcs\b',
-                    '',
-                    display_name,
-                    flags=re.IGNORECASE
-                )
-
-                display_name = re.sub(r'\s+', ' ', display_name).strip()
+            hormonal = getattr(ot, "hormonal_profile", None)
 
             elements.append(
                 Paragraph(
-                    f"{display_name.upper()} RESULT",
+                    f"{clean_html_for_pdf(ot.test.name.upper())} RESULTS",
                     section_style
                 )
             )
 
-            # elements.append(
-            #     Paragraph(
-            #         f"{ot.test.name.upper()} RESULT",
-            #         section_style
-            #     )
-            # )
+            elements.append(Spacer(1, 4))
 
-            mcs_data = [["TEST TYPE / ANTIBIOTICS", "DETAILS"]]
+            if not hormonal:
+                elements.append(
+                    Paragraph(
+                        "No Hormonal Profile result entered.",
+                        value_style
+                    )
+                )
+                elements.append(Spacer(1, 8))
+                continue
+
+            # -------------------------------------------------
+            # HORMONAL PARAMETERS
+            # No reference-range fields are stored in the model.
+            # -------------------------------------------------
+            hormonal_parameters = [
+                ("FOLLICLE STIMULATING HORMONE (FSH)", hormonal.fsh, "mIU/mL"),
+                ("LUTEINIZING HORMONE (LH)", hormonal.lh, "mIU/mL"),
+                ("PROLACTIN", hormonal.prolactin, "ng/mL"),
+                ("ESTRADIOL (E2)", hormonal.estradiol, "pg/mL"),
+                ("PROGESTERONE (PROG)", hormonal.progesterone, "ng/mL"),
+            ]
+
+            hormonal_data = [[
+                Paragraph("<b>PARAMETER</b>", table_header_style),
+                Paragraph("<b>RESULT</b>", table_header_style),
+                Paragraph("<b>UNIT</b>", table_header_style),
+            ]]
+
+            for parameter_name, result, unit in hormonal_parameters:
+
+                if result not in [None, ""]:
+
+                    hormonal_data.append([
+                        safe_paragraph(parameter_name, value_style),
+                        safe_paragraph(
+                            f"<b>{result}</b>",
+                            value_style
+                        ),
+                        safe_paragraph(unit, value_style),
+                    ])
+
+            # -------------------------------------------------
+            # CYCLE INFORMATION
+            # -------------------------------------------------
+            cycle_information = []
+
+            if hormonal.day_3:
+                cycle_information.append("Day 3")
+
+            if hormonal.day_21:
+                cycle_information.append("Day 21")
+
+            if hormonal.cycle_phase:
+                cycle_information.append(
+                    hormonal.cycle_phase.title()
+                )
+
+            if cycle_information:
+                hormonal_data.append([
+                    Paragraph("<b>CYCLE INFORMATION</b>", value_style),
+                    safe_paragraph(
+                        ", ".join(cycle_information),
+                        value_style
+                    ),
+                    "",
+                ])
+
+            # -------------------------------------------------
+            # COMMENT
+            # -------------------------------------------------
+            if hormonal.comment:
+                hormonal_data.append([
+                    Paragraph("<b>COMMENT</b>", value_style),
+                    safe_paragraph(hormonal.comment, value_style),
+                    "",
+                ])
+
+            if len(hormonal_data) == 1:
+                hormonal_data.append([
+                    Paragraph("No hormonal results recorded.", value_style),
+                    "",
+                    "",
+                ])
+
+            hormonal_table = Table(
+                hormonal_data,
+                colWidths=[
+                    3.0 * inch,
+                    2.0 * inch,
+                    1.7 * inch,
+                ],
+                repeatRows=1,
+                hAlign="LEFT",
+            )
+
+            hormonal_table.setStyle(
+                TableStyle([
+                    ("BACKGROUND", (0, 0), (-1, 0),
+                     colors.HexColor("#0F5132")),
+
+                    ("GRID", (0, 0), (-1, -1), 0.35,
+                     colors.HexColor("#D5DDD8")),
+
+                    ("ROWBACKGROUNDS", (0, 1), (-1, -1), [
+                        colors.white,
+                        colors.HexColor("#FAFCFA"),
+                    ]),
+
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+
+                    ("LEFTPADDING", (0, 0), (-1, -1), 5),
+                    ("RIGHTPADDING", (0, 0), (-1, -1), 5),
+                    ("TOPPADDING", (0, 0), (-1, -1), 5),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+                ])
+            )
+
+            elements.extend([
+                hormonal_table,
+                Spacer(1, 8),
+            ])
+
+
+        # =====================================================
+        # MALARIA PARASITE
+        # =====================================================
+        for ot in order_tests:
+
+            test_name_lower = ot.test.name.lower().strip()
+
+            if "malaria" not in test_name_lower:
+                continue
+
+            malaria = getattr(ot, "malaria_parasite", None)
+
+            elements.append(
+                Paragraph(
+                    f"{clean_html_for_pdf(ot.test.name.upper())} RESULT",
+                    section_style
+                )
+            )
+
+            if not malaria:
+                elements.append(
+                    Paragraph(
+                        "No Malaria Parasite result entered.",
+                        value_style
+                    )
+                )
+                elements.append(Spacer(1, 8))
+                continue
+
+            malaria_data = [
+                [
+                    Paragraph("<b>TEST</b>", table_header_style),
+                    Paragraph("<b>RESULT</b>", table_header_style),
+                ],
+                [
+                    Paragraph("Malaria Parasite", value_style),
+                    safe_paragraph(malaria.result, value_style),
+                ],
+            ]
+
+            malaria_table = Table(
+                malaria_data,
+                colWidths=[3.0 * inch, 3.7 * inch],
+                repeatRows=1,
+                hAlign="LEFT",
+            )
+
+            malaria_table.setStyle(
+                TableStyle([
+                    ("BACKGROUND", (0, 0), (-1, 0),
+                     colors.HexColor("#0F5132")),
+                    ("GRID", (0, 0), (-1, -1), 0.35,
+                     colors.HexColor("#D5DDD8")),
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                    ("LEFTPADDING", (0, 0), (-1, -1), 5),
+                    ("RIGHTPADDING", (0, 0), (-1, -1), 5),
+                    ("TOPPADDING", (0, 0), (-1, -1), 5),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+                ])
+            )
+
+            elements.extend([
+                malaria_table,
+                Spacer(1, 8),
+            ])
+
+
+        # =====================================================
+        # URINALYSIS
+        # =====================================================
+        for ot in order_tests:
+
+            test_name_lower = ot.test.name.lower().strip()
+
+            if "urinalysis" not in test_name_lower:
+                continue
+
+            urinalysis = getattr(ot, "urinalysis", None)
+
+            elements.append(
+                Paragraph(
+                    f"{clean_html_for_pdf(ot.test.name.upper())} RESULTS",
+                    section_style
+                )
+            )
+
+            if not urinalysis:
+                elements.append(
+                    Paragraph(
+                        "No Urinalysis result entered.",
+                        value_style
+                    )
+                )
+                elements.append(Spacer(1, 8))
+                continue
+
+            urinalysis_data = [[
+                Paragraph("<b>PARAMETER</b>", table_header_style),
+                Paragraph("<b>RESULT</b>", table_header_style),
+            ]]
+
+            # Physical examination
+            physical_fields = [
+                ("Colour", urinalysis.colour),
+                ("Appearance", urinalysis.appearance),
+                ("Specific Gravity", urinalysis.specific_gravity),
+                ("pH", urinalysis.ph),
+            ]
+
+            physical_rows_added = False
+
+            for label, result in physical_fields:
+
+                if result not in [None, ""]:
+
+                    if not physical_rows_added:
+                        urinalysis_data.append([
+                            Paragraph(
+                                "<b>PHYSICAL EXAMINATION</b>",
+                                value_style
+                            ),
+                            "",
+                        ])
+                        physical_rows_added = True
+
+                    urinalysis_data.append([
+                        safe_paragraph(label, value_style),
+                        safe_paragraph(result, value_style),
+                    ])
+
+            # Chemical examination
+            chemical_fields = [
+                ("Protein", urinalysis.protein),
+                ("Glucose", urinalysis.glucose),
+                ("Ketones", urinalysis.ketones),
+                ("Bilirubin", urinalysis.bilirubin),
+                ("Urobilinogen", urinalysis.urobilinogen),
+                ("Blood", urinalysis.blood),
+                ("Nitrite", urinalysis.nitrite),
+                ("Leukocyte Esterase", urinalysis.leukocyte_esterase),
+            ]
+
+            chemical_rows_added = False
+
+            for label, result in chemical_fields:
+
+                if result not in [None, ""]:
+
+                    if not chemical_rows_added:
+                        urinalysis_data.append([
+                            Paragraph(
+                                "<b>CHEMICAL EXAMINATION</b>",
+                                value_style
+                            ),
+                            "",
+                        ])
+                        chemical_rows_added = True
+
+                    urinalysis_data.append([
+                        safe_paragraph(label, value_style),
+                        safe_paragraph(result, value_style),
+                    ])
+
+            if len(urinalysis_data) == 1:
+                urinalysis_data.append([
+                    Paragraph("No urinalysis results recorded.", value_style),
+                    "",
+                ])
+
+            urinalysis_table = Table(
+                urinalysis_data,
+                colWidths=[3.0 * inch, 3.7 * inch],
+                repeatRows=1,
+                hAlign="LEFT",
+            )
+
+            urinalysis_table.setStyle(
+                TableStyle([
+                    ("BACKGROUND", (0, 0), (-1, 0),
+                     colors.HexColor("#0F5132")),
+
+                    ("GRID", (0, 0), (-1, -1), 0.35,
+                     colors.HexColor("#D5DDD8")),
+
+                    ("ROWBACKGROUNDS", (0, 1), (-1, -1), [
+                        colors.white,
+                        colors.HexColor("#FAFCFA"),
+                    ]),
+
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+
+                    ("LEFTPADDING", (0, 0), (-1, -1), 5),
+                    ("RIGHTPADDING", (0, 0), (-1, -1), 5),
+                    ("TOPPADDING", (0, 0), (-1, -1), 5),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+                ])
+            )
+
+            # Give physical and chemical subsection headings a
+            # subtle background.
+            for row_index, row in enumerate(urinalysis_data[1:], start=1):
+
+                if (
+                    isinstance(row[0], Paragraph)
+                    and row[1] == ""
+                ):
+                    urinalysis_table.setStyle(
+                        TableStyle([
+                            ("SPAN", (0, row_index), (-1, row_index)),
+                            ("BACKGROUND", (0, row_index), (-1, row_index),
+                             colors.HexColor("#EAF3ED")),
+                        ])
+                    )
+
+            elements.extend([
+                urinalysis_table,
+                Spacer(1, 8),
+            ])
+
+
+        # =====================================================
+        # GENERAL RESULTS
+        # Group components beneath their panel, without showing
+        # the panel's separate billing record as a result.
+        # =====================================================
+        result_data = [[
+            Paragraph("TEST", table_header_style),
+            Paragraph("RESULT", table_header_style),
+            Paragraph("UNIT", table_header_style),
+            Paragraph("REFERENCE RANGE", table_header_style),
+        ]]
+
+        panel_groups = defaultdict(list)
+        standalone_tests = []
+
+        for ot in order_tests:
+            test_name = ot.test.name.lower().strip()
+
+            # These have their own detailed sections below.
+            if (
+                "semen analysis" in test_name
+                or "widal" in test_name
+                or "mcs" in test_name
+                or "hormonal profile" in test_name
+                or "malaria" in test_name
+                or "urinalysis" in test_name
+            ):
+                continue
+
+            if ot.parent_panel_id:
+                panel_groups[ot.parent_panel_id].append(ot)
+            else:
+                standalone_tests.append(ot)
+
+        # Map component groups to panel names.
+        panel_names = {
+            ot.parent_panel_id: ot.parent_panel.name
+            for ot in order_tests
+            if ot.parent_panel_id and ot.parent_panel
+        }
+
+        # Track the last row of each test or panel group.
+        group_end_rows = []
+
+        # Display each panel and its components once.
+        for panel_id, components in panel_groups.items():
+            panel_name = panel_names.get(panel_id, "Panel")
+
+            result_data.append([
+                Paragraph(
+                    f"<b>{clean_html_for_pdf(panel_name)}</b>",
+                    value_style,
+                ),
+                "",
+                "",
+                "",
+            ])
+
+            for ot in components:
+                result_style = (
+                    abnormal_style if ot.is_abnormal else normal_style
+                )
+
+                result_data.append([
+                    safe_paragraph(ot.test.name, value_style),
+                    safe_paragraph(
+                        f"<b>{ot.result or '-'}</b>",
+                        result_style,
+                    ),
+                    safe_paragraph(ot.unit or "-", value_style),
+                    safe_paragraph(
+                        ot.reference_range or "-",
+                        value_style,
+                    ),
+                ])
+
+            # Record the last component row of this panel.
+            group_end_rows.append(len(result_data) - 1)
+
+        # Display standalone tests separately.
+        for ot in standalone_tests:
+            result_style = (
+                abnormal_style if ot.is_abnormal else normal_style
+            )
+
+            result_data.append([
+                safe_paragraph(ot.test.name, value_style),
+                safe_paragraph(
+                    f"<b>{ot.result or '-'}</b>",
+                    result_style,
+                ),
+                safe_paragraph(ot.unit or "-", value_style),
+                safe_paragraph(
+                    ot.reference_range or "-",
+                    value_style,
+                ),
+            ])
+
+            # Each standalone test gets its own bottom border.
+            group_end_rows.append(len(result_data) - 1)
+
+        # =====================================================
+        # GENERATE GENERAL RESULTS TABLE ONLY WHEN RESULTS EXIST
+        # =====================================================
+
+        if len(result_data) > 1:
+
+            result_table = Table(
+                result_data,
+                colWidths=[
+                    2.35 * inch,
+                    1.55 * inch,
+                    0.8 * inch,
+                    1.95 * inch,
+                ],
+                repeatRows=1,
+                hAlign="LEFT",
+            )
+
+            result_table.setStyle(
+                TableStyle([
+                    ("BACKGROUND", (0, 0), (-1, 0),
+                    colors.HexColor("#0F5132")),
+
+                    ("GRID", (0, 0), (-1, -1), 0.35,
+                    colors.HexColor("#D5DDD8")),
+
+                    ("ROWBACKGROUNDS", (0, 1), (-1, -1), [
+                        colors.white,
+                        colors.HexColor("#FAFCFA"),
+                    ]),
+
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+
+                    ("FONTSIZE", (0, 0), (-1, -1), 8),
+
+                    ("LEFTPADDING", (0, 0), (-1, -1), 5),
+                    ("RIGHTPADDING", (0, 0), (-1, -1), 5),
+                    ("TOPPADDING", (0, 0), (-1, -1), 5),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+
+                    # Visible border after each test or panel group.
+                    *[
+                        ("LINEBELOW", (0, row), (-1, row),
+                        2.5, colors.HexColor("#0F5132"))
+                        for row in group_end_rows
+                    ],
+                ])
+            )
+
+            # Use a separate, safer panel header styling rule.
+            for row_index, row in enumerate(result_data[1:], start=1):
+
+                if (
+                    isinstance(row[0], Paragraph)
+                    and row[1] == ""
+                    and row[2] == ""
+                    and row[3] == ""
+                ):
+
+                    result_table.setStyle(
+                        TableStyle([
+                            ("SPAN", (0, row_index), (-1, row_index)),
+                            ("BACKGROUND", (0, row_index), (-1, row_index),
+                            colors.HexColor("#EAF3ED")),
+                            ("FONTNAME", (0, row_index), (-1, row_index),
+                            "Helvetica-Bold"),
+                        ])
+                    )
+
+            elements.extend([
+                result_table,
+                Spacer(1, 8),
+            ])
+
+        # if len(result_data) == 1:
+        #     result_data.append([
+        #         Paragraph("No general results recorded.", value_style),
+        #         "",
+        #         "",
+        #         "",
+        #     ])
+
+        # result_table = Table(
+        #     result_data,
+        #     colWidths=[
+        #         2.35 * inch,
+        #         1.55 * inch,
+        #         0.8 * inch,
+        #         1.95 * inch,
+        #     ],
+        #     repeatRows=1,
+        #     hAlign="LEFT",
+        # )
+
+        # result_table.setStyle(
+        #     TableStyle([
+        #         ("BACKGROUND", (0, 0), (-1, 0),
+        #          colors.HexColor("#0F5132")),
+
+        #         ("GRID", (0, 0), (-1, -1), 0.35,
+        #          colors.HexColor("#D5DDD8")),
+
+        #         ("ROWBACKGROUNDS", (0, 1), (-1, -1), [
+        #             colors.white,
+        #             colors.HexColor("#FAFCFA"),
+        #         ]),
+
+        #         ("VALIGN", (0, 0), (-1, -1), "TOP"),
+
+        #         ("FONTSIZE", (0, 0), (-1, -1), 8),
+
+        #         ("LEFTPADDING", (0, 0), (-1, -1), 5),
+        #         ("RIGHTPADDING", (0, 0), (-1, -1), 5),
+        #         ("TOPPADDING", (0, 0), (-1, -1), 5),
+        #         ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+
+        #         # Visible border after each test or panel group.
+        #         *[
+        #             ("LINEBELOW", (0, row), (-1, row),
+        #              2.5, colors.HexColor("#0F5132"))
+        #             for row in group_end_rows
+        #         ],
+        #     ])
+        # )
+
+        # # Use a separate, safer panel header styling rule.
+        # for row_index, row in enumerate(result_data[1:], start=1):
+        #     if (
+        #         isinstance(row[0], Paragraph)
+        #         and row[1] == ""
+        #         and row[2] == ""
+        #         and row[3] == ""
+        #     ):
+        #         result_table.setStyle(
+        #             TableStyle([
+        #                 ("SPAN", (0, row_index), (-1, row_index)),
+        #                 ("BACKGROUND", (0, row_index), (-1, row_index),
+        #                  colors.HexColor("#EAF3ED")),
+        #                 ("FONTNAME", (0, row_index), (-1, row_index),
+        #                  "Helvetica-Bold"),
+        #             ])
+        #         )
+
+        # elements.extend([
+        #     result_table,
+        #     Spacer(1, 8),
+        # ])
+
+        # =====================================================
+        # MCS DETAILS
+        # =====================================================
+        for ot in order_tests:
+            test_name = ot.test.name.lower()
+
+            if "mcs" not in test_name:
+                continue
+
+            display_name = re.sub(
+                r"\bmcs\b",
+                "",
+                ot.test.name,
+                flags=re.IGNORECASE,
+            )
+            display_name = re.sub(r"\s+", " ", display_name).strip()
+
+            elements.append(
+                Paragraph(
+                    f"{clean_html_for_pdf(display_name.upper())} RESULT",
+                    section_style,
+                )
+            )
+
+            mcs_data = [[
+                Paragraph("TEST TYPE", table_header_style),
+                Paragraph("DETAILS", table_header_style),
+            ]]
 
             microscopy = getattr(ot, "microscopy", None)
+            macroscopy = getattr(ot, "macroscopy", None)
+            culture = getattr(ot, "culture", None)
 
+            # Microscopy
             if microscopy:
-
                 micro_lines = []
 
-                if microscopy.pus_cells:
-                    micro_lines.append(f"Pus Cells: {clean_html_for_pdf(microscopy.pus_cells)}")
-
-                if microscopy.rbc:
-                    micro_lines.append(f"RBC: {clean_html_for_pdf(microscopy.rbc)}")
-
-                if microscopy.epithelial_cells:
-                    micro_lines.append(f"Epithelial Cells: {clean_html_for_pdf(microscopy.epithelial_cells)}")
+                for label, field in [
+                    ("Pus Cells", "pus_cells"),
+                    ("RBC", "rbc"),
+                    ("Epithelial Cells", "epithelial_cells"),
+                    ("Bacteria", "bacteria"),
+                ]:
+                    value = getattr(microscopy, field, None)
+                    if value:
+                        micro_lines.append(
+                            f"<b>{label}:</b> {clean_html_for_pdf(value)}"
+                        )
 
                 if micro_lines:
                     mcs_data.append([
                         Paragraph("<b>Microscopy</b>", value_style),
-                        Paragraph("<br/>".join(micro_lines), value_style)
+                        Paragraph("<br/>".join(micro_lines), value_style),
                     ])
 
+            # Macroscopy, where recorded
+            if macroscopy:
+                macro_lines = []
 
-            # =========================
-            # CULTURE (FIXED)
-            # =========================
-                culture = getattr(ot, "culture", None)
+                for field, label in [
+                    ("colour", "Colour"),
+                    ("appearance", "Appearance"),
+                    ("consistency", "Consistency"),
+                ]:
+                    value = getattr(macroscopy, field, None)
+                    if value:
+                        macro_lines.append(
+                            f"<b>{label}:</b> {clean_html_for_pdf(value)}"
+                        )
 
-                if culture:
-
-                    organism = clean_html_for_pdf(culture.organism)
-                    growth = clean_html_for_pdf(culture.growth)
-
-                    culture_text = Paragraph(
-                        "<b>Organism:</b> " + organism + "<br/>"
-                        "<b>Growth:</b> " + growth,
-                        value_style
-                    )
-
+                if macro_lines:
                     mcs_data.append([
-                        Paragraph("<b>Culture</b>", value_style),
-                        culture_text
+                        Paragraph("<b>Macroscopy</b>", value_style),
+                        Paragraph("<br/>".join(macro_lines), value_style),
                     ])
-                # antibiotics SAFETY FIX
-                if culture.antibiotics.exists():
 
+            # Culture — independent of whether microscopy exists
+            if culture:
+                culture_lines = [
+                    f"<b>Organism:</b> "
+                    f"{clean_html_for_pdf(culture.organism)}",
+                    f"<b>Growth:</b> "
+                    f"{clean_html_for_pdf(culture.growth)}",
+                ]
+
+                mcs_data.append([
+                    Paragraph("<b>Culture</b>", value_style),
+                    Paragraph("<br/>".join(culture_lines), value_style),
+                ])
+
+                antibiotics = list(culture.antibiotics.all())
+
+                if antibiotics:
                     mcs_data.append([
                         Paragraph("<b>Antibiotic Sensitivity</b>", value_style),
-                        ""
+                        "",
                     ])
 
-                    for ab in culture.antibiotics.all():
+                    for antibiotic in antibiotics:
+                        sensitivity = (
+                            antibiotic.get_result_display()
+                            if hasattr(antibiotic, "get_result_display")
+                            else getattr(antibiotic, "result", "-")
+                        )
 
                         mcs_data.append([
-                            "",
-                            Paragraph(
-                                clean_html_for_pdf(
-                                    f"{ab.antibiotic}: {ab.get_result_display()}"
-                                ),
-                                value_style
-                            )
+                            safe_paragraph(
+                                getattr(antibiotic, "antibiotic", "-"),
+                                value_style,
+                            ),
+                            safe_paragraph(sensitivity, value_style),
                         ])
+
+            if len(mcs_data) == 1:
+                mcs_data.append([
+                    Paragraph("Result", value_style),
+                    Paragraph("No detailed results recorded.", value_style),
+                ])
 
             mcs_table = Table(
                 mcs_data,
-                colWidths=[2.5 * inch, 4.0 * inch],
-                hAlign='LEFT'
+                colWidths=[2.0 * inch, 4.7 * inch],
+                repeatRows=1,
+                hAlign="LEFT",
             )
 
-            mcs_table.setStyle(TableStyle([
-                ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor("#0F5132")),
-                ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-                ('GRID', (0, 0), (-1, -1), 0.35, colors.lightgrey),
-                ('ROWBACKGROUNDS', (0, 1), (-1, -1), [
-                    colors.white,
-                    colors.HexColor("#FAFAFA")
-                ]),
-            ]))
-            
+            mcs_table.setStyle(
+                TableStyle([
+                    ("BACKGROUND", (0, 0), (-1, 0),
+                     colors.HexColor("#0F5132")),
+                    ("GRID", (0, 0), (-1, -1), 0.35,
+                     colors.HexColor("#D5DDD8")),
+                    ("ROWBACKGROUNDS", (0, 1), (-1, -1), [
+                        colors.white,
+                        colors.HexColor("#FAFCFA"),
+                    ]),
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                    ("LEFTPADDING", (0, 0), (-1, -1), 5),
+                    ("RIGHTPADDING", (0, 0), (-1, -1), 5),
+                    ("TOPPADDING", (0, 0), (-1, -1), 5),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+                ])
+            )
 
-            elements.append(mcs_table)
-            elements.append(Spacer(1, 20))
+            elements.extend([
+                mcs_table,
+                Spacer(1, 8),
+            ])
 
         # =====================================================
-        # ✅ WIDAL DETAILS
+        # WIDAL DETAILS
         # =====================================================
         for ot in order_tests:
-
-            if 'widal' not in ot.test.name.lower():
+            if "widal" not in ot.test.name.lower():
                 continue
 
             widal = getattr(ot, "widal_result", None)
-
             if not widal:
                 continue
 
             elements.append(
                 Paragraph(
-                    f"{ot.test.name.upper()} RESULT",
-                    section_style
+                    f"{clean_html_for_pdf(ot.test.name.upper())} RESULT",
+                    section_style,
                 )
             )
 
             widal_data = [
-                ["", "O", "H"],
-                ["Salmonella Typhi", widal.s_typhi_o or "-", widal.s_typhi_h or "-"],
-                ["Salmonella Paratyphi A", widal.s_paratyphi_a_o or "-", widal.s_paratyphi_a_h or "-"],
-                ["Salmonella Paratyphi B", widal.s_paratyphi_b_o or "-", widal.s_paratyphi_b_h or "-"],
+                [
+                    Paragraph("ORGANISM", table_header_style),
+                    Paragraph("O", table_header_style),
+                    Paragraph("H", table_header_style),
+                ],
+                [
+                    "Salmonella Typhi",
+                    widal.s_typhi_o or "-",
+                    widal.s_typhi_h or "-",
+                ],
+                [
+                    "Salmonella Paratyphi A",
+                    widal.s_paratyphi_a_o or "-",
+                    widal.s_paratyphi_a_h or "-",
+                ],
+                [
+                    "Salmonella Paratyphi B",
+                    widal.s_paratyphi_b_o or "-",
+                    widal.s_paratyphi_b_h or "-",
+                ],
                 [
                     "Salmonella Paratyphi C",
                     widal.s_paratyphi_c_o or "-",
-                    widal.s_paratyphi_c_h or "-"
+                    widal.s_paratyphi_c_h or "-",
                 ],
             ]
 
             if widal.comment:
-
                 widal_data.append([
                     Paragraph("<b>Comment</b>", value_style),
-                    Paragraph(clean_html_for_pdf(widal.comment), value_style),
-                    ""
+                    Paragraph(
+                        clean_html_for_pdf(widal.comment),
+                        value_style,
+                    ),
+                    "",
                 ])
 
             widal_table = Table(
                 widal_data,
-                colWidths=[3.0 * inch, 1.7 * inch, 1.7 * inch],
-                hAlign='LEFT'
+                colWidths=[3.2 * inch, 1.5 * inch, 1.5 * inch],
+                repeatRows=1,
+                hAlign="LEFT",
             )
 
-            widal_table.setStyle(TableStyle([
-                ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor("#0F5132")),
-                ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
-                ('GRID', (0, 0), (-1, -1), 0.35, colors.lightgrey),
-                ('ROWBACKGROUNDS', (0, 1), (-1, -1), [
-                    colors.white,
-                    colors.HexColor("#FAFAFA")
-                ]),
-                ('ALIGN', (1, 0), (-1, -1), 'CENTER'),
-                ('TOPPADDING', (0, 0), (-1, -1), 3),
-                ('BOTTOMPADDING', (0, 0), (-1, -1), 3),
-            ]))
+            widal_table.setStyle(
+                TableStyle([
+                    ("BACKGROUND", (0, 0), (-1, 0),
+                     colors.HexColor("#0F5132")),
+                    ("GRID", (0, 0), (-1, -1), 0.35,
+                     colors.HexColor("#D5DDD8")),
+                    ("ROWBACKGROUNDS", (0, 1), (-1, -1), [
+                        colors.white,
+                        colors.HexColor("#FAFCFA"),
+                    ]),
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                    ("ALIGN", (1, 1), (-1, -1), "CENTER"),
+                    ("LEFTPADDING", (0, 0), (-1, -1), 5),
+                    ("RIGHTPADDING", (0, 0), (-1, -1), 5),
+                    ("TOPPADDING", (0, 0), (-1, -1), 5),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+                ])
+            )
 
-            elements.append(widal_table)
-            elements.append(Spacer(1, 20))
+            elements.extend([
+                widal_table,
+                Spacer(1, 8),
+            ])
 
         # =====================================================
-        # ✅ SEMEN ANALYSIS DETAILS
+        # SEMEN ANALYSIS
         # =====================================================
         for ot in order_tests:
-
-            if 'semen analysis' not in ot.test.name.lower():
+            if "semen analysis" not in ot.test.name.lower():
                 continue
 
-            semen = getattr(
-                ot,
-                'semen_analysis',
-                None
-            )
-
+            semen = getattr(ot, "semen_analysis", None)
             if not semen:
                 continue
 
             elements.append(
                 Paragraph(
-                    f"{ot.test.name.upper()} DETAILS",
-                    section_style
+                    f"{clean_html_for_pdf(ot.test.name.upper())} DETAILS",
+                    section_style,
                 )
             )
 
-            semen_data = [
-
-                ["PARAMETER", "RESULT"],
-
-                ["Days of Abstinence", semen.days_of_abstinence or "-"],
-                ["Method of Production", semen.method_of_production or "-"],
-                ["Time of Production", semen.time_of_production or "-"],
-                ["Time Received", semen.time_received or "-"],
-                ["Time Processed", semen.time_processed or "-"],
-                ["Volume", semen.volume or "-"],
-                ["Colour", semen.colour or "-"],
-                ["pH", semen.ph or "-"],
-                ["Viscosity", semen.viscosity or "-"],
-                ["Liquefaction Time", semen.liquefaction_time or "-"],
-                ["Pus Cells", semen.pus_cells or "-"],
-                ["Yeast Cells", semen.yeast_cells or "-"],
-                ["Epithelial Cells", semen.epithelial_cells or "-"],
-                ["RBC", semen.rbc or "-"],
-                ["Sperm Cell Concentration", semen.sperm_cell_concentration or "-"],
-                ["Total Sperm Cell Count", semen.total_sperm_cell_count or "-"],
-                ["Active Motility", semen.motility_active or "-"],
-                ["Sluggish Motility", semen.motility_sluggish or "-"],
-                ["Non-Motile", semen.motility_non_motile or "-"],
-                ["Normal Morphology", semen.morphology_normal or "-"],
-
+            semen_fields = [
+                ("Days of Abstinence", "days_of_abstinence"),
+                ("Method of Production", "method_of_production"),
+                ("Time of Production", "time_of_production"),
+                ("Time Received", "time_received"),
+                ("Time Processed", "time_processed"),
+                ("Volume", "volume"),
+                ("Colour", "colour"),
+                ("pH", "ph"),
+                ("Viscosity", "viscosity"),
+                ("Liquefaction Time", "liquefaction_time"),
+                ("Pus Cells", "pus_cells"),
+                ("Yeast Cells", "yeast_cells"),
+                ("Bacteria", "bacteria"),
+                ("Epithelial Cells", "epithelial_cells"),
+                ("RBC", "rbc"),
+                ("Sperm Cell Concentration", "sperm_cell_concentration"),
+                ("Total Sperm Cell Count", "total_sperm_cell_count"),
+                ("Active Motility", "motility_active"),
+                ("Sluggish Motility", "motility_sluggish"),
+                ("Non-Motile", "motility_non_motile"),
+                ("Normal Morphology", "morphology_normal"),
             ]
 
-            if semen.comment:
+            semen_data = [[
+                Paragraph("PARAMETER", table_header_style),
+                Paragraph("RESULT", table_header_style),
+            ]]
 
+            for label, field in semen_fields:
+                value = getattr(semen, field, None)
                 semen_data.append([
-                    "Comment",
-                    Paragraph(
-                        clean_html_for_pdf(semen.comment),
-                        value_style
-                    )
+                    safe_paragraph(label, value_style),
+                    safe_paragraph(value or "-", value_style),
+                ])
+
+            if semen.comment:
+                semen_data.append([
+                    Paragraph("<b>Comment</b>", value_style),
+                    safe_paragraph(semen.comment, value_style),
                 ])
 
             semen_table = Table(
                 semen_data,
-                colWidths=[3 * inch, 3.7 * inch],
-                hAlign='LEFT'
+                colWidths=[3.0 * inch, 3.7 * inch],
+                repeatRows=1,
+                hAlign="LEFT",
             )
 
-            semen_table.setStyle(TableStyle([
+            semen_table.setStyle(
+                TableStyle([
+                    ("BACKGROUND", (0, 0), (-1, 0),
+                     colors.HexColor("#0F5132")),
+                    ("GRID", (0, 0), (-1, -1), 0.35,
+                     colors.HexColor("#D5DDD8")),
+                    ("ROWBACKGROUNDS", (0, 1), (-1, -1), [
+                        colors.white,
+                        colors.HexColor("#FAFCFA"),
+                    ]),
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                    ("LEFTPADDING", (0, 0), (-1, -1), 5),
+                    ("RIGHTPADDING", (0, 0), (-1, -1), 5),
+                    ("TOPPADDING", (0, 0), (-1, -1), 4),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                ])
+            )
 
-                ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor("#0F5132")),
-                ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+            elements.extend([
+                semen_table,
+                Spacer(1, 8),
+            ])
 
-                ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-
-                ('GRID', (0, 0), (-1, -1), 0.35, colors.lightgrey),
-
-                ('ROWBACKGROUNDS', (0, 1), (-1, -1), [
-                    colors.white,
-                    colors.HexColor("#FAFAFA")
-                ]),
-
-                ('TOPPADDING', (0, 0), (-1, -1), 3),
-                ('BOTTOMPADDING', (0, 0), (-1, -1), 3),
-
-            ]))
-
-            elements.append(semen_table)
-            elements.append(Spacer(1, 7))
+        
 
         # =====================================================
-        # ✅ REMARK
+        # OVERALL REMARK
         # =====================================================
         if order.remark:
-
             elements.append(
-                Paragraph(
-                    "OVERALL REMARK",
-                    section_style
-                )
+                Paragraph("OVERALL REMARK", section_style)
             )
-
             elements.append(
-                Paragraph(
-                    clean_html_for_pdf(order.remark),
-                    value_style
-                )
+                safe_paragraph(order.remark, value_style)
             )
-
-            elements.append(Spacer(1, 20))
-
-        # =====================================================
-        # ✅ SIGNATURE
-        # =====================================================
-        sig_path = os.path.join(
-            settings.BASE_DIR,
-            "static/images/default_signature1.png"
-        )
-
-        if os.path.exists(sig_path):
-
-            signature = Image(
-                sig_path,
-                width=1.5 * inch,
-                height=0.6 * inch
-            )
-
-        else:
-            signature = Paragraph("", value_style)
-
-        scientist_name = (
-            str(order.approved_by)
-            if order.approved_by
-            else "Authorized Signatory"
-        )
-
-        sig_table = Table([
-
-            ["", signature],
-
-            [
-                "",
-                Paragraph(
-                    "<font size=8>Signature</font>",
-                    normal_style
-                )
-            ],
-
-            [
-                "",
-                HRFlowable(
-                    width=2 * inch,
-                    thickness=1,
-                    color=colors.black
-                )
-            ],
-
-            [
-                "",
-                Paragraph(
-                    f"<b>{scientist_name}</b><br/>"
-                    f"Medical Laboratory Scientist",
-                    normal_style
-                )
-            ]
-
-        ], colWidths=[4.7 * inch, 1.8 * inch])
-
-        sig_table.setStyle(TableStyle([
-            ('ALIGN', (1, 0), (1, -1), 'CENTER'),
-        ]))
-
-        elements.append(
-            KeepTogether([sig_table])
-        )
+            elements.append(Spacer(1, 12))
 
         # =====================================================
-        # ✅ WATERMARK
+        # SIGNATURE
         # =====================================================
-        def add_watermark(canvas, doc):
+        # signature_path = os.path.join(
+        #     settings.BASE_DIR,
+        #     "static",
+        #     "images",
+        #     "default_signature1.png",
+        # )
 
+        # if os.path.exists(signature_path):
+        #     signature = Image(
+        #         signature_path,
+        #         width=1.5 * inch,
+        #         height=0.6 * inch,
+        #     )
+        # else:
+        #     signature = Paragraph("", value_style)
+
+        # signature_line = HRFlowable(
+        #     width=1.8 * inch,
+        #     thickness=0.8,
+        #     color=colors.black,
+        # )
+
+        # signature_table = Table(
+        #     [
+        #         ["", signature],
+        #         ["", Paragraph("Authorized Signature", normal_style)],
+        #         ["", signature_line],
+        #         [
+        #             "",
+        #             Paragraph("Medical Laboratory Scientist", normal_style),
+        #         ],
+        #     ],
+        #     colWidths=[4.7 * inch, 1.8 * inch],
+        #     hAlign="LEFT",
+        # )
+
+        # signature_table.setStyle(
+        #     TableStyle([
+        #         ("ALIGN", (1, 0), (1, -1), "CENTER"),
+        #         ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        #         ("LEFTPADDING", (0, 0), (-1, -1), 0),
+        #         ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+        #         ("TOPPADDING", (0, 0), (-1, -1), 2),
+        #         ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
+        #     ])
+        # )
+
+        # elements.extend([
+        #     Spacer(1, 12),
+        #     KeepTogether([signature_table]),
+        # ])
+
+        # =====================================================
+        # WATERMARK
+        # =====================================================
+        def add_watermark(canvas, document):
             canvas.saveState()
 
-            canvas.setFillColor(
-                colors.HexColor("#0F5132"),
-                alpha=0.03
-            )
+            # A subtle diagonal watermark behind the report content.
+            canvas.setFillColor(colors.HexColor("#0F5132"))
+            try:
+                canvas.setFillAlpha(0.055)
+            except (AttributeError, TypeError):
+                pass
 
-            canvas.rect(
-                0,
-                0,
-                A4[0],
-                A4[1],
-                fill=1,
-                stroke=0
-            )
+            canvas.translate(A4[0] / 2, A4[1] / 2)
+            canvas.rotate(35)
+            canvas.setFont("Helvetica-Bold", 34)
+            canvas.drawCentredString(0, 0, "SOLUTION LIS")
 
             canvas.restoreState()
 
         # =====================================================
-        # ✅ BUILD PDF
+        # BUILD PDF
         # =====================================================
         doc.build(
             elements,
             onFirstPage=add_watermark,
-            onLaterPages=add_watermark
+            onLaterPages=add_watermark,
+            canvasmaker=NumberedCanvas,
         )
 
         return response
 
-    except Exception as e:
-
-        print("PDF Error:", e)
+    except Exception:
+        logger.exception(
+            "Error generating laboratory report for order %s",
+            order_id,
+        )
 
         messages.error(
             request,
-            f"Error generating PDF: {str(e)}"
+            "Unable to generate the laboratory report. Please try again.",
         )
 
         return redirect("result_report_list")
+
   # Patient Details
 
 
 @login_required
 def export_monthly_pdf(request):
-    if request.user.role != 'accountant':
+    if request.user.role not in ['reception', 'admin']:
         return redirect('dashboard')
 
     try:
@@ -3492,31 +5755,235 @@ def user_management(request):
         messages.error(request, "Unable to load user management.")
         return redirect("dashboard")
 
+
 @login_required
 def inventory_dashboard(request):
 
+    # ==========================================
+    # ACCESS CONTROL
+    # ==========================================
+    if request.user.role not in ["admin", "accountant"]:
+        messages.error(
+            request,
+            "You do not have permission to access inventory."
+        )
+        return redirect("dashboard")
+
     try:
 
-        if request.user.role not in ["manager", "admin"]:
-            return redirect("dashboard")
+        # ==========================================
+        # INVENTORY ITEMS
+        # ==========================================
+        items = InventoryItem.objects.all().order_by("name")
 
-        items = InventoryItem.objects.all()
+        # ==========================================
+        # FORMS
+        # ==========================================
+        form = InventoryForm()
+        transaction_form = InventoryTransactionForm()
 
-        form = InventoryForm(request.POST or None)
+        # ==========================================
+        # HANDLE POST REQUESTS
+        # ==========================================
+        if request.method == "POST":
 
-        if request.method == "POST" and form.is_valid():
-            form.save()
-            messages.success(request, "Inventory item added successfully.")
-            return redirect("inventory_dashboard")
+            action = request.POST.get("action")
 
-        return render(request, "manager/inventory.html", {
+            # --------------------------------------
+            # REGISTER NEW INVENTORY ITEM
+            # --------------------------------------
+            if action == "add_item":
+
+                form = InventoryForm(request.POST)
+
+                if form.is_valid():
+
+                    form.save()
+
+                    messages.success(
+                        request,
+                        "Inventory item registered successfully."
+                    )
+
+                    return redirect("inventory_dashboard")
+
+                messages.error(
+                    request,
+                    "Please correct the errors in the inventory item form."
+                )
+
+            # --------------------------------------
+            # RECORD STOCK IN
+            # --------------------------------------
+            elif action == "stock_in":
+
+                transaction_form = InventoryTransactionForm(request.POST)
+
+                if transaction_form.is_valid():
+
+                    stock_transaction = transaction_form.save(commit=False)
+
+                    # SECURITY: Only Stock In is allowed here.
+                    if stock_transaction.transaction_type != "in":
+
+                        transaction_form.add_error(
+                            "transaction_type",
+                            "Only Stock In transactions are permitted here."
+                        )
+
+                    else:
+
+                        stock_transaction.performed_by = request.user
+
+                        # Stock In is not linked to a test order.
+                        stock_transaction.order_test = None
+
+                        try:
+
+                            # The InventoryTransaction model's save()
+                            # method must update the inventory quantity.
+                            stock_transaction.save()
+
+                            messages.success(
+                                request,
+                                (
+                                    f"Stock added successfully: "
+                                    f"{stock_transaction.item.name} — "
+                                    f"{stock_transaction.quantity} "
+                                    f"{stock_transaction.item.unit} received."
+                                )
+                            )
+
+                            return redirect("inventory_dashboard")
+
+                        except ValidationError as e:
+
+                            transaction_form.add_error(None, str(e))
+
+                            messages.error(
+                                request,
+                                "Stock In could not be completed. Please review the error."
+                            )
+
+                else:
+
+                    messages.error(
+                        request,
+                        "Please correct the errors in the Stock In form."
+                    )
+
+            else:
+
+                messages.error(
+                    request,
+                    "Invalid inventory request. Please try again."
+                )
+
+        # ==========================================
+        # LOW STOCK ITEMS
+        # ==========================================
+        low_stock_items = items.filter(
+            quantity__lte=F("minimum_threshold")
+        )
+        # ==========================================
+        # CHECK EXISTING LOW STOCK ITEMS
+        # ==========================================
+
+        from .signals import check_inventory_stock
+
+        for item in low_stock_items:
+            check_inventory_stock(item)
+
+        # ==========================================
+        # STOCK SUMMARY
+        # ==========================================
+        total_items = items.count()
+
+        low_stock_count = low_stock_items.count()
+
+        # Count inventory types with a positive quantity.
+        in_stock_count = items.filter(quantity__gt=0).count()
+
+        out_of_stock_count = items.filter(quantity__lte=0).count()
+
+        # ==========================================
+        # INVENTORY TRANSACTION HISTORY
+        # ==========================================
+        transactions = (
+            InventoryTransaction.objects
+            .select_related("item", "performed_by")
+            .order_by("-created_at")[:50]
+        )
+        # ==========================================
+        # INVENTORY NOTIFICATIONS
+        # ==========================================
+
+        inventory_notifications = (
+            InventoryNotification.objects
+            .filter(
+                recipient=request.user,
+                is_read=False
+            )
+            .select_related("item")
+            .order_by("-created_at")[:10]
+        )
+
+        unread_notification_count = (
+            InventoryNotification.objects
+            .filter(
+                recipient=request.user,
+                is_read=False
+            )
+            .count()
+        )
+
+        # ==========================================
+        # CONTEXT
+        # ==========================================
+        context = {
             "items": items,
-            "form": form
-        })
+            "form": form,
+            "transaction_form": transaction_form,
+            "low_stock_items": low_stock_items,
+            "low_stock_count": low_stock_count,
+            "total_items": total_items,
+            "in_stock_count": in_stock_count,
+            "out_of_stock_count": out_of_stock_count,
+            "transactions": transactions,
+            "inventory_notifications": inventory_notifications,
+            "unread_notification_count": unread_notification_count,
+        }
+
+        return render(
+            request,
+            "manager/inventory.html",
+            context
+        )
+
+    except ValidationError as e:
+
+        logger.warning(
+            "Inventory validation error: %s",
+            str(e)
+        )
+
+        messages.error(request, str(e))
+
+        return redirect("inventory_dashboard")
 
     except Exception:
-        messages.error(request, "Unable to load inventory dashboard.")
+
+        logger.exception(
+            "Unable to load inventory dashboard."
+        )
+
+        messages.error(
+            request,
+            "Unable to load inventory dashboard. Please try again."
+        )
+
         return redirect("dashboard")
+
 
 # =========================
 # TODAY
@@ -3555,3 +6022,132 @@ def today_lab_revenue(request):
         "total": total
     }
     return render(request, "today/today_lab_revenue.html", context)
+
+
+@login_required
+def test_inventory_config(request):
+
+    if request.user.role != "admin":
+        messages.error(
+            request,
+            "You do not have permission to configure test inventory."
+        )
+        return redirect("dashboard")
+
+    tests = (
+        Test.objects
+        .filter(test_type="single")
+        .annotate(
+            requirement_count=Count("inventory_requirements")
+        )
+        .order_by("name")
+    )
+
+    context = {
+        "tests": tests,
+    }
+
+    return render(
+        request,
+        "manager/test_inventory_config.html",
+        context
+    )
+
+@login_required
+def configure_test_inventory(request, test_id):
+
+    if request.user.role != "admin":
+        messages.error(
+            request,
+            "You do not have permission to configure test inventory."
+        )
+        return redirect("dashboard")
+
+    test = get_object_or_404(
+        Test,
+        id=test_id,
+        test_type="single"
+    )
+
+    formset = TestInventoryRequirementFormSet(
+        request.POST or None,
+        instance=test
+    )
+
+    if request.method == "POST":
+
+        if formset.is_valid():
+
+            formset.save()
+
+            messages.success(
+                request,
+                f"Inventory requirements for {test.name} "
+                "have been saved successfully."
+            )
+
+            return redirect(
+                "configure_test_inventory",
+                test_id=test.id
+            )
+
+        messages.error(
+            request,
+            "Please correct the errors in the inventory requirements."
+        )
+
+    context = {
+        "test": test,
+        "formset": formset,
+    }
+
+    return render(
+        request,
+        "manager/configure_test_inventory.html",
+        context
+    )
+
+
+@login_required
+def inventory_notifications(request):
+
+    # ==========================================
+    # ACCESS CONTROL
+    # ==========================================
+    if request.user.role not in ["admin", "accountant"]:
+        messages.error(
+            request,
+            "You do not have permission to access inventory notifications."
+        )
+        return redirect("dashboard")
+
+    # ==========================================
+    # MARK ALL USER NOTIFICATIONS AS READ
+    # ==========================================
+    InventoryNotification.objects.filter(
+        recipient=request.user,
+        is_read=False
+    ).update(is_read=True)
+
+    # ==========================================
+    # FETCH NOTIFICATION HISTORY
+    # ==========================================
+    notifications = (
+        InventoryNotification.objects
+        .filter(recipient=request.user)
+        .select_related("item")
+        .order_by("-created_at")
+    )
+
+    # ==========================================
+    # PAGE CONTEXT
+    # ==========================================
+    context = {
+        "notifications": notifications,
+    }
+
+    return render(
+        request,
+        "manager/inventory_notifications.html",
+        context
+    )

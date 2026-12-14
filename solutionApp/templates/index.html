@@ -1,0 +1,1031 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>{% block title %}Welcome | SOLUTION LIS{% endblock %}</title>
+
+    <meta name="description" content="SOLUTION LIS — Laboratory Information System for efficient laboratory operations, reliable results, and quality patient care.">
+
+    <link rel="icon" href="https://res.cloudinary.com/deeoaqzok/image/upload/v1777638093/hospital_logo_w44ogi.png">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #0f5132;
+            --primary-dark: #073b25;
+            --accent: #198754;
+            --soft-green: #eaf6ef;
+            --background: #f7faf8;
+            --text: #243746;
+            --muted: #718096;
+            --border: #e4ece7;
+            --white: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            background: var(--background);
+            color: var(--text);
+            font-family: Inter, -apple-system, BlinkMacSystemFont,
+                         "Segoe UI", Arial, sans-serif;
+            line-height: 1.6;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        /* NAVIGATION */
+
+        .welcome-navbar {
+            position: relative;
+            z-index: 10;
+            background: rgba(255, 255, 255, .96);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .navbar-inner {
+            max-width: 1240px;
+            min-height: 84px;
+            margin: 0 auto;
+            padding: 14px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--primary);
+        }
+
+        .brand:hover {
+            color: var(--primary);
+        }
+
+        .brand-logo {
+            width: 52px;
+            height: 52px;
+            object-fit: contain;
+            padding: 4px;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            background: #fff;
+        }
+
+        .brand-name {
+            display: block;
+            font-size: 19px;
+            font-weight: 850;
+            line-height: 1.2;
+            letter-spacing: .3px;
+        }
+
+        .brand-caption {
+            display: block;
+            margin-top: 5px;
+            color: var(--muted);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+        }
+
+        .nav-signin {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            padding: 11px 21px;
+            border: 1px solid var(--primary);
+            border-radius: 10px;
+            background: var(--primary);
+            color: #fff;
+            font-size: 13px;
+            font-weight: 750;
+            transition: .2s ease;
+        }
+
+        .nav-signin:hover {
+            background: var(--primary-dark);
+            border-color: var(--primary-dark);
+            color: #fff;
+            transform: translateY(-1px);
+        }
+
+        /* HERO */
+
+        .welcome-hero {
+            position: relative;
+            overflow: hidden;
+            padding: 88px 24px 82px;
+            background:
+                radial-gradient(
+                    circle at 85% 20%,
+                    rgba(25, 135, 84, .13),
+                    transparent 29%
+                ),
+                radial-gradient(
+                    circle at 5% 90%,
+                    rgba(15, 81, 50, .08),
+                    transparent 28%
+                ),
+                linear-gradient(135deg, #ffffff 0%, #f0f8f3 100%);
+        }
+
+        .hero-inner {
+            position: relative;
+            z-index: 1;
+            max-width: 1160px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1.1fr .9fr;
+            align-items: center;
+            gap: 65px;
+        }
+
+        .hero-content {
+            max-width: 650px;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 8px 13px;
+            border: 1px solid #d6eadc;
+            border-radius: 100px;
+            background: #fff;
+            color: var(--primary);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .eyebrow i {
+            font-size: 15px;
+        }
+
+        .hero-title {
+            margin: 24px 0 20px;
+            color: #163d2b;
+            font-size: clamp(35px, 4.4vw, 57px);
+            font-weight: 850;
+            letter-spacing: -1.8px;
+            line-height: 1.13;
+        }
+
+        .hero-title span {
+            color: var(--accent);
+        }
+
+        .hero-description {
+            max-width: 560px;
+            margin: 0;
+            color: #62756b;
+            font-size: 16px;
+            line-height: 1.9;
+        }
+
+        .hero-actions {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 13px;
+            margin-top: 32px;
+        }
+
+        .primary-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 11px;
+            min-height: 51px;
+            padding: 14px 23px;
+            border: 1px solid var(--primary);
+            border-radius: 11px;
+            background: var(--primary);
+            color: #fff;
+            font-size: 13px;
+            font-weight: 750;
+            box-shadow: 0 8px 18px rgba(15, 81, 50, .13);
+            transition: .2s ease;
+        }
+
+        .primary-button:hover {
+            background: var(--primary-dark);
+            border-color: var(--primary-dark);
+            color: #fff;
+            transform: translateY(-2px);
+        }
+
+        .secondary-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            min-height: 51px;
+            padding: 14px 19px;
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            background: #fff;
+            color: var(--text);
+            font-size: 13px;
+            font-weight: 700;
+            transition: .2s ease;
+        }
+
+        .secondary-button:hover {
+            border-color: #b7d7c2;
+            color: var(--primary);
+        }
+
+        .hero-note {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin-top: 24px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .hero-note i {
+            color: var(--accent);
+            font-size: 16px;
+        }
+
+        /* HERO VISUAL */
+
+        .hero-visual {
+            position: relative;
+            min-height: 355px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .visual-glow {
+            position: absolute;
+            width: 320px;
+            height: 320px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #d9f0e1, #edf8f1);
+        }
+
+        .visual-card {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 365px;
+            padding: 29px;
+            border: 1px solid rgba(255,255,255,.9);
+            border-radius: 24px;
+            background: rgba(255,255,255,.94);
+            box-shadow: 0 24px 70px rgba(25, 70, 45, .12);
+        }
+
+        .visual-card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding-bottom: 22px;
+            border-bottom: 1px solid #edf2ee;
+        }
+
+        .visual-card-heading {
+            color: var(--text);
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        .visual-card-subtitle {
+            margin-top: 4px;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 10px;
+            border-radius: 100px;
+            background: var(--soft-green);
+            color: var(--primary);
+            font-size: 10px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--accent);
+        }
+
+        .visual-main-icon {
+            width: 96px;
+            height: 96px;
+            margin: 27px auto 20px;
+            display: grid;
+            place-items: center;
+            border-radius: 27px;
+            background: linear-gradient(145deg, #e6f5eb, #d1ebdb);
+            color: var(--primary);
+            font-size: 46px;
+        }
+
+        .visual-card-title {
+            margin: 0;
+            color: var(--primary);
+            font-size: 19px;
+            font-weight: 850;
+            text-align: center;
+        }
+
+        .visual-card-description {
+            max-width: 255px;
+            margin: 9px auto 0;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.8;
+            text-align: center;
+        }
+
+        .visual-divider {
+            height: 1px;
+            margin: 23px 0 18px;
+            background: #edf2ee;
+        }
+
+        .visual-footer {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: #557464;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .floating-icon {
+            position: absolute;
+            z-index: 2;
+            width: 55px;
+            height: 55px;
+            display: grid;
+            place-items: center;
+            border: 1px solid #e5f0e8;
+            border-radius: 17px;
+            background: #fff;
+            color: var(--primary);
+            font-size: 23px;
+            box-shadow: 0 12px 30px rgba(15, 81, 50, .10);
+        }
+
+        .floating-icon.one {
+            top: 35px;
+            right: 0;
+        }
+
+        .floating-icon.two {
+            bottom: 30px;
+            left: 0;
+        }
+
+        /* FEATURES */
+
+        .features-section {
+            padding: 75px 24px 82px;
+            background: #fff;
+        }
+
+        .section-inner {
+            max-width: 1160px;
+            margin: 0 auto;
+        }
+
+        .section-heading {
+            max-width: 650px;
+            margin: 0 auto 43px;
+            text-align: center;
+        }
+
+        .section-kicker {
+            color: var(--accent);
+            font-size: 11px;
+            font-weight: 850;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .section-title {
+            margin: 13px 0;
+            color: #183c2b;
+            font-size: clamp(25px, 3vw, 35px);
+            font-weight: 850;
+            letter-spacing: -.8px;
+        }
+
+        .section-description {
+            margin: 0;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.9;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 22px;
+        }
+
+        .feature-card {
+            height: 100%;
+            padding: 27px 25px;
+            border: 1px solid var(--border);
+            border-radius: 17px;
+            background: #fff;
+            transition: transform .2s ease, box-shadow .2s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 15px 35px rgba(20, 65, 40, .07);
+        }
+
+        .feature-icon {
+            width: 49px;
+            height: 49px;
+            display: grid;
+            place-items: center;
+            border-radius: 14px;
+            background: var(--soft-green);
+            color: var(--primary);
+            font-size: 23px;
+        }
+
+        .feature-title {
+            margin: 20px 0 9px;
+            color: #233c30;
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        .feature-description {
+            margin: 0;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.85;
+        }
+
+        /* CLOSING BANNER */
+
+        .closing-section {
+            padding: 0 24px 75px;
+            background: #fff;
+        }
+
+        .closing-banner {
+            max-width: 1160px;
+            margin: 0 auto;
+            padding: 38px 42px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 28px;
+            border-radius: 20px;
+            background: linear-gradient(120deg, #0f5132, #12663e);
+            color: #fff;
+        }
+
+        .closing-title {
+            margin: 0 0 9px;
+            font-size: clamp(21px, 2.5vw, 29px);
+            font-weight: 850;
+        }
+
+        .closing-description {
+            max-width: 610px;
+            margin: 0;
+            color: rgba(255,255,255,.78);
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        .closing-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            flex-shrink: 0;
+            padding: 14px 20px;
+            border-radius: 10px;
+            background: #fff;
+            color: var(--primary);
+            font-size: 13px;
+            font-weight: 800;
+            transition: .2s ease;
+        }
+
+        .closing-button:hover {
+            background: #eaf6ef;
+            color: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+
+        /* FOOTER */
+
+        .welcome-footer {
+            padding: 25px 24px;
+            border-top: 1px solid var(--border);
+            background: #fff;
+        }
+
+        .footer-inner {
+            max-width: 1160px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .footer-brand {
+            color: var(--primary);
+            font-size: 12px;
+            font-weight: 850;
+        }
+
+        .footer-copy,
+        .footer-tagline {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 900px) {
+            .welcome-hero {
+                padding: 65px 24px;
+            }
+
+            .hero-inner {
+                grid-template-columns: 1fr;
+                gap: 35px;
+            }
+
+            .hero-content {
+                max-width: 720px;
+                margin: 0 auto;
+                text-align: center;
+            }
+
+            .hero-description {
+                margin: 0 auto;
+            }
+
+            .hero-actions,
+            .hero-note {
+                justify-content: center;
+            }
+
+            .hero-visual {
+                min-height: 335px;
+            }
+
+            .features-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 575px) {
+            .navbar-inner {
+                min-height: 72px;
+                padding: 12px 16px;
+            }
+
+            .brand-logo {
+                width: 43px;
+                height: 43px;
+            }
+
+            .brand-name {
+                font-size: 16px;
+            }
+
+            .brand-caption {
+                font-size: 8px;
+                letter-spacing: .8px;
+            }
+
+            .nav-signin {
+                padding: 10px 13px;
+                font-size: 12px;
+            }
+
+            .welcome-hero {
+                padding: 52px 18px 55px;
+            }
+
+            .hero-title {
+                font-size: 37px;
+                letter-spacing: -1.1px;
+            }
+
+            .hero-description {
+                font-size: 14px;
+            }
+
+            .hero-actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .primary-button,
+            .secondary-button {
+                width: 100%;
+            }
+
+            .hero-visual {
+                min-height: 310px;
+                padding: 0 10px;
+            }
+
+            .visual-card {
+                padding: 23px 19px;
+            }
+
+            .visual-glow {
+                width: 255px;
+                height: 255px;
+            }
+
+            .floating-icon {
+                width: 44px;
+                height: 44px;
+                border-radius: 13px;
+                font-size: 19px;
+            }
+
+            .floating-icon.one {
+                right: -1px;
+            }
+
+            .floating-icon.two {
+                left: -1px;
+            }
+
+            .features-section {
+                padding: 55px 18px;
+            }
+
+            .section-heading {
+                margin-bottom: 30px;
+            }
+
+            .features-grid {
+                grid-template-columns: 1fr;
+                gap: 14px;
+            }
+
+            .feature-card {
+                padding: 23px;
+            }
+
+            .closing-section {
+                padding: 0 18px 50px;
+            }
+
+            .closing-banner {
+                padding: 28px 23px;
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .closing-button {
+                width: 100%;
+            }
+
+            .welcome-footer {
+                padding: 23px 18px;
+            }
+
+            .footer-inner {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+
+        {% block extra_css %}{% endblock %}
+    </style>
+</head>
+
+<body>
+
+    <!-- SIMPLE PUBLIC NAVIGATION -->
+    <header class="welcome-navbar">
+        <div class="navbar-inner">
+
+            <a href="#" class="brand" aria-label="SOLUTION LIS home">
+                <img
+                    src="https://res.cloudinary.com/deeoaqzok/image/upload/v1794248052/medrelix_logo_1_spjmot.png"
+                    alt="SOLUTION Diagnostics logo"
+                    class="brand-logo">
+
+                <span>
+                    <span class="brand-name">MEDRELIX LIS</span>
+                    <span class="brand-caption">Laboratory Information System</span>
+                </span>
+            </a>
+
+            <a href="{% url 'login' %}" class="nav-signin">
+                <i class="bi bi-box-arrow-in-right"></i>
+                Staff Sign In
+            </a>
+
+        </div>
+    </header>
+
+    <!-- WELCOME HERO -->
+    <main>
+
+        <section class="welcome-hero">
+            <div class="hero-inner">
+
+                <div class="hero-content">
+
+                    <span class="eyebrow">
+                        <i class="bi bi-heart-pulse"></i>
+                        Digital Laboratory Management
+                    </span>
+
+                    <h1 class="hero-title">
+                        Welcome to <span>MEDRELIX LIS</span>
+                    </h1>
+
+                    <p class="hero-description">
+                        A modern Laboratory Information System designed to
+                        support efficient laboratory workflows, organized
+                        patient records, accurate reporting, and quality
+                        diagnostic services.
+                    </p>
+
+                    <div class="hero-actions">
+                        <a href="{% url 'login' %}" class="primary-button">
+                            Access Your Account
+                            <i class="bi bi-arrow-right"></i>
+                        </a>
+
+                        <a href="#about" class="secondary-button">
+                            <i class="bi bi-info-circle"></i>
+                            Discover the System
+                        </a>
+                    </div>
+
+                    <div class="hero-note">
+                        <i class="bi bi-shield-lock"></i>
+                        <span>Authorized personnel access only.</span>
+                    </div>
+
+                </div>
+
+                <div class="hero-visual" aria-label="Laboratory information system illustration">
+
+                    <div class="visual-glow"></div>
+
+                    <div class="floating-icon one">
+                        <i class="bi bi-clipboard2-pulse"></i>
+                    </div>
+
+                    <div class="floating-icon two">
+                        <i class="bi bi-shield-check"></i>
+                    </div>
+
+                    <div class="visual-card">
+
+                        <div class="visual-card-top">
+                            <div>
+                                <div class="visual-card-heading">
+                                    Laboratory Services
+                                </div>
+                                <div class="visual-card-subtitle">
+                                    Connected care. Organized workflows.
+                                </div>
+                            </div>
+
+                            <span class="status-pill">
+                                <span class="status-dot"></span>
+                                Digital
+                            </span>
+                        </div>
+
+                        <div class="visual-main-icon">
+                            <i class="bi bi-microscope"></i>
+                        </div>
+
+                        <h2 class="visual-card-title">
+                            Better Laboratory Management
+                        </h2>
+
+                        <p class="visual-card-description">
+                            Supporting the laboratory team with a structured
+                            digital environment for daily operations.
+                        </p>
+
+                        <div class="visual-divider"></div>
+
+                        <div class="visual-footer">
+                            <i class="bi bi-check-circle-fill"></i>
+                            Accuracy · Efficiency · Quality
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ABOUT THE SYSTEM -->
+        <section class="features-section" id="about">
+            <div class="section-inner">
+
+                <div class="section-heading">
+                    <span class="section-kicker">Our Platform</span>
+
+                    <h2 class="section-title">
+                        Built to Support Laboratory Excellence
+                    </h2>
+
+                    <p class="section-description">
+                        MEDRELIX LIS brings essential laboratory activities
+                        into one organized system, helping authorized staff
+                        manage information and workflows more efficiently.
+                    </p>
+                </div>
+
+                <div class="features-grid">
+
+                    <article class="feature-card">
+                        <div class="feature-icon">
+                            <i class="bi bi-person-vcard"></i>
+                        </div>
+
+                        <h3 class="feature-title">
+                            Patient Information
+                        </h3>
+
+                        <p class="feature-description">
+                            Support structured patient registration and
+                            organized access to laboratory-related records.
+                        </p>
+                    </article>
+
+                    <article class="feature-card">
+                        <div class="feature-icon">
+                            <i class="bi bi-clipboard2-pulse"></i>
+                        </div>
+
+                        <h3 class="feature-title">
+                            Laboratory Workflow
+                        </h3>
+
+                        <p class="feature-description">
+                            Organize test requests and support the movement
+                            of laboratory work through the appropriate stages.
+                        </p>
+                    </article>
+
+                    <article class="feature-card">
+                        <div class="feature-icon">
+                            <i class="bi bi-file-earmark-medical"></i>
+                        </div>
+
+                        <h3 class="feature-title">
+                            Results and Reporting
+                        </h3>
+
+                        <p class="feature-description">
+                            Provide a structured environment for authorized
+                            laboratory personnel to manage results and reports.
+                        </p>
+                    </article>
+
+                    <article class="feature-card">
+                        <div class="feature-icon">
+                            <i class="bi bi-receipt"></i>
+                        </div>
+
+                        <h3 class="feature-title">
+                            Billing and Payments
+                        </h3>
+
+                        <p class="feature-description">
+                            Support organized billing and payment records
+                            for the relevant staff and operational processes.
+                        </p>
+                    </article>
+
+                    <article class="feature-card">
+                        <div class="feature-icon">
+                            <i class="bi bi-box-seam"></i>
+                        </div>
+
+                        <h3 class="feature-title">
+                            Inventory Management
+                        </h3>
+
+                        <p class="feature-description">
+                            Support the organization of laboratory supplies
+                            and inventory information where enabled.
+                        </p>
+                    </article>
+
+                    <article class="feature-card">
+                        <div class="feature-icon">
+                            <i class="bi bi-shield-lock"></i>
+                        </div>
+
+                        <h3 class="feature-title">
+                            Role-Based Access
+                        </h3>
+
+                        <p class="feature-description">
+                            Provide separate staff access according to
+                            assigned responsibilities and system permissions.
+                        </p>
+                    </article>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- SIGN-IN CALL TO ACTION -->
+        <section class="closing-section">
+            <div class="closing-banner">
+
+                <div>
+                    <h2 class="closing-title">
+                        Ready to access MEDRELIX LIS?
+                    </h2>
+
+                    <p class="closing-description">
+                        Sign in with your authorized staff account to continue
+                        to the appropriate workspace.
+                    </p>
+                </div>
+
+                <a href="{% url 'login' %}" class="closing-button">
+                    Sign In Securely
+                    <i class="bi bi-arrow-up-right"></i>
+                </a>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="welcome-footer">
+        <div class="footer-inner">
+
+            <span class="footer-brand">
+                MEDRELIX LIS
+            </span>
+
+            <span class="footer-tagline">
+                Laboratory Diagnostics · Quality · Patient Care
+            </span>
+
+            <span class="footer-copy">
+                &copy; {% now "Y" %} MEDRELIX LIS. All rights reserved.
+            </span>
+
+        </div>
+    </footer>
+
+    {% block extra_js %}{% endblock %}
+
+</body>
+</html>

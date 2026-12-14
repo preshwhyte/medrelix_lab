@@ -1,189 +1,737 @@
+
 {% extends 'base.html' %}
-{% block title %}Login{% endblock %}
+
+{% block title %}Sign In | MEDRELIX LIS{% endblock %}
 
 {% block extra_css %}
+{{ block.super }}
+
 <style>
+/* =========================================================
+   SOLUTION LIS — PROFESSIONAL LOGIN PAGE
+========================================================= */
 
-/* ================= FULL PAGE BACKGROUND ================= */
-
-.login-page{
-    min-height:100vh;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    position:relative;
-    overflow:hidden;
+:root {
+    --login-green: #147d4b;
+    --login-green-dark: #0c5c37;
+    --login-blue: #1769d2;
+    --login-text: #172b3a;
+    --login-muted: #708090;
+    --login-border: #e0e7ed;
 }
 
-/* Background Image */
-.login-page::before{
-    content:"";
-    position:absolute;
-    inset:20px;
-    border-radius:18px;
-    background:url("https://res.cloudinary.com/deeoaqzok/image/upload/v1772628643/102572060-science-concept-background-laboratory-glassware-composition_ydvcxu.jpg")
-    no-repeat center center;
-    background-size:cover;
-    opacity:0.9;
-    filter:blur(2px) brightness(0.95);
-    transform:scale(1.05);
+/* Prevent global layout interference */
+.login-page,
+.login-page * {
+    box-sizing: border-box;
 }
 
-/* Gradient Overlay */
+.login-page {
+    min-height: 100vh;
+    min-height: 100dvh;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding: 35px 20px;
+    background: #eef4f7;
+}
 
-.login-page::after{
-    content:"";
-    position:absolute;
-    inset:0;
-    border-radius:18px;
-    background:linear-gradient(
-        135deg,
-        rgba(15,81,50,0.6),
-        rgba(13,110,253,0.55)
+/* Laboratory background */
+.login-page::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    background-image: url("https://res.cloudinary.com/deeoaqzok/image/upload/v1772628643/102572060-science-concept-background-laboratory-glassware-composition_ydvcxu.jpg");
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    transform: scale(1.02);
+}
+
+/* Professional overlay */
+.login-page::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+        linear-gradient(
+            120deg,
+            rgba(5, 43, 34, 0.86) 0%,
+            rgba(9, 67, 66, 0.72) 45%,
+            rgba(10, 48, 89, 0.77) 100%
+        );
+}
+
+/* Main layout */
+.login-container {
+    width: 100%;
+    max-width: 1040px;
+    display: grid;
+    grid-template-columns: 1fr 430px;
+    align-items: center;
+    gap: 55px;
+    position: relative;
+    z-index: 1;
+}
+
+/* =========================================================
+   BRANDING PANEL
+========================================================= */
+
+.login-branding {
+    color: #fff;
+    padding: 25px 0;
+}
+
+.login-brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 40px;
+}
+
+.login-logo {
+    width: 68px;
+    height: 68px;
+    object-fit: contain;
+    background: #fff;
+    border-radius: 16px;
+    padding: 7px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+}
+
+.login-brand-name {
+    font-size: 1.45rem;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    line-height: 1.25;
+    margin: 0;
+}
+
+.login-brand-subtitle {
+    display: block;
+    margin-top: 5px;
+    font-size: 0.78rem;
+    color: rgba(255, 255, 255, 0.78);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+.login-welcome-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 15px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 50px;
+    background: rgba(255, 255, 255, 0.10);
+    font-size: 0.82rem;
+    font-weight: 600;
+    margin-bottom: 22px;
+}
+
+.login-welcome-label i {
+    color: #8ff0bd;
+}
+
+.login-branding h1 {
+    max-width: 540px;
+    font-size: clamp(2.3rem, 4vw, 3.7rem);
+    font-weight: 800;
+    letter-spacing: -1.5px;
+    line-height: 1.12;
+    margin-bottom: 22px;
+}
+
+.login-branding h1 span {
+    color: #85e8b0;
+}
+
+.login-description {
+    max-width: 480px;
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 1.03rem;
+    line-height: 1.9;
+    margin-bottom: 30px;
+}
+
+.login-benefits {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.login-benefit {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 11px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.08);
+    font-size: 0.82rem;
+    color: rgba(255, 255, 255, 0.95);
+}
+
+.login-benefit i {
+    color: #8ff0bd;
+    font-size: 1rem;
+}
+
+/* =========================================================
+   LOGIN CARD
+========================================================= */
+
+.login-card {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.98);
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    border-radius: 22px;
+    padding: 38px 34px;
+    box-shadow: 0 25px 80px rgba(0, 0, 0, 0.28);
+    animation: loginFadeIn 0.65s ease both;
+}
+
+.login-card-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.login-icon {
+    width: 66px;
+    height: 66px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--login-green);
+    background: #e9f7ef;
+    border: 1px solid #d3efdf;
+    border-radius: 19px;
+    font-size: 1.75rem;
+    margin-bottom: 18px;
+}
+
+.login-card-header h2 {
+    color: var(--login-text);
+    font-size: 1.65rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    margin-bottom: 9px;
+}
+
+.login-card-header p {
+    color: var(--login-muted);
+    font-size: 0.91rem;
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* Form labels */
+.login-form-label {
+    display: block;
+    color: #263b4a;
+    font-size: 0.86rem;
+    font-weight: 700;
+    margin-bottom: 9px;
+}
+
+/* Input fields */
+.login-field {
+    display: flex;
+    align-items: center;
+    min-height: 52px;
+    border: 1px solid var(--login-border);
+    border-radius: 11px;
+    background: #f9fbfc;
+    overflow: hidden;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease,
+                background 0.2s ease;
+}
+
+.login-field:focus-within {
+    border-color: var(--login-green);
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(20, 125, 75, 0.10);
+}
+
+.login-field-icon {
+    width: 48px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #7b8d9b;
+    font-size: 1.05rem;
+}
+
+.login-input {
+    width: 100%;
+    min-width: 0;
+    min-height: 50px;
+    border: 0 !important;
+    outline: 0 !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    color: var(--login-text);
+    font-size: 0.94rem;
+    padding: 12px 12px 12px 0;
+}
+
+.login-input::placeholder {
+    color: #9aa8b4;
+}
+
+.login-input:focus {
+    outline: none;
+}
+
+.login-input:-webkit-autofill,
+.login-input:-webkit-autofill:hover,
+.login-input:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--login-text);
+    transition: background-color 9999s ease-in-out 0s;
+}
+
+/* Password visibility */
+.password-toggle {
+    flex-shrink: 0;
+    width: 45px;
+    height: 50px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    background: transparent;
+    color: #748697;
+    cursor: pointer;
+}
+
+.password-toggle:hover {
+    color: var(--login-green);
+}
+
+.password-toggle:focus-visible {
+    outline: 2px solid var(--login-green);
+    outline-offset: -4px;
+    border-radius: 8px;
+}
+
+/* Submit button */
+.login-submit {
+    width: 100%;
+    min-height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    border: 0;
+    border-radius: 11px;
+    background: linear-gradient(
+        120deg,
+        var(--login-green-dark),
+        var(--login-green),
+        var(--login-blue)
     );
+    color: #fff;
+    font-size: 0.96rem;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    margin-top: 24px;
+    box-shadow: 0 8px 20px rgba(20, 125, 75, 0.18);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-/* ================= LOGIN CARD ================= */
-
-.login-card{
-    position:relative;
-    z-index:2;
-    width:100%;
-    max-width:420px;
-    backdrop-filter:blur(20px);
-    background:rgba(255,255,255,0.92);
-    border-radius:26px;
-    padding:40px;
-    box-shadow:0 25px 70px rgba(0,0,0,0.25);
-    animation:fadeInUp 0.8s ease;
-    transition:0.3s ease;
+.login-submit:hover {
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 12px 26px rgba(20, 125, 75, 0.26);
 }
 
-.login-card:hover{
-    transform:translateY(-6px);
-    box-shadow:0 30px 90px rgba(0,0,0,0.35);
+.login-submit:active {
+    transform: translateY(0);
 }
 
-/* ================= INPUT GROUP ================= */
-
-.input-group{
-    border-radius:12px;
-    overflow:hidden;
-    border:1px solid #ddd;
+.login-submit:focus-visible {
+    outline: 3px solid rgba(23, 105, 210, 0.4);
+    outline-offset: 3px;
 }
 
-.input-group-text{
-    background:#f7f7f7;
-    border:none;
+/* Error messages */
+.login-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 13px 14px;
+    border: 1px solid #f2c7c7;
+    border-radius: 10px;
+    background: #fff2f2;
+    color: #a52834;
+    font-size: 0.86rem;
+    line-height: 1.5;
+    margin-bottom: 20px;
 }
 
-.login-input{
-    border:none;
-    padding:12px;
+.login-alert i {
+    margin-top: 2px;
 }
 
-.login-input:focus{
-    outline:none;
-    box-shadow:none;
+/* Security note */
+.login-security {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 7px;
+    color: #7d8b97;
+    font-size: 0.78rem;
+    text-align: center;
+    margin-top: 24px;
 }
 
-/* Highlight when focused */
-
-.input-group:focus-within{
-    border-color:#198754;
-    box-shadow:0 0 0 3px rgba(25,135,84,0.2);
+.login-security i {
+    color: var(--login-green);
 }
 
-/* ================= BUTTON ================= */
-
-.login-btn{
-    border-radius:12px;
-    font-weight:600;
-    padding:11px;
-    background:linear-gradient(135deg,#198754,#0d6efd);
-    border:none;
-    transition:0.3s ease;
-    color:white;
+/* Footer */
+.login-footer {
+    text-align: center;
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 0.78rem;
+    margin-top: 28px;
 }
 
-.login-btn:hover{
-    transform:translateY(-3px);
-    box-shadow:0 12px 25px rgba(0,0,0,0.25);
-}
-
-/* ================= ANIMATION ================= */
-
-@keyframes fadeInUp{
-    from{
-        opacity:0;
-        transform:translateY(40px);
+/* Animation */
+@keyframes loginFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(18px);
     }
-    to{
-        opacity:1;
-        transform:translateY(0);
+    to {
+        opacity: 1;
+        transform: translateY(0);
     }
 }
 
+/* =========================================================
+   RESPONSIVE LAYOUT
+========================================================= */
+
+@media (max-width: 900px) {
+    .login-container {
+        max-width: 480px;
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .login-branding {
+        text-align: center;
+        padding: 0;
+    }
+
+    .login-brand {
+        justify-content: center;
+        margin-bottom: 24px;
+    }
+
+    .login-branding h1 {
+        font-size: clamp(2rem, 6vw, 2.7rem);
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .login-description {
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .login-benefits {
+        justify-content: center;
+    }
+
+    .login-footer {
+        margin-top: 20px;
+    }
+}
+
+@media (max-width: 520px) {
+    .login-page {
+        padding: 25px 15px;
+    }
+
+    .login-card {
+        padding: 30px 22px;
+        border-radius: 18px;
+    }
+
+    .login-logo {
+        width: 56px;
+        height: 56px;
+        border-radius: 13px;
+    }
+
+    .login-brand-name {
+        font-size: 1.2rem;
+    }
+
+    .login-brand-subtitle {
+        font-size: 0.68rem;
+        letter-spacing: 1px;
+    }
+
+    .login-branding h1 {
+        font-size: 2.05rem;
+        letter-spacing: -0.8px;
+    }
+
+    .login-description {
+        font-size: 0.92rem;
+        line-height: 1.7;
+    }
+
+    .login-benefit {
+        font-size: 0.76rem;
+        padding: 9px 11px;
+    }
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+    .login-card,
+    .login-submit {
+        animation: none;
+        transition: none;
+    }
+
+    .login-submit:hover {
+        transform: none;
+    }
+}
 </style>
 {% endblock %}
 
 
 {% block content %}
 
-<div class="login-page">
+<main class="login-page">
+    <div class="login-container">
 
-<div class="login-card">
+        <!-- BRANDING PANEL -->
+        <section class="login-branding" aria-label="SOLUTION LIS information">
 
-<h3 class="text-center mb-4 fw-bold">
-🔐 System Login
-</h3>
+            <div class="login-brand">
+                <img
+                    src="https://res.cloudinary.com/deeoaqzok/image/upload/v1794248052/medrelix_logo_1_spjmot.png"
+                    alt="SOLUTION LIS logo"
+                    class="login-logo"
+                >
 
-<form method="post">
-{% csrf_token %}
+                <div>
+                    <p class="login-brand-name">MEDRELIX LIS</p>
+                    <span class="login-brand-subtitle">
+                        Laboratory Information System
+                    </span>
+                </div>
+            </div>
 
-<!-- Username -->
+            <div class="login-welcome-label">
+                <i class="bi bi-shield-check"></i>
+                Secure Staff Access
+            </div>
 
-<div class="mb-3">
-<div class="input-group">
+            <h1>
+                Smarter Laboratory
+                <span>Management.</span>
+            </h1>
 
-<span class="input-group-text">
-<i class="bi bi-person"></i>
-</span>
+            <p class="login-description">
+                Welcome to MEDRELIX LIS, your centralized platform for
+                managing laboratory workflows, patient records, test results
+                and essential laboratory operations.
+            </p>
 
-<input type="text"
-       name="username"
-       class="form-control login-input"
-       placeholder="Username"
-       required>
+            <div class="login-benefits">
+                <div class="login-benefit">
+                    <i class="bi bi-person-check"></i>
+                    Patient Records
+                </div>
 
-</div>
-</div>
+                <div class="login-benefit">
+                    <i class="bi bi-clipboard2-pulse"></i>
+                    Laboratory Workflow
+                </div>
 
-<!-- Password -->
+                <div class="login-benefit">
+                    <i class="bi bi-shield-lock"></i>
+                    Controlled Access
+                </div>
+            </div>
 
-<div class="mb-4">
-<div class="input-group">
+        </section>
 
-<span class="input-group-text">
-<i class="bi bi-lock"></i>
-</span>
 
-<input type="password"
-       name="password"
-       class="form-control login-input"
-       placeholder="Password"
-       required>
+        <!-- LOGIN FORM -->
+        <section class="login-panel" aria-labelledby="login-heading">
 
-</div>
-</div>
+            <div class="login-card">
 
-<button type="submit" class="btn login-btn w-100">
-Login
-</button>
+                <div class="login-card-header">
+                    <div class="login-icon">
+                        <i class="bi bi-person-lock"></i>
+                    </div>
 
-</form>
+                    <h2 id="login-heading">Welcome Back</h2>
 
-</div>
-</div>
+                    <p>
+                        Sign in with your authorized account to continue.
+                    </p>
+                </div>
 
+
+                <!-- Django authentication messages -->
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="login-alert" role="alert">
+                            <i class="bi bi-exclamation-circle-fill"></i>
+                            <div>{{ message }}</div>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                {% if form.errors %}
+                    <div class="login-alert" role="alert">
+                        <i class="bi bi-exclamation-circle-fill"></i>
+                        <div>
+                            Your username or password is incorrect.
+                            Please check your credentials and try again.
+                        </div>
+                    </div>
+                {% endif %}
+
+
+                <form method="post" action="" autocomplete="on">
+                    {% csrf_token %}
+
+                    <div class="mb-4">
+                        <label for="username" class="login-form-label">
+                            Username
+                        </label>
+
+                        <div class="login-field">
+                            <span class="login-field-icon" aria-hidden="true">
+                                <i class="bi bi-person"></i>
+                            </span>
+
+                            <input
+                                type="text"
+                                id="username"
+                                name="username"
+                                class="login-input"
+                                placeholder="Enter your username"
+                                autocomplete="username"
+                                autocapitalize="none"
+                                spellcheck="false"
+                                required
+                                autofocus
+                            >
+                        </div>
+                    </div>
+
+
+                    <div class="mb-2">
+                        <label for="password" class="login-form-label">
+                            Password
+                        </label>
+
+                        <div class="login-field">
+                            <span class="login-field-icon" aria-hidden="true">
+                                <i class="bi bi-lock"></i>
+                            </span>
+
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                class="login-input"
+                                placeholder="Enter your password"
+                                autocomplete="current-password"
+                                required
+                            >
+
+                            <button
+                                type="button"
+                                class="password-toggle"
+                                id="togglePassword"
+                                aria-label="Show password"
+                                aria-pressed="false"
+                            >
+                                <i class="bi bi-eye" id="passwordIcon"></i>
+                            </button>
+                        </div>
+                    </div>
+
+
+                    <button type="submit" class="btn login-submit">
+                        <span>Sign In Securely</span>
+                        <i class="bi bi-arrow-right"></i>
+                    </button>
+
+                </form>
+
+
+                <div class="login-security">
+                    <i class="bi bi-shield-lock-fill"></i>
+                    Your session is protected by secure authentication.
+                </div>
+
+            </div>
+
+            <div class="login-footer">
+                &copy; {% now "Y" %} MEDRELIX LIS.
+                All rights reserved.
+            </div>
+
+        </section>
+
+    </div>
+</main>
+
+{% endblock %}
+
+
+{% block extra_js %}
+{{ block.super }}
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const passwordInput = document.getElementById("password");
+    const toggleButton = document.getElementById("togglePassword");
+    const passwordIcon = document.getElementById("passwordIcon");
+
+    if (passwordInput && toggleButton && passwordIcon) {
+        toggleButton.addEventListener("click", function () {
+            const isPassword = passwordInput.type === "password";
+
+            passwordInput.type = isPassword ? "text" : "password";
+            passwordIcon.className = isPassword
+                ? "bi bi-eye-slash"
+                : "bi bi-eye";
+
+            toggleButton.setAttribute(
+                "aria-label",
+                isPassword ? "Hide password" : "Show password"
+            );
+
+            toggleButton.setAttribute(
+                "aria-pressed",
+                isPassword ? "true" : "false"
+            );
+        });
+    }
+});
+</script>
 {% endblock %}

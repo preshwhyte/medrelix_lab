@@ -4,6 +4,7 @@ from django.utils import timezone
 from datetime import date
 from decimal import Decimal
 from django.db.models import Sum
+from django.core.exceptions import ValidationError
 # Create your models here.
 # =====================================================
 # USER MODEL (ROLE-BASED AUTH)
@@ -64,7 +65,7 @@ class Patient(models.Model):
         default=""
     )
 
-    date_of_birth = models.DateField()
+    date_of_birth = models.DateField(blank=True, null=True)
 
     gender = models.CharField(
         max_length=10,
@@ -103,7 +104,7 @@ class Patient(models.Model):
         default=""
     )
 
-    phone = models.CharField(max_length=20)
+    phone = models.CharField(max_length=20,blank=True,default="")
     address = models.TextField(blank=True)
 
     patient_id = models.CharField(
@@ -146,7 +147,11 @@ class Patient(models.Model):
     
     @property
     def age(self):
+        if not self.date_of_birth:
+            return "-"
+
         today = date.today()
+
         return (
             today.year - self.date_of_birth.year -
             ((today.month, today.day) <
@@ -213,7 +218,7 @@ class Test(models.Model):
         related_name='components'
     )
 
-    price = models.DecimalField(max_digits=10, decimal_places=2)
+    price = models.DecimalField(max_digits=10, decimal_places=2,  blank=True, null=True)
 
     unit = models.CharField(max_length=50, blank=True, null=True)
     reference_range = models.CharField(max_length=100, blank=True, null=True)
@@ -328,13 +333,18 @@ class TestOrder(models.Model):
     # =========================
     # CALCULATE TOTAL
     # =========================
+
     def calculate_total(self):
-        total = self.order_tests.aggregate(
-            total=Sum('price')
-        )['total'] or Decimal('0.00')
+        total = self.order_tests.filter(
+            is_billable=True
+        ).aggregate(
+            total=Sum("price")
+        )["total"] or Decimal("0.00")
 
         self.total_amount = total
-        self.save(update_fields=['total_amount'])
+
+        self.save(update_fields=["total_amount"])
+
 
     # =========================
     # FINAL AMOUNT AFTER DISCOUNT
@@ -387,7 +397,74 @@ class TestOrder(models.Model):
 # =====================================================
 # ORDER TEST (LINE ITEMS)
 # =====================================================
+# class OrderTest(models.Model):
+
+#     order = models.ForeignKey(
+#         TestOrder,
+#         on_delete=models.CASCADE,
+#         related_name="order_tests"
+#     )
+
+#     test = models.ForeignKey(Test, on_delete=models.CASCADE)
+
+#     # 🔥 Panel reference for grouping ONLY
+#     # We do NOT store panel as a test
+#     parent_panel = models.ForeignKey(
+#         Test,
+#         on_delete=models.SET_NULL,
+#         null=True,
+#         blank=True,
+#         related_name="panel_results"
+#     )
+
+#     price = models.DecimalField(max_digits=10, decimal_places=2)
+#     unit = models.CharField(max_length=50, blank=True, null=True)
+#     reference_range = models.CharField(max_length=100, blank=True, null=True)
+
+#     result = models.CharField(max_length=100, blank=True, null=True)
+#     is_abnormal = models.BooleanField(default=False)
+#     is_approved = models.BooleanField(default=False)
+
+#     def __str__(self):
+#         return f"{self.test.name} - Order #{self.order.id}"
+
+#     # 🔥 UPDATED Factory Method
+#     @classmethod
+#     def create_from_test(cls, order, test):
+
+#         # ✅ If panel → Create ONLY its components
+#         if test.test_type == "panel":
+
+#             for sub in test.components.all():
+
+#                 cls.objects.create(
+#                     order=order,
+#                     test=sub,
+#                     parent_panel=test,  # 🔥 Important for grouping
+#                     price=sub.price,
+#                     unit=sub.unit,
+#                     reference_range=sub.reference_range
+#                 )
+
+#         else:
+#             # ✅ Single test
+#             cls.objects.create(
+#                 order=order,
+#                 test=test,
+#                 parent_panel=test.parent_panel,  # If assigned to panel
+#                 price=test.price,
+#                 unit=test.unit,
+#                 reference_range=test.reference_range
+#             )
+
+
+
 class OrderTest(models.Model):
+
+    REPORT_TYPE_CHOICES = (
+        ('normal', 'Normal Laboratory Report'),
+        ('separate', 'Separate Supplementary Report'),
+    )
 
     order = models.ForeignKey(
         TestOrder,
@@ -395,10 +472,12 @@ class OrderTest(models.Model):
         related_name="order_tests"
     )
 
-    test = models.ForeignKey(Test, on_delete=models.CASCADE)
+    test = models.ForeignKey(
+        Test,
+        on_delete=models.CASCADE
+    )
 
-    # 🔥 Panel reference for grouping ONLY
-    # We do NOT store panel as a test
+    # Used to group component results under their panel.
     parent_panel = models.ForeignKey(
         Test,
         on_delete=models.SET_NULL,
@@ -407,45 +486,144 @@ class OrderTest(models.Model):
         related_name="panel_results"
     )
 
-    price = models.DecimalField(max_digits=10, decimal_places=2)
-    unit = models.CharField(max_length=50, blank=True, null=True)
-    reference_range = models.CharField(max_length=100, blank=True, null=True)
+    price = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        null=True,
+        blank=True
+    )
 
-    result = models.CharField(max_length=100, blank=True, null=True)
+    # True = contributes to the patient's bill.
+    # False = component record only; no additional charge.
+    is_billable = models.BooleanField(default=True)
+
+    unit = models.CharField(
+        max_length=50,
+        blank=True,
+        null=True
+    )
+
+    reference_range = models.CharField(
+        max_length=100,
+        blank=True,
+        null=True
+    )
+
+    result = models.CharField(
+        max_length=100,
+        blank=True,
+        null=True
+    )
+
     is_abnormal = models.BooleanField(default=False)
+
+
+
+    inventory_deducted_at = models.DateTimeField(
+        null=True,
+        blank=True
+    )
+
+
+    # ==========================================
+    # INDIVIDUAL RESULT APPROVAL
+    # ==========================================
+
     is_approved = models.BooleanField(default=False)
+
+    approved_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="approved_test_results"
+    )
+
+    approved_at = models.DateTimeField(
+        null=True,
+        blank=True
+    )
+
+    # ==========================================
+    # PDF REPORT DESTINATION
+    # ==========================================
+
+    report_type = models.CharField(
+        max_length=20,
+        choices=REPORT_TYPE_CHOICES,
+        default='normal'
+    )
 
     def __str__(self):
         return f"{self.test.name} - Order #{self.order.id}"
 
-    # 🔥 UPDATED Factory Method
     @classmethod
     def create_from_test(cls, order, test):
+        """
+        Create order records using the correct billing rules.
 
-        # ✅ If panel → Create ONLY its components
+        Panel:
+            One billable panel record at the panel price.
+            Non-billable records for each component.
+
+        Single test:
+            One billable record at the individual test price.
+
+        Missing prices are stored as 0.00.
+        """
+
         if test.test_type == "panel":
 
-            for sub in test.components.all():
-
-                cls.objects.create(
-                    order=order,
-                    test=sub,
-                    parent_panel=test,  # 🔥 Important for grouping
-                    price=sub.price,
-                    unit=sub.unit,
-                    reference_range=sub.reference_range
-                )
-
-        else:
-            # ✅ Single test
+            # Create the billable panel record.
             cls.objects.create(
                 order=order,
                 test=test,
-                parent_panel=test.parent_panel,  # If assigned to panel
-                price=test.price,
+                parent_panel=None,
+                price=(
+                    test.price
+                    if test.price is not None
+                    else Decimal("0.00")
+                ),
                 unit=test.unit,
-                reference_range=test.reference_range
+                reference_range=test.reference_range,
+                is_billable=True,
             )
+
+            # Create non-billable records for panel components.
+            for component in test.components.all():
+
+                cls.objects.create(
+                    order=order,
+                    test=component,
+                    parent_panel=test,
+                    price=(
+                        component.price
+                        if component.price is not None
+                        else Decimal("0.00")
+                    ),
+                    unit=component.unit,
+                    reference_range=component.reference_range,
+                    is_billable=False,
+                )
+
+        else:
+
+            # Create a billable record for a standalone test.
+            cls.objects.create(
+                order=order,
+                test=test,
+                parent_panel=test.parent_panel,
+                price=(
+                    test.price
+                    if test.price is not None
+                    else Decimal("0.00")
+                ),
+                unit=test.unit,
+                reference_range=test.reference_range,
+                is_billable=True,
+            )
+
+
 
 
 # =====================================================
@@ -487,12 +665,26 @@ class Payment(models.Model):
 
 
 
+
 class InventoryItem(models.Model):
 
     name = models.CharField(max_length=200)
-    quantity = models.IntegerField(default=0)
+
+    quantity = models.DecimalField(
+        max_digits=12,
+        decimal_places=3,
+        default=0
+    )
+
     unit = models.CharField(max_length=50)
-    minimum_threshold = models.IntegerField(default=5)
+
+    minimum_threshold = models.DecimalField(
+        max_digits=12,
+        decimal_places=3,
+        default=5
+    )
+
+    low_stock_alert_active = models.BooleanField(default=False)
 
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -503,6 +695,75 @@ class InventoryItem(models.Model):
     def is_low_stock(self):
         return self.quantity <= self.minimum_threshold
 
+
+
+
+
+class TestInventoryRequirement(models.Model):
+
+    test = models.ForeignKey(
+        Test,
+        on_delete=models.CASCADE,
+        related_name="inventory_requirements"
+    )
+
+    inventory_item = models.ForeignKey(
+        InventoryItem,
+        on_delete=models.PROTECT,
+        related_name="test_requirements"
+    )
+
+    quantity_required = models.DecimalField(
+        max_digits=12,
+        decimal_places=3,
+        help_text="Quantity of this inventory item consumed per test."
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["test", "inventory_item"],
+                name="unique_inventory_requirement_per_test"
+            ),
+            models.CheckConstraint(
+                condition=models.Q(quantity_required__gt=0),
+                name="test_inventory_quantity_positive"
+            )
+        ]
+
+        ordering = ["test__name", "inventory_item__name"]
+
+    def clean(self):
+
+        if self.quantity_required is not None:
+            if self.quantity_required <= 0:
+                raise ValidationError({
+                    "quantity_required":
+                    "Required quantity must be greater than zero."
+                })
+
+        if self.test_id and self.test.test_type == "panel":
+            raise ValidationError(
+                "Inventory requirements should be assigned "
+                "to individual tests, not panel tests."
+            )
+
+    def save(self, *args, **kwargs):
+        self.full_clean()
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return (
+            f"{self.test.name} - "
+            f"{self.inventory_item.name} "
+            f"({self.quantity_required} "
+            f"{self.inventory_item.unit})"
+        )
+
+
+
 class InventoryTransaction(models.Model):
 
     TRANSACTION_TYPES = (
@@ -512,7 +773,7 @@ class InventoryTransaction(models.Model):
 
     item = models.ForeignKey(
         InventoryItem,
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,
         related_name="transactions"
     )
 
@@ -521,35 +782,111 @@ class InventoryTransaction(models.Model):
         choices=TRANSACTION_TYPES
     )
 
-    quantity = models.PositiveIntegerField()
+    quantity = models.DecimalField(
+        max_digits=12,
+        decimal_places=3
+    )
 
     performed_by = models.ForeignKey(
         User,
         on_delete=models.SET_NULL,
-        null=True
+        null=True,
+        blank=True
+    )
+
+    order_test = models.ForeignKey(
+        "OrderTest",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="inventory_transactions"
     )
 
     created_at = models.DateTimeField(auto_now_add=True)
 
     def save(self, *args, **kwargs):
 
-        # Adjust stock
-        if self.transaction_type == "in":
-            self.item.quantity += self.quantity
+        from django.db import transaction
 
-        elif self.transaction_type == "out":
+        # Prevent editing an existing transaction.
+        if self.pk:
+            raise ValidationError(
+                "Existing inventory transactions cannot be edited. "
+                "Create a new transaction instead."
+            )
 
-            if self.quantity > self.item.quantity:
-                raise ValueError("Not enough stock available")
+        # Validate quantity.
+        if self.quantity is None or self.quantity <= Decimal("0.000"):
+            raise ValidationError(
+                "Transaction quantity must be greater than zero."
+            )
 
-            self.item.quantity -= self.quantity
+        if self.transaction_type not in ("in", "out"):
+            raise ValidationError("Invalid inventory transaction type.")
 
-        self.item.save()
+        with transaction.atomic():
 
-        super().save(*args, **kwargs)
+            # Lock the inventory item to prevent simultaneous stock updates.
+            item = InventoryItem.objects.select_for_update().get(
+                pk=self.item_id
+            )
+
+            if self.transaction_type == "in":
+
+                item.quantity += self.quantity
+
+            elif self.transaction_type == "out":
+
+                if item.quantity < self.quantity:
+                    raise ValidationError(
+                        f"Insufficient stock for {item.name}. "
+                        f"Available: {item.quantity}, "
+                        f"Required: {self.quantity}."
+                    )
+
+                item.quantity -= self.quantity
+
+            item.save(update_fields=["quantity", "updated_at"])
+
+            super().save(*args, **kwargs)
 
     def __str__(self):
-        return f"{self.item.name} - {self.transaction_type} - {self.quantity}"
+        return (
+            f"{self.item.name} - "
+            f"{self.transaction_type} - "
+            f"{self.quantity}"
+        )
+
+
+class InventoryNotification(models.Model):
+
+    recipient = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="inventory_notifications"
+    )
+
+    item = models.ForeignKey(
+        InventoryItem,
+        on_delete=models.CASCADE,
+        related_name="notifications"
+    )
+
+    title = models.CharField(max_length=200)
+
+    message = models.TextField()
+
+    is_read = models.BooleanField(default=False)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.title} - {self.recipient.username}"
+
+    class Meta:
+        ordering = ["-created_at"]
+
+
 
 # ================================
 # MICROBIOLOGY MODELS (NEW)
@@ -572,6 +909,7 @@ class MicroscopyResult(models.Model):
     casts = models.CharField(max_length=50, blank=True)
     crystals = models.CharField(max_length=50, blank=True)
     yeast_cells= models.CharField(max_length=50, blank=True)
+    bacteria = models.CharField(max_length=50, blank=True)
     gram_reaction = models.CharField(max_length=50, blank=True)
 
     def __str__(self):
@@ -600,11 +938,13 @@ class AntibioticResult(models.Model):
     antibiotic = models.CharField(max_length=100)
 
     RESULT_CHOICES = [
-        ('S', 'Sensitive'),
-        ('R', 'Resistant'),
-        ('I', 'Intermediate'),
+        ('+', '+'),
+        ('++', '++'),
+        ('+++', '+++'),
+        ('R', 'R'),
+        
     ]
-    result = models.CharField(max_length=1, choices=RESULT_CHOICES)
+    result = models.CharField(max_length=4, choices=RESULT_CHOICES)
 
     def __str__(self):
         return f"{self.antibiotic} - {self.result}"
@@ -681,6 +1021,7 @@ class SemenAnalysis(models.Model):
     # ============================
     pus_cells = models.CharField(max_length=50, blank=True, null=True)
     yeast_cells = models.CharField(max_length=50, blank=True, null=True)
+    bacteria= models.CharField(max_length=50, blank=True, null=True)
     epithelial_cells = models.CharField(max_length=50, blank=True, null=True)
     rbc = models.CharField(max_length=50, blank=True, null=True)
 
@@ -712,3 +1053,206 @@ class SemenAnalysis(models.Model):
 
     def __str__(self):
         return f"Semen Analysis - OrderTest {self.order_test.id}"
+
+
+
+# =====================================================
+# HORMONAL PROFILE RESULT
+# =====================================================
+
+class HormonalProfileResult(models.Model):
+
+    order_test = models.OneToOneField(
+        OrderTest,
+        on_delete=models.CASCADE,
+        related_name='hormonal_profile'
+    )
+
+    # -------------------------------------------------
+    # HORMONE RESULTS
+    # -------------------------------------------------
+
+    fsh = models.CharField(
+        max_length=50,
+        blank=True,
+        default=""
+    )
+
+    lh = models.CharField(
+        max_length=50,
+        blank=True,
+        default=""
+    )
+
+    prolactin = models.CharField(
+        max_length=50,
+        blank=True,
+        default=""
+    )
+
+    estradiol = models.CharField(
+        max_length=50,
+        blank=True,
+        default=""
+    )
+
+    progesterone = models.CharField(
+        max_length=50,
+        blank=True,
+        default=""
+    )
+
+    # -------------------------------------------------
+    # MENSTRUAL CYCLE INFORMATION
+    # -------------------------------------------------
+
+    cycle_phase = models.CharField(
+        max_length=30,
+        blank=True,
+        default="",
+        help_text="e.g. Follicular, Luteal or Ovulation"
+    )
+
+    day_3 = models.BooleanField(default=False)
+
+    day_21 = models.BooleanField(default=False)
+
+
+
+    # -------------------------------------------------
+    # COMMENT
+    # -------------------------------------------------
+
+    comment = models.TextField(
+        blank=True,
+        default=""
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"Hormonal Profile - OrderTest {self.order_test.id}"
+
+
+# =====================================================
+# MALARIA PARASITE RESULT
+# =====================================================
+
+class MalariaParasiteResult(models.Model):
+
+    order_test = models.OneToOneField(
+        OrderTest,
+        on_delete=models.CASCADE,
+        related_name='malaria_parasite'
+    )
+
+    result = models.CharField(
+        max_length=50,
+        blank=True,
+        default=""
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"Malaria Parasite - OrderTest {self.order_test.id}"
+
+
+# =====================================================
+# URINALYSIS RESULT
+# =====================================================
+
+class UrinalysisResult(models.Model):
+
+    order_test = models.OneToOneField(
+        OrderTest,
+        on_delete=models.CASCADE,
+        related_name='urinalysis'
+    )
+
+    # -------------------------------------------------
+    # PHYSICAL EXAMINATION
+    # -------------------------------------------------
+
+    colour = models.CharField(
+        max_length=50,
+        blank=True,
+        default=""
+    )
+
+    appearance = models.CharField(
+        max_length=100,
+        blank=True,
+        default=""
+    )
+
+    specific_gravity = models.CharField(
+        max_length=50,
+        blank=True,
+        default=""
+    )
+
+    ph = models.CharField(
+        max_length=50,
+        blank=True,
+        default=""
+    )
+
+    # -------------------------------------------------
+    # CHEMICAL EXAMINATION
+    # -------------------------------------------------
+
+    protein = models.CharField(
+        max_length=50,
+        blank=True,
+        default=""
+    )
+
+    glucose = models.CharField(
+        max_length=50,
+        blank=True,
+        default=""
+    )
+
+    ketones = models.CharField(
+        max_length=50,
+        blank=True,
+        default=""
+    )
+
+    bilirubin = models.CharField(
+        max_length=50,
+        blank=True,
+        default=""
+    )
+
+    urobilinogen = models.CharField(
+        max_length=50,
+        blank=True,
+        default=""
+    )
+
+    blood = models.CharField(
+        max_length=50,
+        blank=True,
+        default=""
+    )
+
+    nitrite = models.CharField(
+        max_length=50,
+        blank=True,
+        default=""
+    )
+
+    leukocyte_esterase = models.CharField(
+        max_length=50,
+        blank=True,
+        default=""
+    )
+
+    def __str__(self):
+        return f"Urinalysis - OrderTest {self.order_test.id}"

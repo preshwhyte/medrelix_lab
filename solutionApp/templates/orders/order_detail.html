@@ -1,440 +1,643 @@
+
 {% extends "base.html" %}
-{% block title %}Order Details{% endblock %}
+{% block title %}Order Details | SOLUTION LIS{% endblock %}
 
 {% block extra_css %}
 <style>
-
-/* ================= HERO ================= */
-
-.order-hero{
-    background:linear-gradient(
-        135deg,
-        rgba(0,120,80,0.9),
-        rgba(13,110,253,0.9)
-    );
-    color:white;
-    padding:45px 0;
-    border-radius:0 0 30px 30px;
-    text-align:center;
+/* ================= PAGE ================= */
+.order-page {
+    padding-bottom: 40px;
+    color: #212529;
 }
 
-.order-hero h3{
-    font-weight:700;
+.order-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 42px 20px 62px;
+    color: #fff;
+    text-align: center;
+    background: linear-gradient(125deg, #126b45, #198754 48%, #0d6efd);
+    border-radius: 0 0 28px 28px;
 }
 
-/* ================= CARD ================= */
-
-.order-card{
-    border:none;
-    border-radius:20px;
-    margin-top:-30px;
-    box-shadow:0 6px 20px rgba(0,0,0,0.08);
+.order-hero h3 {
+    margin-bottom: 8px;
+    font-weight: 800;
+    letter-spacing: -.4px;
 }
 
-/* ================= SECTION TITLE ================= */
-
-.section-title{
-    font-weight:700;
-    color:#198754;
-    margin-bottom:15px;
+.order-hero p {
+    opacity: .9;
+    margin-bottom: 0;
 }
 
-/* ================= INFO BOX ================= */
-
-.info-box{
-    background:#f8f9fa;
-    border-radius:15px;
-    padding:18px;
-    border-left:5px solid #198754;
-    margin-bottom:20px;
+.order-hero .order-reference {
+    display: inline-block;
+    margin-top: 14px;
+    padding: 6px 13px;
+    border: 1px solid rgba(255,255,255,.35);
+    border-radius: 30px;
+    background: rgba(255,255,255,.12);
+    font-size: .85rem;
 }
 
-.info-row{
-    display:flex;
-    justify-content:space-between;
-    margin-bottom:10px;
-    gap:10px;
+/* ================= MAIN CARD ================= */
+.order-card {
+    position: relative;
+    margin-top: -30px;
+    border: 1px solid #e9ecef;
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: 0 12px 35px rgba(25, 40, 60, .09);
 }
 
-.info-row:last-child{
-    margin-bottom:0;
+.order-card .card-body {
+    padding: 28px;
 }
 
-.info-label{
-    font-weight:600;
-    color:#495057;
+/* ================= SECTION HEADINGS ================= */
+.section-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 26px 0 15px;
+    color: #176b45;
+    font-size: 1.05rem;
+    font-weight: 750;
 }
 
-.info-value{
-    font-weight:600;
-    text-align:end;
+.section-heading:first-child {
+    margin-top: 0;
 }
 
-/* ================= TEST ITEM ================= */
-
-.test-item{
-    background:#f8f9fa;
-    border-radius:12px;
-    padding:12px 15px;
-    margin-bottom:10px;
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    transition:0.2s ease;
+.section-heading .heading-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border-radius: 11px;
+    background: #eaf6ef;
+    font-size: 17px;
 }
 
-.test-item:hover{
-    background:#eef8f1;
-    transform:translateY(-2px);
+/* ================= PATIENT / ORDER INFORMATION ================= */
+.info-box {
+    padding: 20px;
+    border: 1px solid #e8eee9;
+    border-radius: 16px;
+    background: #f8faf9;
 }
 
-.test-name{
-    font-weight:500;
+.patient-heading {
+    padding-bottom: 16px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid #e4eae6;
 }
 
-.test-price{
-    font-weight:700;
-    color:#198754;
+.patient-name {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: #183b2b;
+    overflow-wrap: anywhere;
 }
 
-/* ================= SUMMARY ================= */
-
-.summary-box{
-    background:#f8f9fa;
-    border-radius:15px;
-    padding:18px;
-    border-left:5px solid #0d6efd;
+.patient-id {
+    display: inline-block;
+    margin-top: 5px;
+    color: #6c757d;
+    font-size: .84rem;
 }
 
-.summary-row{
-    display:flex;
-    justify-content:space-between;
-    margin-bottom:12px;
+.info-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 9px 0;
 }
 
-.summary-row:last-child{
-    margin-bottom:0;
+.info-label {
+    color: #6c757d;
+    font-size: .9rem;
 }
 
-.summary-label{
-    font-weight:600;
-    color:#495057;
+.info-value {
+    text-align: right;
+    font-weight: 650;
+    overflow-wrap: anywhere;
 }
 
-.summary-value{
-    font-weight:700;
+.status-badge {
+    display: inline-block;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: .76rem;
+    font-weight: 750;
+    white-space: nowrap;
 }
 
-.total-color{
-    color:#198754;
+.status-paid {
+    color: #146c43;
+    background: #d1e7dd;
 }
 
-.discount-color{
-    color:#fd7e14;
+.status-partial {
+    color: #795400;
+    background: #fff3cd;
 }
 
-.balance-color{
-    color:#dc3545;
+.status-unpaid {
+    color: #b02a37;
+    background: #f8d7da;
 }
 
-.final-color{
-    color:#0d6efd;
+/* ================= TEST LIST ================= */
+.test-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
 }
 
-/* ================= BADGES ================= */
-
-.badge{
-    padding:7px 12px;
-    border-radius:12px;
-    font-size:12px;
+.test-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 15px 16px;
+    border: 1px solid #e9ecef;
+    border-radius: 13px;
+    background: #fff;
+    transition: background .2s ease, border-color .2s ease;
 }
 
-/* ================= BUTTON ================= */
-
-.back-btn{
-    margin-top:25px;
-    border-radius:12px;
-    padding:10px 18px;
+.test-item:hover {
+    border-color: #cfe6d8;
+    background: #f8fcf9;
 }
 
-/* ================= MOBILE ================= */
+.test-item.panel-item {
+    border-left: 4px solid #198754;
+    background: #f3faf5;
+}
 
-@media(max-width:576px){
+.test-item.component-item {
+    margin-left: 22px;
+    border-left: 3px solid #ced4da;
+    background: #fafbfc;
+}
 
-    .info-row,
-    .summary-row{
-        flex-direction:column;
-        align-items:flex-start;
+.test-main {
+    min-width: 0;
+}
+
+.test-name {
+    color: #25352c;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.test-meta {
+    margin-top: 5px;
+    color: #6c757d;
+    font-size: .82rem;
+}
+
+.test-price-wrap {
+    flex-shrink: 0;
+    text-align: right;
+}
+
+.test-price {
+    color: #176b45;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.test-price-note {
+    display: block;
+    margin-top: 4px;
+    color: #6c757d;
+    font-size: .74rem;
+}
+
+.billing-tag {
+    display: inline-block;
+    margin-top: 5px;
+    padding: 3px 8px;
+    border-radius: 20px;
+    background: #e9ecef;
+    color: #495057;
+    font-size: .7rem;
+    font-weight: 700;
+}
+
+/* ================= BILLING SUMMARY ================= */
+.summary-box {
+    padding: 20px;
+    border: 1px solid #e2eaf4;
+    border-radius: 16px;
+    background: #f7faff;
+}
+
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+    padding: 10px 0;
+}
+
+.summary-label {
+    color: #5b6570;
+    font-size: .92rem;
+}
+
+.summary-value {
+    text-align: right;
+    font-weight: 750;
+    overflow-wrap: anywhere;
+}
+
+.total-color {
+    color: #198754;
+}
+
+.discount-color {
+    color: #b76a00;
+}
+
+.final-row {
+    margin: 10px -5px;
+    padding: 15px 10px;
+    border-radius: 10px;
+    background: #e8f1ff;
+}
+
+.final-row .summary-label,
+.final-row .summary-value {
+    color: #0d56b3;
+    font-weight: 800;
+}
+
+.paid-row {
+    border-top: 1px solid #e0e5eb;
+    margin-top: 6px;
+    padding-top: 16px;
+}
+
+.balance-row {
+    margin-top: 4px;
+    padding-top: 14px;
+    border-top: 1px dashed #d6dce3;
+}
+
+.balance-color {
+    color: #dc3545;
+}
+
+.balance-settled {
+    color: #198754;
+}
+
+/* ================= REMARK ================= */
+.remark-box {
+    padding: 16px 18px;
+    border-left: 4px solid #0d6efd;
+    border-radius: 10px;
+    background: #f3f7ff;
+    color: #495057;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+/* ================= FOOTER ================= */
+.order-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.back-btn {
+    padding: 10px 17px;
+    border-radius: 10px;
+    font-weight: 650;
+}
+
+.order-footer-note {
+    color: #6c757d;
+    font-size: .8rem;
+}
+
+/* ================= RESPONSIVE ================= */
+@media (max-width: 576px) {
+    .order-hero {
+        padding: 32px 16px 52px;
+        border-radius: 0 0 22px 22px;
     }
 
-    .info-value{
-        text-align:start;
+    .order-hero h3 {
+        font-size: 1.35rem;
     }
 
-    .test-item{
-        flex-direction:column;
-        align-items:flex-start;
-        gap:5px;
+    .order-card .card-body {
+        padding: 18px;
+    }
+
+    .info-box,
+    .summary-box {
+        padding: 15px;
+    }
+
+    .info-row {
+        gap: 8px;
+    }
+
+    .info-label,
+    .info-value {
+        font-size: .84rem;
+    }
+
+    .test-item {
+        align-items: flex-start;
+        padding: 13px 12px;
+        gap: 10px;
+    }
+
+    .test-item.component-item {
+        margin-left: 12px;
+    }
+
+    .test-name {
+        font-size: .9rem;
+    }
+
+    .test-price {
+        font-size: .88rem;
+    }
+
+    .summary-row {
+        gap: 10px;
+    }
+
+    .summary-label,
+    .summary-value {
+        font-size: .87rem;
+    }
+
+    .order-footer {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .back-btn {
+        width: 100%;
     }
 }
-
 </style>
 {% endblock %}
 
 {% block content %}
 
-<!-- ================= HERO ================= -->
-
-<div class="order-hero">
-
-    <h3>🧾 Test Order Details</h3>
-
-    <p class="mb-0">
-        Order #{{ order.id }}
-    </p>
-
-</div>
-
-<div class="container py-4">
-
-    <div class="col-lg-8 mx-auto">
-
-        <div class="card order-card">
-
-            <div class="card-body p-4">
-
-                <!-- ================= PATIENT INFO ================= -->
-
-                <div class="info-box">
-
-                    <div class="info-row">
-
-                        <span class="info-label">
-                            Patient
-                        </span>
-
-                        <span class="info-value">
-
-                            {{ order.patient.first_name }}
-                            {{ order.patient.last_name }}
-
-                            <br>
-
-                            <small class="text-muted">
-                                {{ order.patient.patient_id }}
-                            </small>
-
-                        </span>
-
-                    </div>
-
-                    <div class="info-row">
-
-                        <span class="info-label">
-                            Payment Status
-                        </span>
-
-                        <span>
-
-                            {% if order.payment_status == "Paid" %}
-
-                                <span class="badge bg-success">
-                                    {{ order.payment_status }}
-                                </span>
-
-                            {% elif order.payment_status == "Partially Paid" %}
-
-                                <span class="badge bg-warning text-dark">
-                                    {{ order.payment_status }}
-                                </span>
-
-                            {% else %}
-
-                                <span class="badge bg-danger">
-                                    {{ order.payment_status }}
-                                </span>
-
-                            {% endif %}
-
-                        </span>
-
-                    </div>
-
-                    <div class="info-row">
-
-                        <span class="info-label">
-                            Ordered By
-                        </span>
-
-                        <span class="info-value">
-                            {{ order.ordered_by.username }}
-                        </span>
-
-                    </div>
-
-                    <div class="info-row">
-
-                        <span class="info-label">
-                            Date Created
-                        </span>
-
-                        <span class="info-value">
-                            {{ order.created_at|date:"d M Y, H:i" }}
-                        </span>
-
-                    </div>
-
-                </div>
-
-                <!-- ================= TESTS ================= -->
-
-                <h5 class="section-title">
-                    🧪 Tests Requested
-                </h5>
-
-                {% for item in order.order_tests.all %}
-
-                    <div class="test-item">
-
-                        <div class="test-name">
-
-                            {{ item.test.name }}
-
-                            {% if item.parent_panel %}
-                                <br>
-                                <small class="text-muted">
-                                    Panel:
-                                    {{ item.parent_panel.name }}
-                                </small>
-                            {% endif %}
-
-                        </div>
-
-                        <div class="test-price">
-                            ₦{{ item.price|floatformat:2 }}
-                        </div>
-
-                    </div>
-
-                {% empty %}
-
-                    <div class="alert alert-light text-muted">
-                        No tests found.
-                    </div>
-
-                {% endfor %}
-
-                <!-- ================= BILLING SUMMARY ================= -->
-
-                <h5 class="section-title mt-4">
-                    💳 Billing Summary
-                </h5>
-
-                <div class="summary-box">
-
-                    <div class="summary-row">
-
-                        <span class="summary-label">
-                            Total Amount
-                        </span>
-
-                        <span class="summary-value total-color">
-                            ₦{{ order.total_amount|floatformat:2 }}
-                        </span>
-
-                    </div>
-
-                    <div class="summary-row">
-
-                        <span class="summary-label">
-                            Discount
-                        </span>
-
-                        <span class="summary-value discount-color">
-                            - ₦{{ order.discount|floatformat:2 }}
-                        </span>
-
-                    </div>
-
-                    <div class="summary-row">
-
-                        <span class="summary-label">
-                            Final Bill
-                        </span>
-
-                        <span class="summary-value final-color">
-                            ₦{{ order.discounted_total|floatformat:2 }}
-                        </span>
-
-                    </div>
-
-                    <hr>
-
-                    <div class="summary-row">
-
-                        <span class="summary-label">
-                            Total Paid
-                        </span>
-
-                        <span class="summary-value total-color">
-                            ₦{{ order.total_paid|floatformat:2 }}
-                        </span>
-
-                    </div>
-
-                    <div class="summary-row">
-
-                        <span class="summary-label">
-                            Remaining Balance
-                        </span>
-
-                        {% if order.balance > 0 %}
-
-                            <span class="summary-value balance-color">
-                                ₦{{ order.balance|floatformat:2 }}
-                            </span>
-
-                        {% else %}
-
-                            <span class="summary-value total-color">
-                                ₦0.00
-                            </span>
-
-                        {% endif %}
-
-                    </div>
-
-                </div>
-
-                <!-- ================= REMARK ================= -->
-
-                {% if order.remark %}
-
-                    <h5 class="section-title mt-4">
-                        📝 Remark
+<section class="order-hero">
+    <h3>Test Order Details</h3>
+    <p>Patient order information and billing summary</p>
+    <span class="order-reference">
+        Order Reference: #{{ order.id }}
+    </span>
+</section>
+
+<div class="container order-page py-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-9 col-xl-8">
+
+            <div class="card order-card">
+                <div class="card-body">
+
+                    <!-- PATIENT AND ORDER INFORMATION -->
+                    <h5 class="section-heading">
+                        <span class="heading-icon">👤</span>
+                        Patient &amp; Order Information
                     </h5>
 
-                    <div class="alert alert-light">
-                        {{ order.remark }}
+                    <div class="info-box">
+                        <div class="patient-heading">
+                            <div class="patient-name">
+                                {{ order.patient.first_name }}
+                                {{ order.patient.last_name }}
+                            </div>
+                            <div class="patient-id">
+                                Patient ID: {{ order.patient.patient_id }}
+                            </div>
+                        </div>
+
+                        <div class="info-row">
+                            <span class="info-label">Payment Status</span>
+                            <span class="info-value">
+                                {% if order.payment_status == "Paid" %}
+                                    <span class="status-badge status-paid">
+                                        Paid
+                                    </span>
+                                {% elif order.payment_status == "Partially Paid" %}
+                                    <span class="status-badge status-partial">
+                                        Partially Paid
+                                    </span>
+                                {% else %}
+                                    <span class="status-badge status-unpaid">
+                                        {{ order.payment_status }}
+                                    </span>
+                                {% endif %}
+                            </span>
+                        </div>
+
+                        <div class="info-row">
+                            <span class="info-label">Ordered By</span>
+                            <span class="info-value">
+                                {% if order.ordered_by %}
+                                    {{ order.ordered_by.get_full_name|default:order.ordered_by.username }}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </span>
+                        </div>
+
+                        <div class="info-row">
+                            <span class="info-label">Date Created</span>
+                            <span class="info-value">
+                                {{ order.created_at|date:"d M Y, H:i" }}
+                            </span>
+                        </div>
+
+                        {% if order.approved_by %}
+                            <div class="info-row">
+                                <span class="info-label">Approved By</span>
+                                <span class="info-value">
+                                    {{ order.approved_by.get_full_name|default:order.approved_by.username }}
+                                </span>
+                            </div>
+                        {% endif %}
+
+                        {% if order.approved_at %}
+                            <div class="info-row">
+                                <span class="info-label">Approval Date</span>
+                                <span class="info-value">
+                                    {{ order.approved_at|date:"d M Y, H:i" }}
+                                </span>
+                            </div>
+                        {% endif %}
                     </div>
 
-                {% endif %}
+                    <!-- TESTS -->
+  
+                    <!-- TESTS -->
+                    <h5 class="section-heading">
+                        <span class="heading-icon">🧪</span>
+                        Tests Requested
+                    </h5>
 
-                <!-- ================= BUTTON ================= -->
+                    <div class="test-list">
+                        {% for item in order.order_tests.all %}
 
-                <a
-                    href="{% url 'order_list' %}"
-                    class="btn btn-secondary back-btn"
-                >
-                    ← Back to Orders
-                </a>
+                            {% if item.test.test_type == "panel" %}
+                                <!-- Panel and its single charge -->
+                                <div class="test-item panel-item">
+                                    <div class="test-main">
+                                        <div class="test-name">
+                                            {{ item.test.name }}
+                                        </div>
+                                        <div class="test-meta">
+                                            Panel test
+                                        </div>
+                                    </div>
 
+                                    <div class="test-price-wrap">
+                                        <div class="test-price">
+                                            ₦{{ item.price|default_if_none:0|floatformat:2 }}
+                                        </div>
+                                    </div>
+                                </div>
+
+                            {% elif item.parent_panel %}
+                                <!-- Panel component: name only, no amount -->
+                                <div class="test-item component-item">
+                                    <div class="test-main">
+                                        <div class="test-name">
+                                            {{ item.test.name }}
+                                        </div>
+                                        <div class="test-meta">
+                                            Component of {{ item.parent_panel.name }}
+                                        </div>
+                                    </div>
+                                </div>
+
+                            {% else %}
+                                <!-- Standalone test with its price -->
+                                <div class="test-item">
+                                    <div class="test-main">
+                                        <div class="test-name">
+                                            {{ item.test.name }}
+                                        </div>
+                                        <div class="test-meta">
+                                            Standalone test
+                                        </div>
+                                    </div>
+
+                                    <div class="test-price-wrap">
+                                        <div class="test-price">
+                                            ₦{{ item.price|default_if_none:0|floatformat:2 }}
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endif %}
+
+                        {% empty %}
+                            <div class="alert alert-light border text-muted mb-0">
+                                No tests have been added to this order.
+                            </div>
+                        {% endfor %}
+                    </div>
+
+
+                    <!-- BILLING SUMMARY -->
+                    <h5 class="section-heading">
+                        <span class="heading-icon">💳</span>
+                        Billing Summary
+                    </h5>
+
+                    <div class="summary-box">
+                        <div class="summary-row">
+                            <span class="summary-label">Total Amount</span>
+                            <span class="summary-value total-color">
+                                ₦{{ order.total_amount|default_if_none:0|floatformat:2 }}
+                            </span>
+                        </div>
+
+                        <div class="summary-row">
+                            <span class="summary-label">Discount</span>
+                            <span class="summary-value discount-color">
+                                − ₦{{ order.discount|default_if_none:0|floatformat:2 }}
+                            </span>
+                        </div>
+
+                        <div class="summary-row final-row">
+                            <span class="summary-label">Final Bill</span>
+                            <span class="summary-value">
+                                ₦{{ order.discounted_total|default_if_none:0|floatformat:2 }}
+                            </span>
+                        </div>
+
+                        <div class="summary-row paid-row">
+                            <span class="summary-label">Total Paid</span>
+                            <span class="summary-value total-color">
+                                ₦{{ order.total_paid|default_if_none:0|floatformat:2 }}
+                            </span>
+                        </div>
+
+                        <div class="summary-row balance-row">
+                            <span class="summary-label">Remaining Balance</span>
+                            {% if order.balance > 0 %}
+                                <span class="summary-value balance-color">
+                                    ₦{{ order.balance|floatformat:2 }}
+                                </span>
+                            {% else %}
+                                <span class="summary-value balance-settled">
+                                    ₦0.00
+                                </span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- REMARK -->
+                    {% if order.remark %}
+                        <h5 class="section-heading">
+                            <span class="heading-icon">📝</span>
+                            Order Remark
+                        </h5>
+
+                        <div class="remark-box">{{ order.remark }}</div>
+                    {% endif %}
+
+                    <!-- FOOTER -->
+                    <div class="order-footer">
+                        <a href="{% url 'order_list' %}"
+                           class="btn btn-outline-secondary back-btn">
+                            &larr; Back to Orders
+                        </a>
+
+                        <span class="order-footer-note">
+                            SOLUTION LIS &bull; Laboratory Order Record
+                        </span>
+                    </div>
+
+                </div>
             </div>
 
         </div>
-
     </div>
-
 </div>
 
 {% endblock %}

@@ -1,349 +1,292 @@
-{% extends 'base.html' %}
+{% extends 'base2.html' %}
 {% block title %}Create Order{% endblock %}
 
 {% block extra_css %}
-
-<!-- Select2 CSS -->
 <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
-
 <style>
-
-/* ================= HERO HEADER ================= */
-
-.order-hero{
-    background:linear-gradient(
-        135deg,
-        rgba(0,120,80,0.9),
-        rgba(13,110,253,0.9)
-    );
-    color:white;
-    padding:60px 0;
-    border-radius:0 0 40px 40px;
+.create-order-page {
+    padding: 1.25rem 0 2rem;
 }
-
-.order-hero h3{
-    font-weight:700;
+.order-page-header {
+    background: linear-gradient(135deg, #0f766e, #0d9488);
+    color: #fff;
+    padding: 1.75rem 2rem;
+    border-radius: 18px;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 8px 24px rgba(15, 118, 110, .16);
 }
-
-/* ================= CARD ================= */
-
-.order-card{
-    border-radius:20px;
-    border:none;
-    margin-top:-40px;
-    position:relative;
-    z-index:2;
+.order-page-header h2 {
+    margin: 0 0 .4rem;
+    font-size: clamp(1.35rem, 2.5vw, 1.9rem);
+    font-weight: 750;
 }
-
-.section-title{
-    font-weight:600;
-    color:#198754;
-    margin-bottom:15px;
+.order-page-header p {
+    margin: 0;
+    color: rgba(255,255,255,.86);
 }
-
-/* ================= SEARCH ================= */
-
-.search-box input{
-    border-radius:12px 0 0 12px;
-    padding:12px;
+.order-form-card {
+    border: 1px solid #e5eeec;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 5px 20px rgba(15, 23, 42, .05);
+    overflow: visible;
 }
-
-.search-box button{
-    border-radius:0 12px 12px 0;
-    padding:12px 20px;
-    font-weight:600;
+.order-form-card .card-body {
+    padding: clamp(1rem, 3vw, 1.75rem);
 }
-
-/* ================= PATIENT LIST ================= */
-
-.patient-item{
-    border-radius:12px;
-    transition:all 0.2s ease;
+.order-section-title {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    color: #115e59;
+    font-size: 1.05rem;
+    font-weight: 750;
+    margin: 0 0 1rem;
 }
-
-.patient-item:hover{
-    background:#f0f9f4;
-    transform:translateY(-3px);
+.order-section-title i {
+    font-size: 1.15rem;
 }
-
-/* ================= SELECTED PATIENT ================= */
-
-.selected-patient{
-    border-left:5px solid #198754;
-    border-radius:12px;
+.order-search-input {
+    min-height: 46px;
+    border-radius: 10px 0 0 10px !important;
 }
-
-/* ================= BUTTON ================= */
-
-.primary-btn{
-    background:linear-gradient(
-        135deg,
-        #198754,
-        #0d6efd
-    );
-    border:none;
-    padding:12px;
-    font-weight:600;
-    border-radius:12px;
-    transition:0.3s ease;
+.order-search-btn {
+    border-radius: 0 10px 10px 0 !important;
+    font-weight: 650;
 }
-
-.primary-btn:hover{
-    transform:scale(1.02);
-    opacity:0.95;
+.patient-results {
+    display: grid;
+    gap: .65rem;
+    margin-bottom: 1.5rem;
 }
-
-/* ================= SELECT2 ================= */
-
-.select2-container--default .select2-selection--multiple{
-    border-radius:12px;
-    border:1px solid #198754;
-    padding:6px;
-    min-height:48px;
+.patient-result {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: .9rem 1rem;
+    border: 1px solid #e2eeeb;
+    border-radius: 12px;
+    transition: background .18s ease, border-color .18s ease;
 }
-
-.select2-container--default .select2-selection__choice{
-    background:linear-gradient(135deg,#198754,#0d6efd);
-    border:none;
-    color:white;
-    border-radius:20px;
-    padding:4px 10px;
+.patient-result:hover {
+    background: #f0fdfa;
+    border-color: #99d9cf;
 }
-
-.select2-results__group{
-    font-weight:700;
-    color:#198754;
-    padding-top:8px;
+.patient-result-id {
+    color: #0f766e;
+    font-weight: 750;
 }
-
-.select2-container--default .select2-results__option--highlighted{
-    background-color:#198754;
-    color:white;
+.patient-result-name {
+    color: #334155;
+    margin-top: .15rem;
 }
-
-/* ================= BILL SUMMARY ================= */
-
-.billing-summary{
-    background:#f8f9fa;
-    border-radius:15px;
-    padding:18px;
-    border-left:5px solid #198754;
+.selected-patient-card {
+    padding: 1rem 1.1rem;
+    background: #f0fdfa;
+    border: 1px solid #b7e4dc;
+    border-left: 4px solid #0f766e;
+    border-radius: 12px;
+    color: #334155;
+    margin-bottom: 1.5rem;
 }
-
-.summary-row{
-    display:flex;
-    justify-content:space-between;
-    margin-bottom:10px;
-    font-size:15px;
+.selected-patient-card strong {
+    color: #115e59;
 }
-
-.summary-row:last-child{
-    margin-bottom:0;
+.order-field-label {
+    display: block;
+    color: #334155;
+    font-weight: 700;
+    margin-bottom: .5rem;
 }
-
-.summary-label{
-    font-weight:600;
-    color:#495057;
+.discount-input {
+    min-height: 46px;
+    border-radius: 10px;
 }
-
-.summary-value{
-    font-weight:700;
+.billing-summary {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid #0f766e;
+    border-radius: 13px;
+    padding: 1.1rem 1.2rem;
 }
-
-.discount-value{
-    color:#fd7e14;
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: .8rem;
 }
-
-.final-total{
-    color:#0d6efd;
-    font-size:18px;
+.summary-row:last-child {
+    margin-bottom: 0;
 }
-
-/* ================= INPUT ================= */
-
-.discount-input{
-    border-radius:12px;
-    padding:11px;
+.summary-label {
+    color: #475569;
+    font-weight: 650;
 }
-
-/* ================= MOBILE ================= */
-
-@media(max-width:576px){
-
-    .summary-row{
-        flex-direction:column;
-        gap:3px;
+.summary-value {
+    color: #1e293b;
+    font-weight: 750;
+    text-align: right;
+}
+.discount-value {
+    color: #c2410c;
+}
+.final-total {
+    color: #0f766e;
+    font-size: 1.15rem;
+}
+.create-order-btn {
+    min-height: 48px;
+    border: 0;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #0f766e, #0d9488);
+    font-weight: 700;
+    box-shadow: 0 5px 14px rgba(15, 118, 110, .16);
+}
+.create-order-btn:hover {
+    background: linear-gradient(135deg, #115e59, #0f766e);
+}
+.select2-container {
+    width: 100% !important;
+}
+.select2-container--default .select2-selection--multiple {
+    min-height: 48px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 5px 7px;
+}
+.select2-container--default.select2-container--focus .select2-selection--multiple {
+    border-color: #0d9488;
+    box-shadow: 0 0 0 .2rem rgba(13, 148, 136, .12);
+}
+.select2-container--default .select2-selection--multiple .select2-selection__choice {
+    background: #ccfbf1;
+    border: 1px solid #99f6e4;
+    color: #115e59;
+    border-radius: 7px;
+    padding: 3px 7px;
+}
+.select2-container--default .select2-results__group {
+    color: #0f766e;
+    font-weight: 750;
+}
+.select2-container--default .select2-results__option--highlighted.select2-results__option--selectable {
+    background: #0f766e;
+}
+.select2-dropdown {
+    border-color: #cbd5e1;
+    border-radius: 8px;
+    overflow: hidden;
+}
+@media (max-width: 575.98px) {
+    .order-page-header {
+        padding: 1.35rem 1.1rem;
+        border-radius: 14px;
+    }
+    .patient-result {
+        align-items: flex-start;
+    }
+    .summary-row {
+        align-items: flex-start;
+    }
+    .summary-value {
+        overflow-wrap: anywhere;
     }
 }
-
 </style>
-
 {% endblock %}
 
+{% block page_heading %}Create Order{% endblock %}
+{% block page_subtitle %}Find a patient, select laboratory tests, and review the bill before creating an order.{% endblock %}
+
 {% block content %}
-
-<div class="order-hero text-center">
-    <div class="container">
-
-        <h3>Create Laboratory Order</h3>
-
-        <p class="opacity-75">
-            Search, select patient, and create a new laboratory order
-        </p>
-
+<div class="create-order-page">
+    <div class="order-page-header">
+        <h2>Create Laboratory Order</h2>
+        <p>Search for a registered patient and create a new laboratory order.</p>
     </div>
-</div>
 
-<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-9">
+            <div class="order-form-card">
+                <div class="card-body">
+                    <h3 class="order-section-title">
+                        <i class="bi bi-search"></i> Search Patient
+                    </h3>
 
-    <div class="col-lg-8 mx-auto">
+                    <form method="GET" class="mb-4">
+                        <div class="input-group">
+                            <input
+                                type="text"
+                                name="q"
+                                class="form-control order-search-input"
+                                placeholder="Search by name or Patient ID"
+                                value="{{ request.GET.q|default:'' }}"
+                                aria-label="Search by patient name or ID"
+                            >
+                            <button type="submit" class="btn btn-success order-search-btn">Search</button>
+                        </div>
+                    </form>
 
-        <div class="card shadow-lg order-card">
-
-            <div class="card-body p-4">
-
-                <!-- ================= SEARCH ================= -->
-
-                <h5 class="section-title">
-                    🔍 Search Patient
-                </h5>
-
-                <form method="GET" class="mb-4 search-box">
-
-                    <div class="input-group">
-
-                        <input
-                            type="text"
-                            name="q"
-                            class="form-control"
-                            placeholder="Search by name or Patient ID"
-                            value="{{ request.GET.q }}"
-                        >
-
-                        <button class="btn btn-primary">
-                            Search
-                        </button>
-
-                    </div>
-
-                </form>
-
-                <!-- ================= PATIENT RESULTS ================= -->
-
-                {% if patients %}
-
-                    <div class="mb-4">
-
+                    {% if patients %}
+                    <div class="patient-results">
                         {% for patient in patients %}
-
-                            <div class="list-group-item patient-item d-flex justify-content-between align-items-center mb-2 shadow-sm">
-
-                                <div>
-
-                                    <strong class="text-success">
-                                        {{ patient.patient_id }}
-                                    </strong>
-
-                                    <br>
-
-                                    {{ patient.first_name }}
-                                    {{ patient.last_name }}
-
-                                </div>
-
-                                <a
-                                    href="?patient_id={{ patient.id }}"
-                                    class="btn btn-sm btn-outline-success"
-                                >
-                                    Select
-                                </a>
-
+                        <div class="patient-result">
+                            <div>
+                                <div class="patient-result-id">{{ patient.patient_id }}</div>
+                                <div class="patient-result-name">{{ patient.first_name }} {{ patient.last_name }}</div>
                             </div>
-
+                            <a href="?patient_id={{ patient.id }}{% if request.GET.q %}&q={{ request.GET.q|urlencode }}{% endif %}" class="btn btn-sm btn-outline-success">
+                                Select
+                            </a>
+                        </div>
                         {% endfor %}
-
                     </div>
+                    {% elif request.GET.q %}
+                    <div class="alert alert-light border text-muted" role="status">
+                        No patients found for “{{ request.GET.q }}”.
+                    </div>
+                    {% endif %}
 
-                {% endif %}
-
-                <!-- ================= SELECTED PATIENT ================= -->
-
-                {% if selected_patient %}
-
+                    {% if selected_patient %}
                     <hr class="my-4">
 
-                    <h5 class="section-title">
-                        👤 Selected Patient
-                    </h5>
-
-                    <div class="alert alert-light selected-patient shadow-sm">
-
-                        <strong>
-                            {{ selected_patient.patient_id }}
-                        </strong>
-
-                        —
-
-                        {{ selected_patient.first_name }}
-                        {{ selected_patient.last_name }}
-
+                    <h3 class="order-section-title">
+                        <i class="bi bi-person-check"></i> Selected Patient
+                    </h3>
+                    <div class="selected-patient-card">
+                        <strong>{{ selected_patient.patient_id }}</strong>
+                        <span class="mx-1">—</span>
+                        {{ selected_patient.first_name }} {{ selected_patient.last_name }}
                     </div>
 
-                    <!-- ================= ORDER FORM ================= -->
-
-                    <form method="POST">
-
+                    <form method="POST" id="createOrderForm">
                         {% csrf_token %}
-
-                        <input
-                            type="hidden"
-                            name="patient"
-                            value="{{ selected_patient.id }}"
-                        >
-
-                        <!-- ================= TESTS ================= -->
-
-                        <h6 class="fw-bold text-success mb-3">
-                            🧪 Select Tests
-                        </h6>
+                        <input type="hidden" name="patient" value="{{ selected_patient.id }}">
 
                         <div class="mb-4">
-
+                            <label for="id_tests" class="order-field-label">Select Laboratory Tests</label>
                             <select
                                 name="tests"
                                 id="id_tests"
                                 class="form-control searchable-tests"
                                 multiple="multiple"
+                                required
                             >
-
                                 {% for group_name, options in form.tests.field.choices %}
-
                                     <optgroup label="{{ group_name }}">
-
                                         {% for value, label in options %}
-
-                                            <option value="{{ value }}">
-                                                {{ label }}
-                                            </option>
-
+                                            <option value="{{ value }}">{{ label }}</option>
                                         {% endfor %}
-
                                     </optgroup>
-
                                 {% endfor %}
-
                             </select>
-
+                            <small class="text-muted d-block mt-2">Search for tests and select one or more items.</small>
                         </div>
 
-                        <!-- ================= DISCOUNT ================= -->
-
                         <div class="mb-4">
-
-                            <label class="form-label fw-bold text-success">
-                                💸 Discount Amount
-                            </label>
-
+                            <label for="discountInput" class="order-field-label">Discount Amount (₦)</label>
                             <input
                                 type="number"
                                 step="0.01"
@@ -354,158 +297,101 @@
                                 placeholder="Enter discount amount"
                                 value="0"
                             >
-
-                            <small class="text-muted">
-                                Optional discount to reduce total bill
-                            </small>
-
+                            <small class="text-muted d-block mt-2">Optional discount applied to the total bill.</small>
                         </div>
 
-                        <!-- ================= BILL SUMMARY ================= -->
-
-                        <div class="billing-summary mb-4">
-
+                        <div class="billing-summary mb-4" aria-live="polite">
                             <div class="summary-row">
-
-                                <span class="summary-label">
-                                    Total Bill
-                                </span>
-
-                                <span class="summary-value">
-                                    ₦<span id="totalAmount">0</span>
-                                </span>
-
+                                <span class="summary-label">Total Bill</span>
+                                <span class="summary-value">₦<span id="totalAmount">0.00</span></span>
                             </div>
-
                             <div class="summary-row">
-
-                                <span class="summary-label">
-                                    Discount
-                                </span>
-
-                                <span class="summary-value discount-value">
-                                    - ₦<span id="discountAmount">0</span>
-                                </span>
-
+                                <span class="summary-label">Discount</span>
+                                <span class="summary-value discount-value">− ₦<span id="discountAmount">0.00</span></span>
                             </div>
-
                             <hr>
-
                             <div class="summary-row">
-
-                                <span class="summary-label">
-                                    Final Bill
-                                </span>
-
-                                <span class="summary-value final-total">
-                                    ₦<span id="finalAmount">0</span>
-                                </span>
-
+                                <span class="summary-label">Final Bill</span>
+                                <span class="summary-value final-total">₦<span id="finalAmount">0.00</span></span>
                             </div>
-
                         </div>
 
-                        <!-- ================= BUTTON ================= -->
-
-                        <button class="btn primary-btn w-100 text-white">
-
-                            ➕ Create Order
-
+                        <button type="submit" class="btn btn-success create-order-btn text-white w-100">
+                            <i class="bi bi-plus-circle me-1"></i> Create Order
                         </button>
-
                     </form>
-
-                {% endif %}
-
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-person-lines-fill text-success" style="font-size: 2rem;"></i>
+                        <p class="text-muted mt-2 mb-0">Search for a patient above, then select the patient to continue.</p>
+                    </div>
+                    {% endif %}
+                </div>
             </div>
-
         </div>
-
     </div>
-
 </div>
-
 {% endblock %}
 
 {% block extra_js %}
-
-<!-- jQuery -->
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-
-<!-- Select2 -->
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
-
 <script>
+(function () {
+    function initOrderForm() {
+        if (!window.jQuery || !jQuery.fn.select2) return;
 
-$(document).ready(function(){
+        const $tests = jQuery('#id_tests');
+        const $discount = jQuery('#discountInput');
 
-    // ================= SELECT2 =================
-
-    $('.searchable-tests').select2({
-        placeholder: "Search and select laboratory tests",
-        allowClear: true,
-        width: '100%'
-    });
-
-    // ================= CALCULATE BILL =================
-
-    function calculateBill(){
-
-        let total = 0;
-
-        $('#id_tests option:selected').each(function(){
-
-            let text = $(this).text();
-
-            let match = text.match(/₦([\d,\.]+)/);
-
-            if(match){
-
-                let price = parseFloat(
-                    match[1].replace(/,/g, '')
-                );
-
-                total += price;
-            }
+        $tests.select2({
+            placeholder: 'Search and select laboratory tests',
+            allowClear: true,
+            width: '100%'
         });
 
-        let discount = parseFloat(
-            $('#discountInput').val()
-        ) || 0;
-
-        // Prevent negative
-        if(discount > total){
-            discount = total;
-            $('#discountInput').val(total);
+        function parsePrice(label) {
+            const match = label.match(/₦\s*([\d,]+(?:\.\d{1,2})?)/);
+            if (!match) return 0;
+            return parseFloat(match[1].replace(/,/g, '')) || 0;
         }
 
-        let finalBill = total - discount;
+        function money(value) {
+            return value.toLocaleString('en-NG', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        }
 
-        $('#totalAmount').text(
-            total.toLocaleString()
-        );
+        function calculateBill() {
+            let total = 0;
 
-        $('#discountAmount').text(
-            discount.toLocaleString()
-        );
+            $tests.find('option:selected').each(function () {
+                total += parsePrice(jQuery(this).text());
+            });
 
-        $('#finalAmount').text(
-            finalBill.toLocaleString()
-        );
+            let discount = Math.max(0, parseFloat($discount.val()) || 0);
+            discount = Math.min(discount, total);
+
+            if ((parseFloat($discount.val()) || 0) > total) {
+                $discount.val(total.toFixed(2));
+            }
+
+            jQuery('#totalAmount').text(money(total));
+            jQuery('#discountAmount').text(money(discount));
+            jQuery('#finalAmount').text(money(Math.max(0, total - discount)));
+        }
+
+        $tests.on('change', calculateBill);
+        $discount.on('input change', calculateBill);
+        calculateBill();
     }
 
-    // ================= EVENTS =================
-
-    $('#id_tests').on('change', function(){
-        calculateBill();
-    });
-
-    $('#discountInput').on('input', function(){
-        calculateBill();
-    });
-
-});
-
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initOrderForm);
+    } else {
+        initOrderForm();
+    }
+})();
 </script>
-
 {% endblock %}

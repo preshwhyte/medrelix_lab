@@ -1,193 +1,251 @@
-{% extends 'base.html' %}
+{% extends 'base2.html' %}
 {% block title %}Test Orders{% endblock %}
 
 {% block extra_css %}
 <style>
-/* ================= HERO ================= */
-.orders-hero {
-    background: linear-gradient(
-        135deg,
-        rgba(0, 120, 80, 0.9),
-        rgba(13, 110, 253, 0.9)
-    );
-    color: white;
-    padding: 50px 0;
-    border-radius: 0 0 40px 40px;
-    text-align: center;
+/* ================= TEST ORDERS ================= */
+.orders-page {
+    padding: 1.25rem 0 2rem;
 }
 
-.orders-hero h3 {
-    font-weight: 700;
+.orders-header {
+    background: linear-gradient(135deg, #0f766e, #0d9488);
+    color: #fff;
+    padding: 1.75rem 2rem;
+    border-radius: 18px;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 8px 24px rgba(15, 118, 110, 0.16);
 }
 
-/* ================= CARD ================= */
+.orders-header h2 {
+    font-size: clamp(1.35rem, 2.5vw, 1.9rem);
+    font-weight: 750;
+    margin: 0 0 .4rem;
+}
+
+.orders-header p {
+    margin: 0;
+    color: rgba(255,255,255,.85);
+}
+
+.orders-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .75rem;
+    margin-bottom: 1rem;
+}
+
 .orders-card {
-    border-radius: 20px;
-    border: none;
-    margin-top: -40px;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    border: 1px solid #e5eeec;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 5px 20px rgba(15, 23, 42, .05);
+    overflow: hidden;
 }
 
-/* ================= TABLE ================= */
-.table-custom thead {
-    background: linear-gradient(135deg,#198754,#0d6efd);
-    color: white;
+.orders-card .card-body {
+    padding: clamp(1rem, 2.5vw, 1.5rem);
 }
 
-.table-custom tbody tr:hover {
-    background-color: #f0f9f4;
-    transition: 0.2s ease;
+.orders-table {
+    margin-bottom: 0;
+    white-space: nowrap;
 }
 
-.table-custom td,
-.table-custom th {
+.orders-table thead th {
+    background: #f0fdfa;
+    color: #115e59;
+    border-bottom: 1px solid #cce9e4;
+    font-size: .78rem;
+    letter-spacing: .035em;
+    text-transform: uppercase;
+    padding: .9rem .8rem;
+}
+
+.orders-table td {
     vertical-align: middle;
+    padding: .85rem .8rem;
 }
 
-/* ================= BADGES ================= */
-.badge-status {
-    padding: 6px 10px;
-    border-radius: 12px;
-    font-size: 0.8rem;
+.orders-table tbody tr:hover {
+    background: #f7fcfb;
+}
+
+.patient-name {
+    font-weight: 650;
+    color: #1f2937;
+}
+
+.patient-id {
+    color: #64748b;
+    font-size: .8rem;
+}
+
+.amount {
+    font-weight: 700;
+    color: #0f766e;
+}
+
+.balance {
+    font-weight: 650;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: .35rem .65rem;
+    border-radius: 999px;
+    background: #f1f5f9;
+    color: #475569;
+    font-size: .78rem;
+    font-weight: 650;
+}
+
+.btn-order {
+    border-radius: 9px;
     font-weight: 600;
 }
 
-/* ================= AMOUNT ================= */
-.text-amount {
-    font-weight: bold;
-    color: #198754;
+.order-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .35rem;
 }
 
-/* ================= EMPTY STATE ================= */
-.empty-state {
-    font-style: italic;
-    color: #6c757d;
+.order-actions .btn {
+    margin: 0;
+    font-size: .78rem;
 }
 
-/* ================= BUTTONS ================= */
-.btn-sm {
-    font-size: 0.75rem;
-    padding: 4px 8px;
-    margin-right: 2px;
+.orders-empty {
+    text-align: center;
+    color: #64748b;
+    padding: 2.5rem 1rem !important;
 }
 
-/* ================= PAGINATION ================= */
-.pagination {
+.orders-pagination {
+    display: flex;
     justify-content: center;
-    margin-top: 20px;
+    flex-wrap: wrap;
+    gap: .25rem;
+    margin: 1.25rem 0 0;
+}
+
+@media (max-width: 767.98px) {
+    .orders-header {
+        padding: 1.35rem 1.1rem;
+        border-radius: 14px;
+    }
+
+    .orders-toolbar {
+        align-items: stretch;
+    }
+
+    .orders-toolbar .btn {
+        width: 100%;
+    }
 }
 </style>
 {% endblock %}
 
+{% block page_heading %}Test Orders{% endblock %}
+{% block page_subtitle %}View laboratory orders, payment status, balances, and order details.{% endblock %}
+
 {% block content %}
+<div class="orders-page">
+    <div class="orders-header">
+        <h2>Test Orders</h2>
+        <p>Manage laboratory test orders and review payment information.</p>
+    </div>
 
-<!-- ================= HERO ================= -->
-<div class="orders-hero">
-    <h3>🧾 Test Orders</h3>
-    <p class="opacity-75">
-        All laboratory test orders with payment status and details.
-    </p>
-</div>
+    <div class="orders-toolbar">
+        <div class="text-muted small">Review and manage patient test orders.</div>
+        <a href="{% url 'order_create' %}" class="btn btn-success btn-order">
+            <i class="bi bi-plus-circle me-1"></i> New Order
+        </a>
+    </div>
 
-<div class="container">
-    <div class="col-lg-12 mx-auto mt-4">
-
-        <div class="card orders-card">
-            <div class="card-body">
-
-                <a href="{% url 'order_create' %}" class="btn btn-success mb-3">
-                    ➕ New Order
-                </a>
-
-                <div class="table-responsive">
-                    <table class="table table-striped table-hover table-custom">
-                        <thead>
-                            <tr>
-                                <th>ID</th>
-                                <th>Patient</th>
-                                <th>Status</th>
-                                <th>Total</th>
-                                <th>Paid</th>
-                                <th>Balance</th>
-                                <th>Date</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
+    <div class="orders-card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover orders-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Patient</th>
+                            <th>Status</th>
+                            <th>Total</th>
+                            <th>Paid</th>
+                            <th>Balance</th>
+                            <th>Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
                         {% for order in orders %}
-                            <tr>
-                                <td>#{{ order.id }}</td>
-                                <td>
-                                    {{ order.patient }}<br>
-                                    <small class="text-muted">{{ order.patient.patient_id }}</small>
-                                </td>
-                                <td>{{ order.get_status_display }}</td>
-                                <td class="text-amount">₦{{ order.total_amount|floatformat:2 }}</td>
-                                <td>₦{{ order.total_paid|floatformat:2 }}</td>
-                                <td>₦{{ order.balance|floatformat:2 }}</td>
-                                <td>{{ order.created_at|date:"d M Y, H:i" }}</td>
-                                <td>
-                                    <a href="{% url 'order_detail' order.id %}" class="btn btn-info btn-sm">View</a>
-                                    <a href="{% url 'order_edit' order.id %}" class="btn btn-warning btn-sm">Edit</a>
-                                    <a href="{% url 'order_delete' order.id %}" class="btn btn-danger btn-sm">Delete</a>
-                                </td>
-                            </tr>
+                        <tr>
+                            <td class="fw-semibold">#{{ order.id }}</td>
+                            <td>
+                                <div class="patient-name">{{ order.patient }}</div>
+                                <div class="patient-id">{{ order.patient.patient_id }}</div>
+                            </td>
+                            <td><span class="status-badge">{{ order.get_status_display }}</span></td>
+                            <td class="amount">₦{{ order.total_amount|floatformat:2 }}</td>
+                            <td>₦{{ order.total_paid|floatformat:2 }}</td>
+                            <td class="balance">₦{{ order.balance|floatformat:2 }}</td>
+                            <td>{{ order.created_at|date:"d M Y, H:i" }}</td>
+                            <td>
+                                <div class="order-actions">
+                                    <a href="{% url 'order_detail' order.id %}" class="btn btn-sm btn-outline-info">View</a>
+                                    <a href="{% url 'order_edit' order.id %}" class="btn btn-sm btn-outline-warning">Edit</a>
+                                    <a href="{% url 'order_delete' order.id %}" class="btn btn-sm btn-outline-danger">Delete</a>
+                                </div>
+                            </td>
+                        </tr>
                         {% empty %}
-                            <tr>
-                                <td colspan="8" class="text-center empty-state">
-                                    No test orders found.
-                                </td>
-                            </tr>
+                        <tr>
+                            <td colspan="8" class="orders-empty">
+                                No test orders found.
+                            </td>
+                        </tr>
                         {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
-
-                <!-- ================= PAGINATION ================= -->
-                {% if orders.has_other_pages %}
-                    <nav aria-label="Orders Pagination">
-                        <ul class="pagination">
-                            {% if orders.has_previous %}
-                                <li class="page-item">
-                                    <a class="page-link" href="?page={{ orders.previous_page_number }}">Previous</a>
-                                </li>
-                            {% else %}
-                                <li class="page-item disabled">
-                                    <span class="page-link">Previous</span>
-                                </li>
-                            {% endif %}
-
-                            {% for num in orders.paginator.page_range %}
-                                {% if orders.number == num %}
-                                    <li class="page-item active">
-                                        <span class="page-link">{{ num }}</span>
-                                    </li>
-                                {% elif num > orders.number|add:'-3' and num < orders.number|add:'3' %}
-                                    <li class="page-item">
-                                        <a class="page-link" href="?page={{ num }}">{{ num }}</a>
-                                    </li>
-                                {% endif %}
-                            {% endfor %}
-
-                            {% if orders.has_next %}
-                                <li class="page-item">
-                                    <a class="page-link" href="?page={{ orders.next_page_number }}">Next</a>
-                                </li>
-                            {% else %}
-                                <li class="page-item disabled">
-                                    <span class="page-link">Next</span>
-                                </li>
-                            {% endif %}
-                        </ul>
-                    </nav>
-                {% endif %}
-                <!-- ================= END PAGINATION ================= -->
-
+                    </tbody>
+                </table>
             </div>
-        </div>
 
+            {% if orders.has_other_pages %}
+            <nav aria-label="Orders pagination">
+                <ul class="pagination orders-pagination">
+                    {% if orders.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ orders.previous_page_number }}">Previous</a>
+                    </li>
+                    {% else %}
+                    <li class="page-item disabled"><span class="page-link">Previous</span></li>
+                    {% endif %}
+
+                    {% for num in orders.paginator.page_range %}
+                        {% if orders.number == num %}
+                        <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                        {% elif num > orders.number|add:'-3' and num < orders.number|add:'3' %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                        </li>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if orders.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ orders.next_page_number }}">Next</a>
+                    </li>
+                    {% else %}
+                    <li class="page-item disabled"><span class="page-link">Next</span></li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
     </div>
 </div>
-
 {% endblock %}

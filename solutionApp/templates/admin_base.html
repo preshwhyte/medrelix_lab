@@ -1,0 +1,427 @@
+
+
+{% block title %}Admin Dashboard | SOLUTION LIS{% endblock %}
+
+{% block extra_css %}
+{{ block.super }}
+
+<style>
+    :root {
+        --admin-sidebar-width: 255px;
+        --admin-primary: #198754;
+        --admin-primary-dark: #11643d;
+        --admin-blue: #0d6efd;
+        --admin-bg: #f4f7fb;
+        --admin-text: #172b4d;
+        --admin-muted: #64748b;
+        --admin-border: #e5eaf1;
+        --admin-white: #ffffff;
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        margin: 0;
+        background: var(--admin-bg);
+    }
+
+    .admin-layout {
+        width: 100%;
+        min-height: 100vh;
+    }
+
+    .admin-sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        z-index: 1000;
+        width: var(--admin-sidebar-width);
+        display: flex;
+        flex-direction: column;
+        overflow-y: auto;
+        background: #102a43;
+        color: #fff;
+        box-shadow: 4px 0 18px rgba(15, 23, 42, 0.08);
+    }
+
+    .admin-brand {
+        padding: 25px 22px;
+        border-bottom: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .admin-brand-name {
+        margin: 0;
+        font-size: 1.25rem;
+        font-weight: 800;
+        letter-spacing: 0.3px;
+    }
+
+    .admin-brand-subtitle {
+        display: block;
+        margin-top: 5px;
+        color: #cbd5e1;
+        font-size: 0.78rem;
+    }
+
+    .admin-nav {
+        padding: 18px 12px;
+        flex: 1;
+    }
+
+    .admin-nav-label {
+        margin: 15px 12px 8px;
+        color: #9fb3c8;
+        font-size: 0.68rem;
+        font-weight: 800;
+        letter-spacing: 1.2px;
+        text-transform: uppercase;
+    }
+
+    .admin-nav a {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 13px;
+        margin-bottom: 5px;
+        color: #d9e2ec;
+        text-decoration: none;
+        font-size: 0.88rem;
+        font-weight: 500;
+        border-radius: 9px;
+        transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .admin-nav a:hover,
+    .admin-nav a.active {
+        background: rgba(25, 135, 84, 0.25);
+        color: #fff;
+    }
+
+    .admin-nav a.active {
+        border-left: 3px solid #48d597;
+    }
+
+    .admin-nav-icon {
+        width: 22px;
+        text-align: center;
+        font-size: 1rem;
+    }
+
+    .admin-sidebar-footer {
+        padding: 16px 20px;
+        border-top: 1px solid rgba(255,255,255,0.12);
+        color: #cbd5e1;
+        font-size: 0.78rem;
+    }
+
+    .admin-main {
+        width: calc(100% - var(--admin-sidebar-width));
+        min-width: 0;
+        min-height: 100vh;
+        margin-left: var(--admin-sidebar-width);
+        display: flex;
+        flex-direction: column;
+    }
+
+    .admin-topbar {
+        min-height: 72px;
+        padding: 15px 30px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        background: #fff;
+        border-bottom: 1px solid var(--admin-border);
+    }
+
+    .admin-topbar-brand {
+        color: var(--admin-text);
+        font-weight: 800;
+        font-size: 1rem;
+        letter-spacing: 0.3px;
+    }
+
+    .admin-topbar-right {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: var(--admin-muted);
+        font-size: 0.88rem;
+    }
+
+    .admin-avatar {
+        width: 38px;
+        height: 38px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: #e5f5ec;
+        color: var(--admin-primary-dark);
+        font-weight: 800;
+    }
+
+    .admin-page-header {
+        padding: 24px 30px 0;
+    }
+
+    .admin-page-title {
+        margin: 0;
+        color: var(--admin-text);
+        font-size: clamp(1.45rem, 2vw, 1.9rem);
+        font-weight: 800;
+    }
+
+    .admin-page-subtitle {
+        margin: 7px 0 0;
+        color: var(--admin-muted);
+        font-size: 0.91rem;
+        line-height: 1.6;
+    }
+
+    .admin-page {
+        width: 100%;
+        max-width: none;
+        min-width: 0;
+        margin: 0;
+        padding: 24px 30px 35px;
+    }
+
+    .admin-page *,
+    .admin-page *::before,
+    .admin-page *::after {
+        box-sizing: border-box;
+    }
+
+    .admin-mobile-toggle {
+        display: none;
+        padding: 8px 11px;
+        border: 1px solid var(--admin-border);
+        border-radius: 8px;
+        background: #fff;
+        color: var(--admin-text);
+        cursor: pointer;
+    }
+
+    .admin-overlay {
+        display: none;
+    }
+
+    @media (max-width: 1000px) {
+        .admin-sidebar {
+            transform: translateX(-100%);
+            transition: transform 0.25s ease;
+        }
+
+        .admin-sidebar.is-open {
+            transform: translateX(0);
+        }
+
+        .admin-main {
+            width: 100%;
+            margin-left: 0;
+        }
+
+        .admin-mobile-toggle {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .admin-topbar {
+            padding: 14px 20px;
+        }
+
+        .admin-page-header {
+            padding: 22px 20px 0;
+        }
+
+        .admin-page {
+            padding: 20px;
+        }
+
+        .admin-overlay.is-visible {
+            display: block;
+            position: fixed;
+            inset: 0;
+            z-index: 900;
+            background: rgba(15, 23, 42, 0.45);
+        }
+    }
+
+    @media (max-width: 600px) {
+        .admin-topbar {
+            gap: 10px;
+        }
+
+        .admin-topbar-brand {
+            font-size: 0.88rem;
+        }
+
+        .admin-topbar-right .admin-user-name {
+            display: none;
+        }
+
+        .admin-page,
+        .admin-page-header {
+            padding-left: 14px;
+            padding-right: 14px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="admin-layout">
+
+    <aside class="admin-sidebar" id="adminSidebar">
+        <div class="admin-brand">
+            <h2 class="admin-brand-name">SOLUTION LIS</h2>
+            <span class="admin-brand-subtitle">Laboratory Information System</span>
+        </div>
+
+        <nav class="admin-nav">
+            <div class="admin-nav-label">Main Menu</div>
+
+            <a href="{% url 'dashboard' %}" class="active">
+                <span class="admin-nav-icon">▦</span>
+                <span>Admin Dashboard</span>
+            </a>
+
+            <a href="{% url 'patient_list' %}">
+                <span class="admin-nav-icon">♙</span>
+                <span>Patients</span>
+            </a>
+
+            <a href="{% url 'order_list' %}">
+                <span class="admin-nav-icon">☷</span>
+                <span>Laboratory Orders</span>
+            </a>
+
+            <a href="{% url 'today_test_orders' %}">
+                <span class="admin-nav-icon">◷</span>
+                <span>Today's Test Orders</span>
+            </a>
+
+            <div class="admin-nav-label">Laboratory Setup</div>
+
+            <a href="{% url 'testcategory_create' %}">
+                <span class="admin-nav-icon">▤</span>
+                <span>Test Categories</span>
+            </a>
+
+            <a href="{% url 'test_list' %}">
+                <span class="admin-nav-icon">⚕</span>
+                <span>Laboratory Tests</span>
+            </a>
+
+            <a href="{% url 'inventory_dashboard' %}">
+                <span class="admin-nav-icon">▣</span>
+                <span>Inventory</span>
+            </a>
+
+            <div class="admin-nav-label">Finance & Users</div>
+
+            <a href="{% url 'payment_list' %}">
+                <span class="admin-nav-icon">₦</span>
+                <span>Payments</span>
+            </a>
+
+            <a href="{% url 'admin_user_management' %}">
+                <span class="admin-nav-icon">♧</span>
+                <span>User Management</span>
+            </a>
+
+            <a href="{% url 'register' %}">
+                <span class="admin-nav-icon">＋</span>
+                <span>Register User</span>
+            </a>
+        </nav>
+
+        <div class="admin-sidebar-footer">
+            <strong>SOLUTION LIS</strong><br>
+            Administration Portal
+        </div>
+    </aside>
+
+    <div class="admin-overlay" id="adminOverlay"></div>
+
+    <main class="admin-main">
+        <header class="admin-topbar">
+            <div style="display:flex;align-items:center;gap:13px;">
+                <button type="button"
+                        class="admin-mobile-toggle"
+                        id="adminMobileToggle"
+                        aria-label="Open navigation"
+                        aria-controls="adminSidebar"
+                        aria-expanded="false">
+                    ☰
+                </button>
+
+                <div class="admin-topbar-brand">Laboratory Management</div>
+            </div>
+
+            <div class="admin-topbar-right">
+                <span class="admin-user-name">
+                    {{ request.user.get_full_name|default:request.user.username|default:"Administrator" }}
+                </span>
+                <span class="admin-avatar">
+                    {{ request.user.username|default:"A"|first|upper }}
+                </span>
+            </div>
+        </header>
+
+        <section class="admin-page-header">
+            <h1 class="admin-page-title">{% block page_heading %}Admin Dashboard{% endblock %}</h1>
+            <p class="admin-page-subtitle">
+                {% block page_subtitle %}
+                    Monitor laboratory operations, users, inventory and financial performance.
+                {% endblock %}
+            </p>
+        </section>
+
+        <div class="admin-page">
+            {% block admin_content %}{% endblock %}
+        </div>
+    </main>
+</div>
+
+<script>
+    (function () {
+        const sidebar = document.getElementById("adminSidebar");
+        const toggle = document.getElementById("adminMobileToggle");
+        const overlay = document.getElementById("adminOverlay");
+
+        if (!sidebar || !toggle || !overlay) return;
+
+        function openSidebar() {
+            sidebar.classList.add("is-open");
+            overlay.classList.add("is-visible");
+            toggle.setAttribute("aria-expanded", "true");
+        }
+
+        function closeSidebar() {
+            sidebar.classList.remove("is-open");
+            overlay.classList.remove("is-visible");
+            toggle.setAttribute("aria-expanded", "false");
+        }
+
+        toggle.addEventListener("click", function () {
+            if (sidebar.classList.contains("is-open")) {
+                closeSidebar();
+            } else {
+                openSidebar();
+            }
+        });
+
+        overlay.addEventListener("click", closeSidebar);
+
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape") closeSidebar();
+        });
+    })();
+</script>
+{% endblock %}

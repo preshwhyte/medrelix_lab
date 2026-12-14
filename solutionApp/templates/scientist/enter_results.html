@@ -89,6 +89,12 @@
                                 </div>
 
                                 <div class="mb-2">
+                                    <label>Bacteria</label>
+                                    <input type="text" name="bacteria_{{ ot.id }}" class="form-control"
+                                           value="{{ ot.microscopy.bacteria|default:'' }}">
+                                </div>
+
+                                <div class="mb-2">
                                     <label>Gram Reaction</label>
                                     <input type="text" name="gram_{{ ot.id }}" class="form-control"
                                            value="{{ ot.microscopy.gram_reaction|default:'' }}">
@@ -141,10 +147,18 @@
                                     <td>
                                         <select name="{{ ab }}_{{ ot.id }}" class="form-select">
                                             <option value="">--</option>
+                                            <option value="+">+</option>
+                                            <option value="++">++</option>
+                                            <option value="+++">+++</option>
+                                            <option value="R">R</option>
+                                            
+                                        </select>
+                                        <!-- <select name="{{ ab }}_{{ ot.id }}" class="form-select">
+                                            <option value="">--</option>
                                             <option value="S">S</option>
                                             <option value="R">R</option>
                                             <option value="I">I</option>
-                                        </select>
+                                        </select> -->
                                     </td>
                                 </tr>
                                 {% endfor %}
@@ -307,6 +321,14 @@
                                 </div>
 
                                 <div class="col-md-3 mb-2">
+                                    <label>Bacteria</label>
+                                    <input type="text"
+                                           name="bacteria_{{ ot.id }}"
+                                           class="form-control"
+                                           value="{{ ot.semen_analysis.bacteria|default:'' }}">
+                                </div>
+
+                                <div class="col-md-3 mb-2">
                                     <label>Epithelial Cells</label>
                                     <input type="text"
                                            name="epithelial_cells_{{ ot.id }}"
@@ -378,6 +400,268 @@
                                 </div>
 
                             </div>
+
+
+
+
+
+                            
+                        <!-- ========================= -->
+                        <!-- HORMONAL PROFILE -->
+                        <!-- ========================= -->
+                        {% elif 'hormonal profile' in ot.test.name|lower %}
+
+                            <h6 class="text-primary mb-3">Hormonal Profile</h6>
+
+                            <div class="row">
+
+                                <div class="col-md-6 mb-2">
+                                    <label>FSH</label>
+                                    <input type="text" name="fsh_{{ ot.id }}"
+                                           class="form-control"
+                                           value="{{ ot.hormonal_profile.fsh|default:'' }}">
+                                </div>
+
+
+                                <div class="col-md-6 mb-2">
+                                    <label>LH</label>
+                                    <input type="text" name="lh_{{ ot.id }}"
+                                           class="form-control"
+                                           value="{{ ot.hormonal_profile.lh|default:'' }}">
+                                </div>
+
+
+
+                                <div class="col-md-6 mb-2">
+                                    <label>Prolactin</label>
+                                    <input type="text" name="prolactin_{{ ot.id }}"
+                                           class="form-control"
+                                           value="{{ ot.hormonal_profile.prolactin|default:'' }}">
+                                </div>
+
+
+
+                                <div class="col-md-6 mb-2">
+                                    <label>Estradiol</label>
+                                    <input type="text" name="estradiol_{{ ot.id }}"
+                                           class="form-control"
+                                           value="{{ ot.hormonal_profile.estradiol|default:'' }}">
+                                </div>
+
+                                <div class="col-md-6 mb-2">
+                                    <label>Progesterone</label>
+                                    <input type="text" name="progesterone_{{ ot.id }}"
+                                           class="form-control"
+                                           value="{{ ot.hormonal_profile.progesterone|default:'' }}">
+                                </div>
+
+                                <div class="col-md-12 mb-2">
+                                    <label>Cycle Phase</label>
+                                    <select name="cycle_phase_{{ ot.id }}" class="form-select">
+                                        <option value="">Select Cycle Phase</option>
+                                        <option value="Follicular"
+                                            {% if ot.hormonal_profile.cycle_phase == "Follicular" %}selected{% endif %}>
+                                            Follicular
+                                        </option>
+                                        <option value="Ovulation"
+                                            {% if ot.hormonal_profile.cycle_phase == "Ovulation" %}selected{% endif %}>
+                                            Ovulation
+                                        </option>
+                                        <option value="Luteal"
+                                            {% if ot.hormonal_profile.cycle_phase == "Luteal" %}selected{% endif %}>
+                                            Luteal
+                                        </option>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-12 mb-2">
+                                    <label>Cycle Day</label><br>
+
+                                    <div class="form-check form-check-inline">
+                                        <input type="checkbox"
+                                               name="day_3_{{ ot.id }}"
+                                               value="1"
+                                               class="form-check-input"
+                                               {% if ot.hormonal_profile.day_3 %}checked{% endif %}>
+                                        <label class="form-check-label">Day 3</label>
+                                    </div>
+
+                                    <div class="form-check form-check-inline">
+                                        <input type="checkbox"
+                                               name="day_21_{{ ot.id }}"
+                                               value="1"
+                                               class="form-check-input"
+                                               {% if ot.hormonal_profile.day_21 %}checked{% endif %}>
+                                        <label class="form-check-label">Day 21</label>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-12 mb-2">
+                                    <label>Comment</label>
+                                    <textarea name="hormonal_comment_{{ ot.id }}"
+                                              class="form-control"
+                                              rows="3">{{ ot.hormonal_profile.comment|default:'' }}</textarea>
+                                </div>
+
+                            </div>
+
+
+                        <!-- ========================= -->
+                        <!-- MALARIA PARASITE -->
+                        <!-- ========================= -->
+                        {% elif 'malaria' in ot.test.name|lower %}
+
+                            <div class="mb-3">
+                                <label><strong>Malaria Parasite Result</strong></label>
+
+                                <select name="malaria_result_{{ ot.id }}"
+                                        class="form-select">
+
+                                    <option value="">Select Result</option>
+
+                                    <option value="Negative"
+                                        {% if ot.malaria_parasite.result == "Negative" %}selected{% endif %}>
+                                        Negative
+                                    </option>
+
+                                    <option value="Positive (+)"
+                                        {% if ot.malaria_parasite.result == "Positive (+)" %}selected{% endif %}>
+                                        Positive (+)
+                                    </option>
+
+                                    <option value="Positive (++)"
+                                        {% if ot.malaria_parasite.result == "Positive (++)" %}selected{% endif %}>
+                                        Trophozoites of Positive (++)
+                                    </option>
+
+                                    <option value="Positive (+++)"
+                                        {% if ot.malaria_parasite.result == "Positive (+++)" %}selected{% endif %}>
+                                        Positive (+++)
+                                    </option>
+
+                                </select>
+                            </div>
+
+
+                        <!-- ========================= -->
+                        <!-- URINALYSIS -->
+                        <!-- ========================= -->
+                        {% elif 'urinalysis' in ot.test.name|lower %}
+
+                            <h6 class="text-primary mb-3">Physical Examination</h6>
+
+                            <div class="row">
+
+                                <div class="col-md-6 mb-2">
+                                    <label>Colour</label>
+                                    <input type="text"
+                                           name="urine_colour_{{ ot.id }}"
+                                           class="form-control"
+                                           value="{{ ot.urinalysis.colour|default:'' }}">
+                                </div>
+
+                                <div class="col-md-6 mb-2">
+                                    <label>Appearance</label>
+                                    <input type="text"
+                                           name="urine_appearance_{{ ot.id }}"
+                                           class="form-control"
+                                           value="{{ ot.urinalysis.appearance|default:'' }}">
+                                </div>
+
+                                <div class="col-md-6 mb-2">
+                                    <label>Specific Gravity</label>
+                                    <input type="text"
+                                           name="urine_specific_gravity_{{ ot.id }}"
+                                           class="form-control"
+                                           value="{{ ot.urinalysis.specific_gravity|default:'' }}">
+                                </div>
+
+                                <div class="col-md-6 mb-2">
+                                    <label>pH</label>
+                                    <input type="text"
+                                           name="urine_ph_{{ ot.id }}"
+                                           class="form-control"
+                                           value="{{ ot.urinalysis.ph|default:'' }}">
+                                </div>
+
+                            </div>
+
+                            <hr>
+
+                            <h6 class="text-primary mb-3">Chemical Examination</h6>
+
+                            <div class="row">
+
+                                <div class="col-md-6 mb-2">
+                                    <label>Protein</label>
+                                    <input type="text"
+                                           name="urine_protein_{{ ot.id }}"
+                                           class="form-control"
+                                           value="{{ ot.urinalysis.protein|default:'' }}">
+                                </div>
+
+                                <div class="col-md-6 mb-2">
+                                    <label>Glucose</label>
+                                    <input type="text"
+                                           name="urine_glucose_{{ ot.id }}"
+                                           class="form-control"
+                                           value="{{ ot.urinalysis.glucose|default:'' }}">
+                                </div>
+
+                                <div class="col-md-6 mb-2">
+                                    <label>Ketones</label>
+                                    <input type="text"
+                                           name="urine_ketones_{{ ot.id }}"
+                                           class="form-control"
+                                           value="{{ ot.urinalysis.ketones|default:'' }}">
+                                </div>
+
+                                <div class="col-md-6 mb-2">
+                                    <label>Bilirubin</label>
+                                    <input type="text"
+                                           name="urine_bilirubin_{{ ot.id }}"
+                                           class="form-control"
+                                           value="{{ ot.urinalysis.bilirubin|default:'' }}">
+                                </div>
+
+                                <div class="col-md-6 mb-2">
+                                    <label>Urobilinogen</label>
+                                    <input type="text"
+                                           name="urine_urobilinogen_{{ ot.id }}"
+                                           class="form-control"
+                                           value="{{ ot.urinalysis.urobilinogen|default:'' }}">
+                                </div>
+
+                                <div class="col-md-6 mb-2">
+                                    <label>Blood</label>
+                                    <input type="text"
+                                           name="urine_blood_{{ ot.id }}"
+                                           class="form-control"
+                                           value="{{ ot.urinalysis.blood|default:'' }}">
+                                </div>
+
+                                <div class="col-md-6 mb-2">
+                                    <label>Nitrite</label>
+                                    <input type="text"
+                                           name="urine_nitrite_{{ ot.id }}"
+                                           class="form-control"
+                                           value="{{ ot.urinalysis.nitrite|default:'' }}">
+                                </div>
+
+                                <div class="col-md-6 mb-2">
+                                    <label>Leukocyte Esterase</label>
+                                    <input type="text"
+                                           name="urine_leukocyte_esterase_{{ ot.id }}"
+                                           class="form-control"
+                                           value="{{ ot.urinalysis.leukocyte_esterase|default:'' }}">
+                                </div>
+
+                            </div>
+
+
+                        
+
+
 
                         <!-- ========================= -->
                         <!-- 🧪 NORMAL TEST -->

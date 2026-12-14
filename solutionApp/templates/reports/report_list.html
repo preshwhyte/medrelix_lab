@@ -1,314 +1,738 @@
-{% extends "base.html" %}
-{% block title %}Result Reports{% endblock %}
+
+{% extends "base2.html" %}
+
+{% block title %}Result Reports | SOLUTION{% endblock %}
+
+{% block page_heading %}Approved Result Reports{% endblock %}
+
+{% block page_subtitle %}
+Review approved laboratory reports, filter by patient ID or approval date, and access report documents.
+{% endblock %}
 
 {% block extra_css %}
 <style>
+/* ================= RESULT REPORTS ================= */
 
-/* ================= PAGE ================= */
-
-.report-page{
-    padding:40px 0;
+.sr-page {
+    padding: 8px 0 30px;
+    color: #243447;
 }
 
-/* ================= HEADER ================= */
-
-.page-header{
-    margin-bottom:25px;
+.sr-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
 }
 
-/* ================= FILTER ================= */
-
-.filter-card{
-    border-radius:18px;
-    background:white;
-    box-shadow:0 15px 40px rgba(0,0,0,0.05);
-    padding:25px;
+.sr-toolbar p {
+    margin: 0;
+    color: #718096;
+    font-size: 13px;
 }
 
-/* ================= TABLE ================= */
-
-.report-table{
-    border-radius:20px;
-    overflow:hidden;
-    background:white;
-    box-shadow:0 20px 50px rgba(0,0,0,0.05);
+.sr-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    border: 0;
+    border-radius: 10px;
+    padding: 10px 15px;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all .2s ease;
 }
 
-.report-table thead{
-    background:#0d6efd;
-    color:white;
+.sr-btn:hover {
+    transform: translateY(-1px);
+    filter: brightness(.96);
 }
 
-.report-table tbody tr{
-    transition:0.2s;
+.sr-btn-export {
+    background: #198754;
+    color: #fff;
 }
 
-.report-table tbody tr:hover{
-    background:#f1f7ff;
+.sr-btn-filter {
+    background: #157347;
+    color: #fff;
 }
 
-/* ================= ACTION BUTTONS ================= */
-
-.action-btn{
-    border-radius:10px;
-    font-size:13px;
-    padding:6px 12px;
-    font-weight:600;
+.sr-btn-reset {
+    background: #eef2f6;
+    color: #475569;
 }
 
-.view-btn{background:#0d6efd;color:white;}
-.pdf-btn{background:#dc3545;color:white;}
-.csv-btn{background:#198754;color:white;}
+/* ================= FILTER CARD ================= */
+
+.sr-filter-card {
+    background: #fff;
+    border: 1px solid #e8eee9;
+    border-radius: 16px;
+    padding: 22px;
+    margin-bottom: 22px;
+    box-shadow: 0 5px 20px rgba(28, 60, 40, .04);
+}
+
+.sr-section-heading {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 18px;
+    font-size: 15px;
+    font-weight: 750;
+    color: #243447;
+}
+
+.sr-section-heading i {
+    color: #198754;
+    font-size: 18px;
+}
+
+.sr-filter-card .form-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: #475569;
+    margin-bottom: 7px;
+}
+
+.sr-filter-card .form-control {
+    min-height: 42px;
+    border-radius: 9px;
+    border-color: #dce5df;
+    font-size: 13px;
+}
+
+.sr-filter-card .form-control:focus {
+    border-color: #198754;
+    box-shadow: 0 0 0 3px rgba(25, 135, 84, .10);
+}
+
+/* ================= REPORT TABLE ================= */
+
+.sr-table-card {
+    background: #fff;
+    border: 1px solid #e8eee9;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 5px 22px rgba(28, 60, 40, .04);
+}
+
+.sr-table-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 19px 22px;
+    border-bottom: 1px solid #edf1ee;
+}
+
+.sr-table-header h5 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 750;
+}
+
+.sr-table-header p {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: #718096;
+}
+
+.sr-count {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #e9f7ef;
+    color: #157347;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 750;
+}
+
+.sr-table {
+    margin-bottom: 0;
+    min-width: 760px;
+}
+
+.sr-table thead th {
+    background: #f3f8f4;
+    color: #52665a;
+    border-bottom: 1px solid #e5ece7;
+    padding: 14px 16px;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .35px;
+    white-space: nowrap;
+}
+
+.sr-table tbody td {
+    padding: 15px 16px;
+    border-color: #edf1ee;
+    font-size: 13px;
+    vertical-align: middle;
+}
+
+.sr-table tbody tr {
+    transition: background .18s ease;
+}
+
+.sr-table tbody tr:hover {
+    background: #f7fbf8;
+}
+
+.sr-patient-name {
+    color: #243447;
+    font-weight: 750;
+}
+
+.sr-patient-id {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 7px;
+    background: #edf2f7;
+    color: #475569;
+    font-size: 11px;
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.sr-approved {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: #157347;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.sr-approver {
+    color: #526174;
+    font-weight: 600;
+}
+
+/* ================= ACTIONS ================= */
+
+.sr-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+}
+
+.sr-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: 750;
+    white-space: nowrap;
+    transition: all .2s ease;
+}
+
+.sr-action:hover {
+    transform: translateY(-1px);
+}
+
+.sr-action-view {
+    background: #e7f0ff;
+    color: #175cd3;
+}
+
+.sr-action-pdf {
+    background: #fff0ef;
+    color: #c62828;
+}
+
+.sr-action-normal {
+    background: #e8f5ed;
+    color: #157347;
+}
+
+.sr-action-separate {
+    background: #fff4e5;
+    color: #a45b00;
+}
+
+/* ================= EMPTY STATE ================= */
+
+.sr-empty {
+    text-align: center;
+    padding: 48px 20px !important;
+}
+
+.sr-empty-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 54px;
+    height: 54px;
+    margin: 0 auto 14px;
+    border-radius: 16px;
+    background: #eef7f0;
+    color: #198754;
+    font-size: 24px;
+}
+
+.sr-empty h6 {
+    margin-bottom: 6px;
+    font-weight: 750;
+    color: #344054;
+}
+
+.sr-empty p {
+    margin: 0;
+    font-size: 13px;
+    color: #718096;
+}
 
 /* ================= PAGINATION ================= */
 
-.pagination .page-link{
-    border-radius:8px;
+.sr-pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding: 18px 22px;
+    border-top: 1px solid #edf1ee;
 }
 
-/* ================= EMPTY ================= */
-
-.empty-state{
-    text-align:center;
-    padding:40px;
-    color:#777;
+.sr-pagination-info {
+    font-size: 12px;
+    color: #718096;
 }
 
+.sr-pagination .pagination {
+    margin: 0;
+    gap: 4px;
+}
+
+.sr-pagination .page-link {
+    min-width: 33px;
+    text-align: center;
+    border: 0;
+    border-radius: 8px;
+    color: #475569;
+    font-size: 12px;
+}
+
+.sr-pagination .page-item.active .page-link {
+    background: #198754;
+    color: #fff;
+}
+
+.sr-pagination .page-item.disabled .page-link {
+    color: #a0aab5;
+    background: #f5f7f8;
+}
+
+/* ================= RESPONSIVE ================= */
+
+@media (max-width: 767px) {
+    .sr-toolbar {
+        align-items: stretch;
+    }
+
+    .sr-toolbar .sr-btn {
+        width: 100%;
+    }
+
+    .sr-filter-card {
+        padding: 17px;
+    }
+
+    .sr-table-header {
+        padding: 16px;
+    }
+
+    .sr-pagination {
+        padding: 16px;
+    }
+
+    .sr-pagination nav {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .sr-pagination .pagination {
+        flex-wrap: wrap;
+    }
+}
 </style>
 {% endblock %}
 
+
 {% block content %}
+<div class="sr-page">
 
-<div class="report-page container">
+    <!-- PAGE TOOLBAR -->
+    <div class="sr-toolbar">
+        <div>
+            <p>Laboratory Information System / Result Management</p>
+        </div>
 
-<!-- ================= HEADER ================= -->
+        <div class="d-flex align-items-center flex-wrap gap-2">
+            <a href="{% url 'dashboard' %}"
+               class="sr-btn sr-btn-reset">
+                <i class="bi bi-arrow-left"></i>
+                Back to Dashboard
+            </a>
 
-<div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <a href="{% url 'download_all_reports_csv' %}"
+               class="sr-btn sr-btn-export">
+                <i class="bi bi-file-earmark-spreadsheet"></i>
+                Download All Reports (CSV)
+            </a>
+        </div>
+    </div>
 
-<h3 class="fw-bold mb-0">
-Approved Result Reports
-</h3>
 
-<a href="{% url 'download_all_reports_csv' %}"
-class="btn btn-dark rounded-pill px-4">
-⬇ Download All Reports (CSV)
-</a>
+    <!-- FILTERS -->
+    <div class="sr-filter-card">
+        <div class="sr-section-heading">
+            <i class="bi bi-funnel"></i>
+            Filter Approved Reports
+        </div>
+
+        <form method="GET">
+            <div class="row g-3 align-items-end">
+
+                <div class="col-12 col-md-4">
+                    <label for="sr-patient-id" class="form-label">
+                        Patient ID
+                    </label>
+
+                    <input
+                        id="sr-patient-id"
+                        type="text"
+                        name="patient_id"
+                        class="form-control"
+                        placeholder="Enter patient ID"
+                        value="{{ patient_id|default_if_none:'' }}"
+                    >
+                </div>
+
+                <div class="col-12 col-md-3">
+                    <label for="sr-start-date" class="form-label">
+                        From Date
+                    </label>
+
+                    <input
+                        id="sr-start-date"
+                        type="date"
+                        name="start_date"
+                        class="form-control"
+                        value="{{ start_date|default_if_none:'' }}"
+                    >
+                </div>
+
+                <div class="col-12 col-md-3">
+                    <label for="sr-end-date" class="form-label">
+                        To Date
+                    </label>
+
+                    <input
+                        id="sr-end-date"
+                        type="date"
+                        name="end_date"
+                        class="form-control"
+                        value="{{ end_date|default_if_none:'' }}"
+                    >
+                </div>
+
+                <div class="col-12 col-md-2">
+                    <div class="d-grid gap-2">
+
+                        <button type="submit" class="sr-btn sr-btn-filter">
+                            <i class="bi bi-search"></i>
+                            Apply Filters
+                        </button>
+
+                        <a href="{% url 'result_report_list' %}"
+                           class="sr-btn sr-btn-reset">
+                            <i class="bi bi-arrow-counterclockwise"></i>
+                            Reset
+                        </a>
+
+                    </div>
+                </div>
+
+            </div>
+        </form>
+    </div>
+
+
+    <!-- REPORT TABLE -->
+    <div class="sr-table-card">
+
+        <div class="sr-table-header">
+            <div>
+                <h5>Approved Reports</h5>
+                <p>
+                    View approved patient results and download normal
+                    or individual supplementary PDF reports.
+                </p>
+            </div>
+
+            <span class="sr-count">
+                <i class="bi bi-patch-check-fill"></i>
+                Approved Reports
+            </span>
+        </div>
+
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle sr-table">
+
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Patient</th>
+                        <th>Patient ID</th>
+                        <th>Latest Approval</th>
+                        <th>Approved By</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+
+                <tbody>
+
+                    {% for report in reports %}
+
+                    <tr>
+
+                        <td class="text-muted">
+                            {{ reports.start_index|add:forloop.counter0 }}
+                        </td>
+
+
+                        <!-- PATIENT -->
+                        <td>
+                            <div class="sr-patient-name">
+                                {{ report.patient.first_name }}
+                                {{ report.patient.last_name }}
+                            </div>
+                        </td>
+
+
+                        <!-- PATIENT ID -->
+                        <td>
+                            <span class="sr-patient-id">
+                                {{ report.patient.patient_id }}
+                            </span>
+                        </td>
+
+
+                        <!-- LATEST INDIVIDUAL RESULT APPROVAL -->
+                        <td>
+                            <span class="sr-approved">
+                                <i class="bi bi-check-circle-fill"></i>
+
+                                {{ report.latest_result_approval|date:"M d, Y" }}
+                            </span>
+
+                            <div class="text-muted small mt-1">
+                                {{ report.latest_result_approval|date:"H:i" }}
+                            </div>
+                        </td>
+
+
+                        <!-- APPROVER -->
+                        <td>
+                            <span class="sr-approver">
+                                {% if report.approved_by %}
+                                    {{ report.approved_by.username }}
+                                {% else %}
+                                    Multiple / Pending
+                                {% endif %}
+                            </span>
+                        </td>
+
+
+                        <!-- ACTIONS -->
+                        <td>
+                            <div class="sr-actions">
+
+                                <!-- VIEW -->
+                                <a href="{% url 'result_report_detail' report.id %}"
+                                   class="sr-action sr-action-view">
+                                    <i class="bi bi-eye"></i>
+                                    View
+                                </a>
+
+
+                                <!-- NORMAL REPORT -->
+                                {% with approved_tests=report.order_tests.all %}
+
+                                    {% for ot in approved_tests %}
+
+                                        {% if ot.is_approved and ot.test.test_type == "single" and ot.report_type == "normal" %}
+
+                                            {% ifchanged ot.report_type %}
+                                                <a href="{% url 'report_pdf' report.id %}?report_type=normal"
+                                                class="sr-action sr-action-normal">
+                                                    <i class="bi bi-file-earmark-pdf"></i>
+                                                    Normal PDF
+                                                </a>
+                                            {% endifchanged %}
+
+                                        {% endif %}
+
+                                    {% endfor %}
+
+
+                                    <!-- INDIVIDUAL SUPPLEMENTARY REPORTS -->
+                                    {% for ot in approved_tests %}
+
+                                        {% if ot.is_approved and ot.test.test_type == "single" and ot.report_type == "separate" %}
+
+                                            <a href="{% url 'report_pdf' report.id %}?report_type=separate&amp;order_test_id={{ ot.id }}"
+                                            class="sr-action sr-action-separate">
+                                                <i class="bi bi-file-earmark-pdf"></i>
+                                                {{ ot.test.name }} PDF
+                                            </a>
+
+                                        {% endif %}
+
+                                    {% endfor %}
+
+                                {% endwith %}
+
+                            </div>
+                        </td>
+
+                    </tr>
+
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="6" class="sr-empty">
+
+                            <div class="sr-empty-icon">
+                                <i class="bi bi-clipboard2-x"></i>
+                            </div>
+
+                            <h6>No approved reports found</h6>
+
+                            <p>
+                                Try changing your filters or check again when
+                                approved results are available.
+                            </p>
+
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+        </div>
+
+
+        <!-- PAGINATION -->
+        {% if reports.has_other_pages %}
+
+        <div class="sr-pagination">
+
+            <div class="sr-pagination-info">
+                Page <strong>{{ reports.number }}</strong>
+                of <strong>{{ reports.paginator.num_pages }}</strong>
+
+                {% if reports.paginator.count %}
+                    &middot; {{ reports.paginator.count }} reports
+                {% endif %}
+            </div>
+
+
+            <nav aria-label="Approved reports pagination">
+                <ul class="pagination pagination-sm">
+
+                    {% if reports.has_previous %}
+
+                    <li class="page-item">
+                        <a class="page-link"
+                           href="?page=1{% if patient_id %}&amp;patient_id={{ patient_id|urlencode }}{% endif %}{% if start_date %}&amp;start_date={{ start_date|urlencode }}{% endif %}{% if end_date %}&amp;end_date={{ end_date|urlencode }}{% endif %}"
+                           aria-label="First page">
+                            <i class="bi bi-chevron-double-left"></i>
+                        </a>
+                    </li>
+
+
+                    <li class="page-item">
+                        <a class="page-link"
+                           href="?page={{ reports.previous_page_number }}{% if patient_id %}&amp;patient_id={{ patient_id|urlencode }}{% endif %}{% if start_date %}&amp;start_date={{ start_date|urlencode }}{% endif %}{% if end_date %}&amp;end_date={{ end_date|urlencode }}{% endif %}">
+                            Previous
+                        </a>
+                    </li>
+
+                    {% endif %}
+
+
+                    {% for num in reports.paginator.page_range %}
+
+                        {% if num == reports.number %}
+
+                            <li class="page-item active">
+                                <span class="page-link">{{ num }}</span>
+                            </li>
+
+                        {% elif num > reports.number|add:'-3' and num < reports.number|add:'3' %}
+
+                            <li class="page-item">
+                                <a class="page-link"
+                                   href="?page={{ num }}{% if patient_id %}&amp;patient_id={{ patient_id|urlencode }}{% endif %}{% if start_date %}&amp;start_date={{ start_date|urlencode }}{% endif %}{% if end_date %}&amp;end_date={{ end_date|urlencode }}{% endif %}">
+                                    {{ num }}
+                                </a>
+                            </li>
+
+                        {% endif %}
+
+                    {% endfor %}
+
+
+                    {% if reports.has_next %}
+
+                    <li class="page-item">
+                        <a class="page-link"
+                           href="?page={{ reports.next_page_number }}{% if patient_id %}&amp;patient_id={{ patient_id|urlencode }}{% endif %}{% if start_date %}&amp;start_date={{ start_date|urlencode }}{% endif %}{% if end_date %}&amp;end_date={{ end_date|urlencode }}{% endif %}">
+                            Next
+                        </a>
+                    </li>
+
+
+                    <li class="page-item">
+                        <a class="page-link"
+                           href="?page={{ reports.paginator.num_pages }}{% if patient_id %}&amp;patient_id={{ patient_id|urlencode }}{% endif %}{% if start_date %}&amp;start_date={{ start_date|urlencode }}{% endif %}{% if end_date %}&amp;end_date={{ end_date|urlencode }}{% endif %}"
+                           aria-label="Last page">
+                            <i class="bi bi-chevron-double-right"></i>
+                        </a>
+                    </li>
+
+                    {% endif %}
+
+                </ul>
+            </nav>
+
+        </div>
+
+        {% endif %}
+
+    </div>
 
 </div>
-
-
-<!-- ================= FILTER CARD ================= -->
-
-<div class="filter-card mb-4">
-
-<form method="GET">
-
-<div class="row g-3 align-items-end">
-
-<!-- Patient ID -->
-<div class="col-md-4">
-<label class="form-label fw-semibold">🔎 Patient ID</label>
-<input type="text"
-name="patient_id"
-class="form-control"
-placeholder="Search Patient ID"
-value="{{ patient_id|default_if_none:'' }}">
-</div>
-
-<!-- Start Date -->
-<div class="col-md-3">
-<label class="form-label fw-semibold">📅 From</label>
-<input type="date"
-name="start_date"
-class="form-control"
-value="{{ start_date }}">
-</div>
-
-<!-- End Date -->
-<div class="col-md-3">
-<label class="form-label fw-semibold">📅 To</label>
-<input type="date"
-name="end_date"
-class="form-control"
-value="{{ end_date }}">
-</div>
-
-<!-- Button -->
-<div class="col-md-2 d-grid">
-<button class="btn btn-primary">
-🔍 Filter
-</button>
-</div>
-
-</div>
-
-</form>
-
-</div>
-
-
-<!-- ================= TABLE ================= -->
-
-<div class="report-table">
-
-<div class="table-responsive">
-
-<table class="table align-middle table-hover mb-0">
-
-<thead>
-<tr>
-<th>#</th>
-<th>Patient</th>
-<th>Patient ID</th>
-<th>Date Approved</th>
-<th>Approved By</th>
-<th width="220">Actions</th>
-</tr>
-</thead>
-
-<tbody>
-
-{% for report in reports %}
-
-<tr>
-
-<td>{{ forloop.counter }}</td>
-
-<td>
-<strong>
-{{ report.patient.first_name }}
-{{ report.patient.last_name }}
-</strong>
-</td>
-
-<td>
-<span class="badge bg-secondary">
-{{ report.patient.patient_id }}
-</span>
-</td>
-
-<td>
-{{ report.approved_at|date:"M d, Y H:i" }}
-</td>
-
-<td>
-{{ report.approved_by.username|default:"-" }}
-</td>
-
-<td>
-
-<a href="{% url 'result_report_detail' report.id %}"
-class="btn btn-sm action-btn view-btn">
-View
-</a>
-
-<a href="{% url 'report_pdf' report.id %}"
-class="btn btn-sm action-btn pdf-btn">
-PDF
-</a>
-
-
-</td>
-
-</tr>
-
-{% empty %}
-
-<tr>
-<td colspan="6">
-<div class="empty-state">
-🚫 No approved reports found
-</div>
-</td>
-</tr>
-
-{% endfor %}
-
-</tbody>
-
-</table>
-
-</div>
-
-</div>
-
-
-<!-- ================= PAGINATION ================= -->
-
-{% if reports.has_other_pages %}
-
-<div class="d-flex justify-content-between align-items-center mt-4 flex-wrap">
-
-<div class="text-muted small">
-Page {{ reports.number }} of {{ reports.paginator.num_pages }}
-</div>
-
-<nav>
-
-<ul class="pagination pagination-sm mb-0">
-
-{% if reports.has_previous %}
-
-<li class="page-item">
-<a class="page-link"
-href="?page={{ reports.previous_page_number }}
-{% if patient_id %}&patient_id={{ patient_id }}{% endif %}
-{% if start_date %}&start_date={{ start_date }}{% endif %}
-{% if end_date %}&end_date={{ end_date }}{% endif %}">
-Previous
-</a>
-</li>
-
-{% endif %}
-
-
-{% for num in reports.paginator.page_range %}
-
-{% if reports.number == num %}
-
-<li class="page-item active">
-<span class="page-link">{{ num }}</span>
-</li>
-
-{% elif num > reports.number|add:'-3' and num < reports.number|add:'3' %}
-
-<li class="page-item">
-<a class="page-link"
-href="?page={{ num }}
-{% if patient_id %}&patient_id={{ patient_id }}{% endif %}
-{% if start_date %}&start_date={{ start_date }}{% endif %}
-{% if end_date %}&end_date={{ end_date }}{% endif %}">
-{{ num }}
-</a>
-</li>
-
-{% endif %}
-
-{% endfor %}
-
-
-{% if reports.has_next %}
-
-<li class="page-item">
-<a class="page-link"
-href="?page={{ reports.next_page_number }}
-{% if patient_id %}&patient_id={{ patient_id }}{% endif %}
-{% if start_date %}&start_date={{ start_date }}{% endif %}
-{% if end_date %}&end_date={{ end_date }}{% endif %}">
-Next
-</a>
-</li>
-
-{% endif %}
-
-</ul>
-
-</nav>
-
-</div>
-
-{% endif %}
-
-</div>
-
 {% endblock %}

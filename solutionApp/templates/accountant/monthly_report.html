@@ -1,149 +1,905 @@
-{% extends 'base.html' %}
+
+{% extends "base2.html" %}
+
+{% block title %}Monthly Financial Report | SOLUTION Reception Portal{% endblock %}
+
+{% block page_heading %}Monthly Financial Report{% endblock %}
+{% block page_subtitle %}Financial performance, payment transactions, and outstanding balances.{% endblock %}
+
+{% block extra_css %}
+<style>
+:root {
+    --report-teal: #087f8c;
+    --report-teal-dark: #075c66;
+    --report-teal-light: #e8f7f8;
+    --report-ink: #203542;
+    --report-muted: #718096;
+    --report-border: #e5edf0;
+    --report-bg: #f4f8fa;
+}
+
+.report-page,
+.report-page * {
+    box-sizing: border-box;
+}
+
+.report-page {
+    width: 100%;
+    min-width: 0;
+    color: var(--report-ink);
+}
+
+/* Header */
+.report-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 23px;
+}
+
+.report-eyebrow {
+    margin: 0 0 5px;
+    color: var(--report-teal);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.1px;
+    text-transform: uppercase;
+}
+
+.report-title {
+    margin: 0;
+    color: var(--report-ink);
+    font-size: clamp(21px, 2vw, 27px);
+    font-weight: 800;
+    letter-spacing: -.6px;
+}
+
+.report-subtitle {
+    margin: 7px 0 0;
+    color: var(--report-muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.report-period {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 13px;
+    border: 1px solid var(--report-border);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--report-teal-dark);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* Cards */
+.report-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 23px;
+}
+
+.report-summary-card {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    min-width: 0;
+    padding: 20px;
+    overflow: hidden;
+    border: 1px solid var(--report-border);
+    border-radius: 15px;
+    background: #fff;
+    box-shadow: 0 6px 22px rgba(29, 64, 78, .035);
+}
+
+.report-summary-content {
+    min-width: 0;
+}
+
+.report-summary-label {
+    margin-bottom: 10px;
+    color: var(--report-muted);
+    font-size: 12px;
+    font-weight: 650;
+    line-height: 1.5;
+}
+
+.report-summary-value {
+    margin: 0;
+    color: var(--report-ink);
+    font-size: clamp(19px, 2vw, 26px);
+    font-weight: 800;
+    letter-spacing: -.5px;
+    overflow-wrap: anywhere;
+}
+
+.report-summary-note {
+    margin-top: 8px;
+    color: var(--report-muted);
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.report-summary-icon {
+    display: grid;
+    place-items: center;
+    width: 43px;
+    height: 43px;
+    flex: 0 0 43px;
+    border-radius: 12px;
+    background: var(--report-teal-light);
+    color: var(--report-teal);
+    font-size: 20px;
+}
+
+.report-summary-icon.blue {
+    background: #eaf1ff;
+    color: #285db6;
+}
+
+.report-summary-icon.amber {
+    background: #fff5df;
+    color: #a86c0a;
+}
+
+.report-summary-icon.cyan {
+    background: #e5f7fb;
+    color: #08788b;
+}
+
+.report-summary-icon.purple {
+    background: #f0eaff;
+    color: #7050b5;
+}
+
+.report-summary-icon.red {
+    background: #fff0f0;
+    color: #c33743;
+}
+
+/* General card */
+.report-card {
+    min-width: 0;
+    margin-bottom: 22px;
+    overflow: hidden;
+    border: 1px solid var(--report-border);
+    border-radius: 15px;
+    background: #fff;
+    box-shadow: 0 8px 26px rgba(29, 64, 78, .04);
+}
+
+.report-card-header {
+    padding: 19px 22px;
+    border-bottom: 1px solid var(--report-border);
+}
+
+.report-card-title {
+    margin: 0;
+    color: var(--report-ink);
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.report-card-description {
+    margin: 5px 0 0;
+    color: var(--report-muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.report-card-body {
+    padding: 21px 22px;
+}
+
+/* Filters */
+.report-filter-form .form-label {
+    margin-bottom: 7px;
+    color: #526675;
+    font-size: 12px;
+    font-weight: 750;
+}
+
+.report-filter-form .form-control,
+.report-filter-form .form-select {
+    min-height: 43px;
+    border: 1px solid #dce6e9;
+    border-radius: 9px;
+    color: var(--report-ink);
+    font-size: 13px;
+    background-color: #fff;
+}
+
+.report-filter-form .form-control:focus,
+.report-filter-form .form-select:focus {
+    border-color: #48aeb6;
+    box-shadow: 0 0 0 .2rem rgba(8, 127, 140, .12);
+}
+
+.report-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 41px;
+    padding: 10px 15px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 750;
+    text-decoration: none;
+    transition: background .18s ease, border-color .18s ease;
+}
+
+.report-btn-primary {
+    background: var(--report-teal);
+    color: #fff;
+}
+
+.report-btn-primary:hover {
+    background: var(--report-teal-dark);
+    color: #fff;
+}
+
+.report-btn-outline {
+    border-color: #dce6e9;
+    background: #fff;
+    color: #536a77;
+}
+
+.report-btn-outline:hover {
+    border-color: #b7d6da;
+    background: #f5fafb;
+    color: var(--report-teal-dark);
+}
+
+.report-btn-pdf {
+    background: #c9434d;
+    color: #fff;
+}
+
+.report-btn-pdf:hover {
+    background: #a92e38;
+    color: #fff;
+}
+
+.report-btn-csv {
+    background: #198754;
+    color: #fff;
+}
+
+.report-btn-csv:hover {
+    background: #146c43;
+    color: #fff;
+}
+
+/* Table toolbar */
+.report-table-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 19px 22px;
+    border-bottom: 1px solid var(--report-border);
+}
+
+.report-record-count {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    background: var(--report-teal-light);
+    color: var(--report-teal-dark);
+    font-size: 11px;
+    font-weight: 750;
+}
+
+/* Export buttons */
+.report-export-section {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 18px 22px;
+    border-top: 1px solid var(--report-border);
+    background: #fbfdfe;
+}
+
+.report-export-description {
+    margin: 0;
+    color: var(--report-muted);
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.report-export-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+}
+
+/* Transactions table */
+.report-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.report-table {
+    width: 100%;
+    min-width: 850px;
+    margin: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.report-table thead th {
+    padding: 14px 16px;
+    border: 0;
+    border-bottom: 1px solid var(--report-border);
+    background: #f5f9fa;
+    color: #647887;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.report-table tbody td {
+    padding: 15px 16px;
+    border-bottom: 1px solid #edf1f4;
+    color: #425765;
+    font-size: 12px;
+    vertical-align: middle;
+}
+
+.report-table tbody tr {
+    transition: background .18s ease;
+}
+
+.report-table tbody tr:hover {
+    background: #f8fbfc;
+}
+
+.report-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.report-date {
+    color: #536a77;
+    white-space: nowrap;
+    font-size: 11px;
+}
+
+.report-order-id {
+    color: var(--report-teal);
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.report-patient-id {
+    display: block;
+    color: var(--report-ink);
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.report-patient-name {
+    display: block;
+    margin-top: 4px;
+    color: var(--report-muted);
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.report-amount {
+    color: #13815d;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.report-balance {
+    color: #c33743;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.report-method {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 9px;
+    border: 1px solid #dce6e9;
+    border-radius: 7px;
+    background: #f5f9fa;
+    color: #536a77;
+    font-size: 10px;
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.report-receiver {
+    color: #425765;
+    font-weight: 600;
+}
+
+/* Empty state */
+.report-empty-state {
+    padding: 52px 20px !important;
+    text-align: center;
+}
+
+.report-empty-icon {
+    display: grid;
+    place-items: center;
+    width: 55px;
+    height: 55px;
+    margin: 0 auto 13px;
+    border-radius: 16px;
+    background: #edf5f6;
+    color: var(--report-teal);
+    font-size: 23px;
+}
+
+.report-empty-title {
+    margin-bottom: 6px;
+    color: var(--report-ink);
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.report-empty-text {
+    margin: 0;
+    color: var(--report-muted);
+    font-size: 12px;
+}
+
+/* Responsive */
+@media (max-width: 1100px) {
+    .report-summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 767.98px) {
+    .report-header {
+        align-items: flex-start;
+    }
+
+    .report-summary-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .report-summary-card {
+        padding: 17px;
+    }
+
+    .report-summary-value {
+        font-size: 24px;
+    }
+
+    .report-card-header,
+    .report-card-body {
+        padding: 17px 15px;
+    }
+
+    .report-table-toolbar {
+        padding: 16px 15px;
+    }
+
+    .report-export-section {
+        align-items: stretch;
+        padding: 16px 15px;
+    }
+
+    .report-export-actions {
+        width: 100%;
+    }
+
+    .report-export-actions .report-btn {
+        flex: 1;
+    }
+}
+
+@media (max-width: 420px) {
+    .report-title {
+        font-size: 21px;
+    }
+
+    .report-summary-icon {
+        width: 39px;
+        height: 39px;
+        flex-basis: 39px;
+        font-size: 18px;
+    }
+
+    .report-export-actions {
+        flex-direction: column;
+    }
+
+    .report-export-actions .report-btn {
+        width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .report-page *,
+    .report-page *::before,
+    .report-page *::after {
+        transition: none !important;
+        animation: none !important;
+    }
+}
+</style>
+{% endblock %}
+
+
 {% block content %}
+<div class="report-page">
 
-<h2>Monthly Financial Report</h2>
+    <!-- PAGE HEADER -->
+    <div class="report-header">
+        <div>
+            <p class="report-eyebrow">Finance &amp; Accounting</p>
+            <h2 class="report-title">Monthly Financial Report</h2>
+            <p class="report-subtitle">
+                Review revenue, payment methods, transactions, and outstanding balances.
+            </p>
+        </div>
 
-<!-- ✅ Filter Form -->
-<form method="GET" class="mb-4">
-    <div class="row">
+        <div class="report-period">
+            <i class="bi bi-calendar3" aria-hidden="true"></i>
+            <span>
+                {% for m_number, m_name in months %}
+                    {% if m_number == month %}
+                        {{ m_name }}
+                    {% endif %}
+                {% endfor %}
+                {{ year }}
+            </span>
+        </div>
+    </div>
 
-<div class="col-md-3">
-    <label>Month</label>
-    <select name="month" class="form-control">
-        {% for m_number, m_name in months %}
-            <option value="{{ m_number }}"
-                {% if m_number == month %}selected{% endif %}>
-                {{ m_name }}
-            </option>
-        {% endfor %}
-    </select>
+
+    <!-- MONTH AND YEAR FILTER -->
+    <section class="report-card" aria-labelledby="report-filter-heading">
+
+        <div class="report-card-header">
+            <h3 class="report-card-title" id="report-filter-heading">
+                <i class="bi bi-funnel me-2" aria-hidden="true"></i>
+                Report Period
+            </h3>
+            <p class="report-card-description">
+                Choose a month and year to review the corresponding financial records.
+            </p>
+        </div>
+
+        <div class="report-card-body">
+            <form method="GET" class="report-filter-form">
+                <div class="row g-3 align-items-end">
+
+                    <div class="col-12 col-md-4">
+                        <label for="report-month" class="form-label">
+                            <i class="bi bi-calendar-month me-1" aria-hidden="true"></i>
+                            Month
+                        </label>
+
+                        <select
+                            name="month"
+                            id="report-month"
+                            class="form-select"
+                            required
+                        >
+                            {% for m_number, m_name in months %}
+                            <option
+                                value="{{ m_number }}"
+                                {% if m_number == month %}selected{% endif %}
+                            >
+                                {{ m_name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-12 col-md-4">
+                        <label for="report-year" class="form-label">
+                            <i class="bi bi-calendar-event me-1" aria-hidden="true"></i>
+                            Year
+                        </label>
+
+                        <input
+                            type="number"
+                            name="year"
+                            id="report-year"
+                            class="form-control"
+                            value="{{ year }}"
+                            min="2000"
+                            max="2100"
+                            step="1"
+                            required
+                        >
+                    </div>
+
+                    <div class="col-12 col-md-4">
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="submit" class="report-btn report-btn-primary flex-grow-1">
+                                <i class="bi bi-funnel" aria-hidden="true"></i>
+                                Generate Report
+                            </button>
+
+                            <a
+                                href="{% url 'monthly_report' %}"
+                                class="report-btn report-btn-outline"
+                                aria-label="Reset report filters"
+                            >
+                                <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+                                Reset
+                            </a>
+                        </div>
+                    </div>
+
+                </div>
+            </form>
+        </div>
+    </section>
+
+
+    <!-- FINANCIAL SUMMARY -->
+    <div class="report-summary-grid">
+
+        <!-- Total Revenue -->
+        <section class="report-summary-card" aria-label="Total revenue">
+            <div class="report-summary-content">
+                <div class="report-summary-label">Total Revenue</div>
+                <h3 class="report-summary-value">
+                    ₦{{ total_revenue|default:0|floatformat:2 }}
+                </h3>
+                <div class="report-summary-note">
+                    <i class="bi bi-graph-up-arrow me-1" aria-hidden="true"></i>
+                    Revenue for the selected reporting period
+                </div>
+            </div>
+            <div class="report-summary-icon">
+                <i class="bi bi-cash-stack" aria-hidden="true"></i>
+            </div>
+        </section>
+
+        <!-- Transactions -->
+        <section class="report-summary-card" aria-label="Total transactions">
+            <div class="report-summary-content">
+                <div class="report-summary-label">Total Transactions</div>
+                <h3 class="report-summary-value">
+                    {{ total_transactions|default:0 }}
+                </h3>
+                <div class="report-summary-note">
+                    <i class="bi bi-receipt me-1" aria-hidden="true"></i>
+                    Payments recorded during this period
+                </div>
+            </div>
+            <div class="report-summary-icon blue">
+                <i class="bi bi-journal-text" aria-hidden="true"></i>
+            </div>
+        </section>
+
+        <!-- Cash -->
+        <section class="report-summary-card" aria-label="Cash payments">
+            <div class="report-summary-content">
+                <div class="report-summary-label">Cash Payments</div>
+                <h3 class="report-summary-value">
+                    ₦{{ cash_total|default:0|floatformat:2 }}
+                </h3>
+                <div class="report-summary-note">
+                    Cash received during the selected period
+                </div>
+            </div>
+            <div class="report-summary-icon amber">
+                <i class="bi bi-wallet2" aria-hidden="true"></i>
+            </div>
+        </section>
+
+        <!-- POS -->
+        <section class="report-summary-card" aria-label="POS payments">
+            <div class="report-summary-content">
+                <div class="report-summary-label">POS Payments</div>
+                <h3 class="report-summary-value">
+                    ₦{{ pos_total|default:0|floatformat:2 }}
+                </h3>
+                <div class="report-summary-note">
+                    Payments received through POS
+                </div>
+            </div>
+            <div class="report-summary-icon cyan">
+                <i class="bi bi-credit-card" aria-hidden="true"></i>
+            </div>
+        </section>
+
+        <!-- Bank Transfer -->
+        <section class="report-summary-card" aria-label="Bank transfer payments">
+            <div class="report-summary-content">
+                <div class="report-summary-label">Bank Transfers</div>
+                <h3 class="report-summary-value">
+                    ₦{{ transfer_total|default:0|floatformat:2 }}
+                </h3>
+                <div class="report-summary-note">
+                    Payments received through bank transfer
+                </div>
+            </div>
+            <div class="report-summary-icon purple">
+                <i class="bi bi-bank" aria-hidden="true"></i>
+            </div>
+        </section>
+
+        <!-- Outstanding Balance -->
+        <section class="report-summary-card" aria-label="Outstanding balance">
+            <div class="report-summary-content">
+                <div class="report-summary-label">Outstanding Balance</div>
+                <h3 class="report-summary-value">
+                    ₦{{ total_outstanding_balance|default:0|floatformat:2 }}
+                </h3>
+                <div class="report-summary-note">
+                    <i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>
+                    Unpaid balances on test orders
+                </div>
+            </div>
+            <div class="report-summary-icon red">
+                <i class="bi bi-hourglass-split" aria-hidden="true"></i>
+            </div>
+        </section>
+
+    </div>
+
+
+    <!-- PAYMENT TRANSACTION TABLE -->
+    <section class="report-card" aria-labelledby="report-transactions-heading">
+
+        <div class="report-table-toolbar">
+            <div>
+                <h3 class="report-card-title" id="report-transactions-heading">
+                    Payment Transactions
+                </h3>
+                <p class="report-card-description">
+                    Detailed payment records for the selected month and year.
+                </p>
+            </div>
+
+            <div class="report-record-count">
+                <i class="bi bi-receipt-cutoff" aria-hidden="true"></i>
+                {{ payments|length }} transaction{{ payments|length|pluralize }}
+            </div>
+        </div>
+
+        <div class="report-table-wrap">
+            <table class="table report-table align-middle">
+                <thead>
+                    <tr>
+                        <th scope="col">Date Paid</th>
+                        <th scope="col">Order ID</th>
+                        <th scope="col">Patient</th>
+                        <th scope="col">Amount Paid</th>
+                        <th scope="col">Balance</th>
+                        <th scope="col">Payment Method</th>
+                        <th scope="col">Received By</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for payment in payments %}
+                    <tr>
+                        <td>
+                            <span class="report-date">
+                                {{ payment.date_paid|date:"d M Y" }}
+                                <br>
+                                <span class="text-muted">
+                                    {{ payment.date_paid|date:"H:i" }}
+                                </span>
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="report-order-id">
+                                #{{ payment.order.id }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="report-patient-id">
+                                {{ payment.order.patient.patient_id|default:"—" }}
+                            </span>
+
+                            <span class="report-patient-name">
+                                {{ payment.order.patient.first_name }}
+                                {% if payment.order.patient.middle_name %}
+                                    {{ payment.order.patient.middle_name }}
+                                {% endif %}
+                                {{ payment.order.patient.last_name }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="report-amount">
+                                ₦{{ payment.amount|default:0|floatformat:2 }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="report-balance">
+                                ₦{{ payment.order.balance|default:0|floatformat:2 }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="report-method">
+                                {{ payment.payment_method|default:"—" }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="report-receiver">
+                                {{ payment.received_by.username|default:"—" }}
+                            </span>
+                        </td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="report-empty-state">
+                            <div class="report-empty-icon">
+                                <i class="bi bi-receipt" aria-hidden="true"></i>
+                            </div>
+
+                            <div class="report-empty-title">
+                                No Payment Transactions Found
+                            </div>
+
+                            <p class="report-empty-text">
+                                There are no payment records for the selected reporting period.
+                                Try selecting another month or year.
+                            </p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+
+        <!-- EXPORT ACTIONS -->
+        <div class="report-export-section">
+            <p class="report-export-description">
+                <i class="bi bi-file-earmark-arrow-down me-1" aria-hidden="true"></i>
+                Export the financial report for record keeping and further analysis.
+            </p>
+
+            <div class="report-export-actions">
+                <a
+                    href="{% url 'monthly_report_pdf' %}?month={{ month }}&amp;year={{ year }}"
+                    class="report-btn report-btn-pdf"
+                >
+                    <i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>
+                    Download PDF
+                </a>
+
+                <a
+                    href="{% url 'monthly_report_csv' %}?month={{ month }}&amp;year={{ year }}"
+                    class="report-btn report-btn-csv"
+                >
+                    <i class="bi bi-file-earmark-spreadsheet" aria-hidden="true"></i>
+                    Download CSV
+                </a>
+            </div>
+        </div>
+
+    </section>
+
 </div>
-
-        <div class="col-md-3">
-            <label>Year</label>
-            <input type="number" name="year" class="form-control"
-                   value="{{ year }}">
-        </div>
-
-        <div class="col-md-3 d-flex align-items-end">
-            <button class="btn btn-primary">Filter</button>
-        </div>
-
-    </div>
-</form>
-
-<!-- ✅ Summary Cards -->
-<div class="row mb-4">
-
-    <div class="col-md-3">
-        <div class="card bg-success text-white p-3">
-            <h6>Total Revenue</h6>
-            <h3>₦{{ total_revenue|floatformat:2 }}</h3>
-        </div>
-    </div>
-
-    <div class="col-md-3">
-        <div class="card bg-primary text-white p-3">
-            <h6>Total Transactions</h6>
-            <h3>{{ total_transactions }}</h3>
-        </div>
-    </div>
-
-    <div class="col-md-3">
-        <div class="card bg-warning p-3">
-            <h6>Cash</h6>
-            <h3>₦{{ cash_total|floatformat:2 }}</h3>
-        </div>
-    </div>
-
-    <div class="col-md-3">
-        <div class="card bg-info text-white p-3">
-            <h6>POS</h6>
-            <h3>₦{{ pos_total|floatformat:2 }}</h3>
-        </div>
-    </div>
-
-    <!-- ✅ TRANSFER -->
-    <div class="col-md-3 mt-3">
-        <div class="card bg-secondary text-white p-3">
-            <h6>Transfer</h6>
-            <h3>₦{{ transfer_total|floatformat:2 }}</h3>
-        </div>
-    </div>
-
-    <!-- ✅ OUTSTANDING BALANCE -->
-    <div class="col-md-3 mt-3">
-        <div class="card bg-danger text-white p-3">
-            <h6>Outstanding Balance</h6>
-            <h3>₦{{ total_outstanding_balance|floatformat:2 }}</h3>
-        </div>
-    </div>
-
-</div>
-
-<!-- ✅ Payment Table -->
-<table class="table table-bordered table-hover">
-    <thead>
-        <tr>
-            <th>Date</th>
-            <th>Order</th>
-            <th>Patient</th>
-            <th>Amount Paid</th>
-            <th>Balance</th>
-            <th>Method</th>
-            <th>Received By</th>
-        </tr>
-    </thead>
-
-    <tbody>
-        {% for payment in payments %}
-        <tr>
-            <td>{{ payment.date_paid|date:"Y-m-d" }}</td>
-
-            <td>#{{ payment.order.id }}</td>
-
-            <td>
-                {{ payment.order.patient.patient_id }} <br>
-                {{ payment.order.patient.first_name }}
-                {{ payment.order.patient.last_name }}
-            </td>
-
-            <td>
-                ₦{{ payment.amount|floatformat:2 }}
-            </td>
-
-            <!-- ✅ ORDER BALANCE -->
-            <td>
-                ₦{{ payment.order.balance|floatformat:2 }}
-            </td>
-
-            <td>{{ payment.payment_method }}</td>
-
-            <td>{{ payment.received_by.username }}</td>
-        </tr>
-
-        {% empty %}
-        <tr>
-            <td colspan="7" class="text-center">
-                No payments for this month.
-            </td>
-        </tr>
-        {% endfor %}
-    </tbody>
-</table>
-
-<div class="mb-3">
-
-    <a href="{% url 'monthly_report_pdf' %}?month={{ month }}&year={{ year }}"
-       class="btn btn-danger">
-        Download PDF
-    </a>
-
-    <a href="{% url 'monthly_report_csv' %}?month={{ month }}&year={{ year }}"
-       class="btn btn-success">
-        Download CSV
-    </a>
-
-</div>
-
 {% endblock %}

@@ -1,163 +1,244 @@
-{% extends 'base.html' %}
-{% block title %}
-    {% if edit %}Edit Test{% else %}Add Test{% endif %}
+
+{% extends "base.html" %}
+
+{% block title %}Add Laboratory Test | SOLUTION LIS{% endblock %}
+
+{% block extra_css %}
+{{ block.super }}
+<style>
+    .test-page {
+        max-width: 1050px;
+        margin: 35px auto;
+        padding: 0 18px;
+    }
+
+    .test-header {
+        background: linear-gradient(135deg, #146c43, #198754);
+        color: #fff;
+        padding: 28px;
+        border-radius: 16px;
+        margin-bottom: 24px;
+    }
+
+    .test-card {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 16px;
+        padding: 28px;
+        box-shadow: 0 8px 28px rgba(0,0,0,.05);
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .field label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    .field input:not([type="checkbox"]),
+    .field select,
+    .field textarea {
+        width: 100%;
+        padding: 11px 13px;
+        border: 1px solid #d1d5db;
+        border-radius: 9px;
+        box-sizing: border-box;
+    }
+
+    .panel-section {
+        margin-top: 26px;
+        padding: 22px;
+        background: #f0fdf4;
+        border: 1px solid #bbf7d0;
+        border-radius: 14px;
+    }
+
+    .panel-section h5 {
+        color: #166534;
+        font-weight: 700;
+    }
+
+    .panel-help {
+        color: #4b5563;
+        font-size: .9rem;
+        margin-bottom: 16px;
+    }
+
+    .price-note {
+        padding: 13px;
+        background: #fff;
+        border-radius: 9px;
+        border: 1px solid #bbf7d0;
+        margin-top: 15px;
+        color: #166534;
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 12px;
+        margin-top: 26px;
+        flex-wrap: wrap;
+    }
+
+    .error-text {
+        color: #dc2626;
+        font-size: .875rem;
+    }
+
+    @media (max-width: 650px) {
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .test-card {
+            padding: 18px;
+        }
+    }
+</style>
 {% endblock %}
 
 {% block content %}
+<div class="test-page">
 
-<div class="container py-4">
-
-    <!-- ================= HEADER ================= -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h4 class="fw-bold mb-1">
-                {% if edit %}Edit Test{% else %}Add New Test{% endif %}
-            </h4>
-            <small class="text-muted">
-                {% if edit %}
-                    Update laboratory test
-                {% else %}
-                    Create laboratory test or panel
-                {% endif %}
-            </small>
-        </div>
-
-        <a href="{% url 'test_list' %}" class="btn btn-outline-secondary btn-sm">
-            ← Back
-        </a>
+    <div class="test-header">
+        <h3 class="mb-2">
+            <i class="fas fa-flask me-2"></i>
+            Laboratory Test Configuration
+        </h3>
+        <p class="mb-0">
+            Create individual tests or configure a panel with
+            multiple component tests and one panel price.
+        </p>
     </div>
 
+    <div class="test-card">
 
-    <!-- ================= FORM CARD ================= -->
-    <div class="card border-0 shadow-sm rounded-4">
-        <div class="card-body p-4">
+        <form method="post">
+            {% csrf_token %}
 
-            <form method="post" novalidate>
-                {% csrf_token %}
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
 
-                <div class="row g-4">
+            <h5 class="mb-4">Test Information</h5>
 
-                    <!-- LEFT COLUMN -->
-                    <div class="col-md-6">
-
-                        <div class="mb-3">
-                            <label class="form-label fw-semibold">Category</label>
-                            {{ form.category }}
-                            <div class="text-danger small">
-                                {{ form.category.errors|striptags }}
-                            </div>
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label fw-semibold">Test Name</label>
-                            {{ form.name }}
-                            <div class="text-danger small">
-                                {{ form.name.errors|striptags }}
-                            </div>
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label fw-semibold">Test Type</label>
-                            {{ form.test_type }}
-                        </div>
-
-                        <div class="mb-3" id="parent-panel-field">
-                            <label class="form-label fw-semibold">Parent Panel</label>
-                            {{ form.parent_panel }}
-                        </div>
-
-                    </div>
-
-
-                    <!-- RIGHT COLUMN -->
-                    <div class="col-md-6">
-
-                        <div class="mb-3">
-                            <label class="form-label fw-semibold">Price</label>
-                            {{ form.price }}
-                        </div>
-
-                        <div class="mb-3" id="unit-field">
-                            <label class="form-label fw-semibold">Unit</label>
-                            {{ form.unit }}
-                        </div>
-
-                        <div class="mb-3" id="reference-field">
-                            <label class="form-label fw-semibold">
-                                Reference Range
+            <div class="form-grid">
+                {% for field in form %}
+                    {% if field.name != "components" %}
+                        <div class="field">
+                            <label for="{{ field.id_for_label }}">
+                                {{ field.label }}
                             </label>
-                            {{ form.reference_range }}
+
+                            {{ field }}
+
+                            {% if field.help_text %}
+                                <small class="text-muted">
+                                    {{ field.help_text }}
+                                </small>
+                            {% endif %}
+
+                            {% for error in field.errors %}
+                                <div class="error-text">
+                                    {{ error }}
+                                </div>
+                            {% endfor %}
                         </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
 
-                        <div class="mb-3">
-                            <label class="form-label fw-semibold">
-                                Sample Type
-                            </label>
-                            {{ form.sample_type }}
-                        </div>
+            <div id="panel-section" class="panel-section"
+                 style="display:none;">
 
-                        <div class="mb-3">
-                            <label class="form-label fw-semibold">
-                                Turnaround Time (Hours)
-                            </label>
-                            {{ form.turnaround_time }}
-                        </div>
+                <h5>
+                    <i class="fas fa-layer-group me-2"></i>
+                    Panel Components
+                </h5>
 
-                        <div class="form-check mt-4">
-                            {{ form.is_active }}
-                            <label class="form-check-label fw-semibold ms-2">
-                                Active
-                            </label>
-                        </div>
+                <p class="panel-help">
+                    Select the individual tests that belong to this
+                    panel. Only unassigned single tests are available.
+                </p>
 
-                    </div>
+                <div class="field">
+                    <label for="{{ form.components.id_for_label }}">
+                        {{ form.components.label }}
+                    </label>
 
+                    {{ form.components }}
+
+                    {% if form.components.help_text %}
+                        <small class="text-muted">
+                            {{ form.components.help_text }}
+                        </small>
+                    {% endif %}
+
+                    {% for error in form.components.errors %}
+                        <div class="error-text">{{ error }}</div>
+                    {% endfor %}
                 </div>
 
-                <!-- ================= BUTTON ================= -->
-                <div class="mt-4 text-end">
-                    <button type="submit" class="btn btn-success px-5 rounded-3">
-                        {% if edit %}✏️ Update Test{% else %}💾 Save Test{% endif %}
-                    </button>
+                <div class="price-note">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <strong>Single panel price:</strong>
+                    The price entered above applies to the entire panel.
+                    Its component tests are retained for separate
+                    laboratory result entry.
                 </div>
+            </div>
 
-            </form>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-success px-4">
+                    <i class="fas fa-save me-2"></i>
+                    Save Test
+                </button>
 
-        </div>
+                <a href="{% url 'test_list' %}"
+                   class="btn btn-outline-secondary px-4">
+                    Cancel
+                </a>
+            </div>
+
+        </form>
     </div>
-
 </div>
-
-
-<!-- ================= TOGGLE SCRIPT ================= -->
 
 <script>
 document.addEventListener("DOMContentLoaded", function () {
+    const typeField = document.getElementById("id_test_type");
+    const panelSection = document.getElementById("panel-section");
+    const componentField = document.getElementById("id_components");
+    const parentField = document.getElementById("id_parent_panel");
 
-    const testType = document.getElementById("id_test_type");
-    const parentPanel = document.getElementById("parent-panel-field");
-    const unitField = document.getElementById("unit-field");
-    const referenceField = document.getElementById("reference-field");
+    function togglePanelSection() {
+        const isPanel = typeField && typeField.value === "panel";
 
-    function toggleFields() {
+        panelSection.style.display = isPanel ? "block" : "none";
 
-        if (!testType) return;
+        if (parentField) {
+            parentField.closest(".field").style.display =
+                isPanel ? "none" : "block";
+        }
 
-        if (testType.value === "panel") {
-            parentPanel?.classList.add("d-none");
-            unitField?.classList.add("d-none");
-            referenceField?.classList.add("d-none");
-        } else {
-            parentPanel?.classList.remove("d-none");
-            unitField?.classList.remove("d-none");
-            referenceField?.classList.remove("d-none");
+        if (!isPanel && componentField) {
+            Array.from(componentField.options).forEach(option => {
+                option.selected = false;
+            });
         }
     }
 
-    toggleFields();
-    testType?.addEventListener("change", toggleFields);
-
+    if (typeField) {
+        typeField.addEventListener("change", togglePanelSection);
+        togglePanelSection();
+    }
 });
 </script>
-
 {% endblock %}

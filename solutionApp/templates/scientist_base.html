@@ -1,0 +1,966 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}Scientist Portal{% endblock %} | SOLUTION LIS</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+          rel="stylesheet">
+
+    <!-- Existing project stylesheet -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    <!-- Select2 -->
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css"
+          rel="stylesheet">
+
+    <style>
+        /* ==================================================
+           SCIENTIST PORTAL — ROOT THEME
+        ================================================== */
+
+        :root {
+            --scientist-primary: #0f5132;
+            --scientist-accent: #198754;
+            --scientist-dark: #073b25;
+            --scientist-soft: #e9f7ef;
+            --scientist-bg: #f6fbf8;
+            --scientist-border: #e1ece5;
+            --scientist-text: #24372d;
+            --scientist-muted: #718078;
+            --scientist-sidebar-width: 260px;
+            --scientist-sidebar-collapsed: 78px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--scientist-bg);
+            color: var(--scientist-text);
+            font-family: "Segoe UI", Arial, sans-serif;
+            font-size: 14px;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        /* ==================================================
+           MAIN LAYOUT
+        ================================================== */
+
+        .scientist-layout {
+            min-height: 100vh;
+        }
+
+        .scientist-sidebar {
+            position: fixed;
+            inset: 0 auto 0 0;
+            width: var(--scientist-sidebar-width);
+            height: 100vh;
+            background: linear-gradient(
+                180deg,
+                var(--scientist-primary) 0%,
+                var(--scientist-dark) 100%
+            );
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            z-index: 1050;
+            overflow-y: auto;
+            overflow-x: hidden;
+            transition: width 0.25s ease, transform 0.25s ease;
+            box-shadow: 5px 0 25px rgba(15, 81, 50, 0.08);
+        }
+
+        .scientist-main {
+            min-height: 100vh;
+            margin-left: var(--scientist-sidebar-width);
+            display: flex;
+            flex-direction: column;
+            transition: margin-left 0.25s ease;
+        }
+
+        .scientist-content {
+            flex: 1;
+            width: 100%;
+            max-width: 1800px;
+            margin: 0 auto;
+            padding: 28px;
+        }
+
+        /* ==================================================
+           BRAND
+        ================================================== */
+
+        .scientist-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 23px 19px;
+            min-height: 90px;
+            border-bottom: 1px solid rgba(255,255,255,0.13);
+            color: #fff;
+        }
+
+        .scientist-brand:hover {
+            color: #fff;
+        }
+
+        .scientist-brand-icon {
+            width: 44px;
+            height: 44px;
+            flex: 0 0 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 14px;
+            background: rgba(255,255,255,0.15);
+            font-size: 25px;
+        }
+
+        .scientist-brand-name {
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            line-height: 1.2;
+        }
+
+        .scientist-brand-subtitle {
+            margin-top: 5px;
+            color: rgba(255,255,255,0.7);
+            font-size: 10px;
+            letter-spacing: 1.3px;
+            text-transform: uppercase;
+        }
+
+        /* ==================================================
+           SIDEBAR NAVIGATION
+        ================================================== */
+
+        .scientist-nav-label {
+            padding: 24px 20px 10px;
+            color: rgba(255,255,255,0.55);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .scientist-nav {
+            padding: 0 12px;
+        }
+
+        .scientist-nav-link {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            min-height: 46px;
+            margin-bottom: 5px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            color: rgba(255,255,255,0.78);
+            font-weight: 500;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .scientist-nav-link i {
+            width: 21px;
+            flex: 0 0 21px;
+            text-align: center;
+            font-size: 17px;
+        }
+
+        .scientist-nav-link:hover {
+            color: #fff;
+            background: rgba(255,255,255,0.1);
+            transform: translateX(2px);
+        }
+
+        .scientist-nav-link.active {
+            color: var(--scientist-primary);
+            background: #fff;
+            font-weight: 700;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+        .scientist-sidebar-bottom {
+            margin-top: auto;
+            padding: 18px 12px;
+        }
+
+        .scientist-help-card {
+            margin-bottom: 16px;
+            padding: 16px;
+            border: 1px solid rgba(255,255,255,0.14);
+            border-radius: 15px;
+            background: rgba(255,255,255,0.07);
+        }
+
+        .scientist-help-card i {
+            font-size: 22px;
+            color: #a7e6bf;
+        }
+
+        .scientist-help-card h6 {
+            margin: 10px 0 5px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .scientist-help-card p {
+            margin: 0;
+            color: rgba(255,255,255,0.65);
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        .scientist-logout {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            color: #ffd4d4;
+            font-weight: 600;
+        }
+
+        .scientist-logout:hover {
+            color: #fff;
+            background: rgba(220,53,69,0.18);
+        }
+
+        /* ==================================================
+           TOPBAR
+        ================================================== */
+
+        .scientist-topbar {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            min-height: 78px;
+            padding: 14px 28px;
+            background: rgba(255,255,255,0.96);
+            border-bottom: 1px solid var(--scientist-border);
+            backdrop-filter: blur(12px);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+        }
+
+        .scientist-topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            min-width: 0;
+        }
+
+        .scientist-topbar-title {
+            margin: 0;
+            color: var(--scientist-primary);
+            font-size: 18px;
+            font-weight: 800;
+        }
+
+        .scientist-topbar-subtitle {
+            margin: 4px 0 0;
+            color: var(--scientist-muted);
+            font-size: 12px;
+        }
+
+        .scientist-menu-toggle {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--scientist-border);
+            border-radius: 11px;
+            background: #fff;
+            color: var(--scientist-primary);
+            font-size: 21px;
+        }
+
+        .scientist-menu-toggle:hover {
+            background: var(--scientist-soft);
+        }
+
+        .scientist-user-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .scientist-user-avatar {
+            width: 42px;
+            height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: 0 0 42px;
+            border-radius: 14px;
+            background: var(--scientist-soft);
+            color: var(--scientist-primary);
+            font-size: 19px;
+        }
+
+        .scientist-user-name {
+            color: var(--scientist-text);
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .scientist-user-role {
+            margin-top: 3px;
+            color: var(--scientist-muted);
+            font-size: 11px;
+        }
+
+        .scientist-user-dropdown {
+            border: 0;
+            background: transparent;
+            color: var(--scientist-primary);
+        }
+
+        /* ==================================================
+           PAGE HEADER
+        ================================================== */
+
+        .scientist-page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-bottom: 26px;
+        }
+
+        .scientist-page-title {
+            margin: 0;
+            color: var(--scientist-primary);
+            font-size: clamp(21px, 2.5vw, 28px);
+            font-weight: 800;
+        }
+
+        .scientist-page-subtitle {
+            margin: 7px 0 0;
+            color: var(--scientist-muted);
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .scientist-breadcrumb {
+            color: var(--scientist-muted);
+            font-size: 12px;
+        }
+
+        .scientist-breadcrumb a {
+            color: var(--scientist-accent);
+        }
+
+        /* ==================================================
+           REUSABLE CARDS
+        ================================================== */
+
+        .scientist-card {
+            background: #fff;
+            border: 1px solid rgba(15,81,50,0.06);
+            border-radius: 18px;
+            box-shadow: 0 8px 28px rgba(0,0,0,0.035);
+        }
+
+        .scientist-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 20px 22px;
+            border-bottom: 1px solid #edf2ee;
+        }
+
+        .scientist-card-title {
+            margin: 0;
+            color: var(--scientist-primary);
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        .scientist-card-body {
+            padding: 22px;
+        }
+
+        .scientist-metric-card {
+            height: 100%;
+            padding: 24px;
+            background: #fff;
+            border: 1px solid rgba(15,81,50,0.06);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.04);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .scientist-metric-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 18px 38px rgba(0,0,0,0.08);
+        }
+
+        .scientist-metric-icon {
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 16px;
+            border-radius: 14px;
+            background: var(--scientist-soft);
+            color: var(--scientist-accent);
+            font-size: 21px;
+        }
+
+        /* ==================================================
+           TABLES
+        ================================================== */
+
+        .scientist-table-wrapper {
+            overflow: hidden;
+            background: #fff;
+            border: 1px solid rgba(15,81,50,0.06);
+            border-radius: 18px;
+            box-shadow: 0 8px 28px rgba(0,0,0,0.035);
+        }
+
+        .scientist-table {
+            width: 100%;
+            margin-bottom: 0;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        .scientist-table thead th {
+            padding: 15px 17px;
+            background: var(--scientist-primary);
+            color: #fff;
+            border: 0;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .scientist-table tbody td {
+            padding: 15px 17px;
+            color: var(--scientist-text);
+            border-bottom: 1px solid #edf2ee;
+            vertical-align: middle;
+        }
+
+        .scientist-table tbody tr:last-child td {
+            border-bottom: 0;
+        }
+
+        .scientist-table tbody tr:hover td {
+            background: #f2faf5;
+        }
+
+        /* ==================================================
+           BUTTONS, FORMS AND BADGES
+        ================================================== */
+
+        .btn-scientist {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 9px 16px;
+            border: 1px solid var(--scientist-accent);
+            border-radius: 10px;
+            background: var(--scientist-accent);
+            color: #fff;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .btn-scientist:hover {
+            background: var(--scientist-primary);
+            border-color: var(--scientist-primary);
+            color: #fff;
+            transform: translateY(-1px);
+        }
+
+        .btn-scientist-outline {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 9px 16px;
+            border: 1px solid var(--scientist-accent);
+            border-radius: 10px;
+            background: #fff;
+            color: var(--scientist-accent);
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .btn-scientist-outline:hover {
+            background: var(--scientist-soft);
+            color: var(--scientist-primary);
+        }
+
+        .form-control,
+        .form-select {
+            min-height: 42px;
+            border-color: #dce8df;
+            border-radius: 10px;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--scientist-accent);
+            box-shadow: 0 0 0 0.2rem rgba(25,135,84,0.12);
+        }
+
+        .badge {
+            padding: 7px 10px;
+            border-radius: 7px;
+            font-weight: 600;
+        }
+
+        /* ==================================================
+           ALERTS AND FOOTER
+        ================================================== */
+
+        .scientist-messages {
+            margin-bottom: 22px;
+        }
+
+        .scientist-messages .alert {
+            border: 0;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+        }
+
+        .scientist-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 20px 28px;
+            background: #fff;
+            border-top: 1px solid var(--scientist-border);
+            color: var(--scientist-muted);
+            font-size: 11px;
+        }
+
+        .scientist-footer strong {
+            color: var(--scientist-primary);
+        }
+
+        /* ==================================================
+           SIDEBAR COLLAPSED STATE
+        ================================================== */
+
+        body.scientist-sidebar-collapsed .scientist-sidebar {
+            width: var(--scientist-sidebar-collapsed);
+        }
+
+        body.scientist-sidebar-collapsed .scientist-main {
+            margin-left: var(--scientist-sidebar-collapsed);
+        }
+
+        body.scientist-sidebar-collapsed .scientist-brand-name,
+        body.scientist-sidebar-collapsed .scientist-brand-subtitle,
+        body.scientist-sidebar-collapsed .scientist-nav-label,
+        body.scientist-sidebar-collapsed .scientist-nav-link span,
+        body.scientist-sidebar-collapsed .scientist-help-card,
+        body.scientist-sidebar-collapsed .scientist-logout span {
+            display: none;
+        }
+
+        body.scientist-sidebar-collapsed .scientist-brand {
+            justify-content: center;
+            padding: 20px 10px;
+        }
+
+        body.scientist-sidebar-collapsed .scientist-nav {
+            padding: 0 10px;
+        }
+
+        body.scientist-sidebar-collapsed .scientist-nav-link {
+            justify-content: center;
+            padding: 13px 8px;
+        }
+
+        body.scientist-sidebar-collapsed .scientist-nav-link i {
+            width: auto;
+            font-size: 20px;
+        }
+
+        body.scientist-sidebar-collapsed .scientist-logout {
+            justify-content: center;
+            padding: 13px 8px;
+        }
+
+        /* ==================================================
+           MOBILE RESPONSIVENESS
+        ================================================== */
+
+        .scientist-sidebar-overlay {
+            display: none;
+        }
+
+        @media (max-width: 991.98px) {
+            .scientist-sidebar {
+                width: var(--scientist-sidebar-width);
+                transform: translateX(-100%);
+            }
+
+            .scientist-main {
+                margin-left: 0 !important;
+            }
+
+            body.scientist-mobile-sidebar-open .scientist-sidebar {
+                transform: translateX(0);
+            }
+
+            body.scientist-mobile-sidebar-open .scientist-sidebar-overlay {
+                display: block;
+                position: fixed;
+                inset: 0;
+                z-index: 1040;
+                background: rgba(0,0,0,0.4);
+            }
+
+            body.scientist-sidebar-collapsed .scientist-sidebar {
+                width: var(--scientist-sidebar-width);
+            }
+
+            body.scientist-sidebar-collapsed .scientist-brand-name,
+            body.scientist-sidebar-collapsed .scientist-brand-subtitle,
+            body.scientist-sidebar-collapsed .scientist-nav-label,
+            body.scientist-sidebar-collapsed .scientist-nav-link span,
+            body.scientist-sidebar-collapsed .scientist-help-card,
+            body.scientist-sidebar-collapsed .scientist-logout span {
+                display: initial;
+            }
+
+            body.scientist-sidebar-collapsed .scientist-brand {
+                justify-content: flex-start;
+                padding: 23px 19px;
+            }
+
+            body.scientist-sidebar-collapsed .scientist-nav-link {
+                justify-content: flex-start;
+                padding: 12px 14px;
+            }
+
+            body.scientist-sidebar-collapsed .scientist-nav-link i {
+                width: 21px;
+                font-size: 17px;
+            }
+
+            body.scientist-sidebar-collapsed .scientist-logout {
+                justify-content: flex-start;
+                padding: 12px 14px;
+            }
+
+            .scientist-content {
+                padding: 22px 18px;
+            }
+
+            .scientist-topbar {
+                padding: 13px 18px;
+            }
+
+            .scientist-footer {
+                padding: 18px;
+            }
+        }
+
+        @media (max-width: 575.98px) {
+            .scientist-topbar-title {
+                font-size: 15px;
+            }
+
+            .scientist-topbar-subtitle {
+                display: none;
+            }
+
+            .scientist-user-details {
+                display: none;
+            }
+
+            .scientist-content {
+                padding: 18px 12px;
+            }
+
+            .scientist-card-header,
+            .scientist-card-body {
+                padding: 16px;
+            }
+
+            .scientist-metric-card {
+                padding: 19px;
+            }
+
+            .scientist-page-header {
+                align-items: flex-start;
+            }
+        }
+
+        {% block extra_css %}{% endblock %}
+    </style>
+</head>
+
+<body>
+
+<div class="scientist-layout">
+
+    <!-- ================= SIDEBAR ================= -->
+
+    <aside class="scientist-sidebar">
+
+        <a href="{% url 'scientist_orders' %}" class="scientist-brand">
+            <div class="scientist-brand-icon">
+                <i class="bi bi-microscope"></i>
+            </div>
+
+            <div>
+                <div class="scientist-brand-name">SOLUTION LIS</div>
+                <div class="scientist-brand-subtitle">Scientist Portal</div>
+            </div>
+        </a>
+
+        <div class="scientist-nav-label">Laboratory Workspace</div>
+
+        <nav class="scientist-nav">
+
+            <a href="{% url 'scientist_orders' %}"
+               class="scientist-nav-link {% if request.resolver_match.url_name == 'scientist_orders' %}active{% endif %}">
+                <i class="bi bi-grid-1x2"></i>
+                <span>Test Orders</span>
+            </a>
+
+            <a href="{% url 'result_report_list' %}"
+               class="scientist-nav-link {% if request.resolver_match.url_name == 'result_report_list' %}active{% endif %}">
+                <i class="bi bi-file-earmark-medical"></i>
+                <span>Results & Reports</span>
+            </a>
+
+        </nav>
+
+        <div class="scientist-nav-label">Account</div>
+
+        <nav class="scientist-nav">
+            <a href="{% url 'logout' %}" class="scientist-nav-link">
+                <i class="bi bi-box-arrow-right"></i>
+                <span>Sign Out</span>
+            </a>
+        </nav>
+
+        <div class="scientist-sidebar-bottom">
+
+            <div class="scientist-help-card">
+                <i class="bi bi-shield-check"></i>
+                <h6>Quality & Accuracy</h6>
+                <p>
+                    Maintain accurate results, follow laboratory protocols,
+                    and protect patient confidentiality.
+                </p>
+            </div>
+
+            <a href="{% url 'logout' %}" class="scientist-logout">
+                <i class="bi bi-power"></i>
+                <span>Logout</span>
+            </a>
+
+        </div>
+
+    </aside>
+
+    <div class="scientist-sidebar-overlay" id="scientistSidebarOverlay"></div>
+
+    <!-- ================= MAIN WORKSPACE ================= -->
+
+    <main class="scientist-main">
+
+        <!-- TOPBAR -->
+
+        <header class="scientist-topbar">
+
+            <div class="scientist-topbar-left">
+
+                <button type="button"
+                        class="scientist-menu-toggle"
+                        id="scientistSidebarToggle"
+                        aria-label="Toggle navigation">
+                    <i class="bi bi-list"></i>
+                </button>
+
+                <div>
+                    <h5 class="scientist-topbar-title">
+                        {% block page_heading %}Scientist Workspace{% endblock %}
+                    </h5>
+
+                    <p class="scientist-topbar-subtitle">
+                        {% block page_subtitle %}
+                            Laboratory Control Center — Diagnostics, Processing & Reports
+                        {% endblock %}
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="scientist-user-area">
+
+                <div class="scientist-user-avatar">
+                    <i class="bi bi-person-badge"></i>
+                </div>
+
+                <div class="scientist-user-details">
+                    <div class="scientist-user-name">
+                        {{ request.user.get_full_name|default:request.user.username }}
+                    </div>
+
+                    <div class="scientist-user-role">
+                        Laboratory Scientist
+                    </div>
+                </div>
+
+                <div class="dropdown">
+                    <button class="scientist-user-dropdown"
+                            type="button"
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false"
+                            aria-label="Account menu">
+                        <i class="bi bi-chevron-down"></i>
+                    </button>
+
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+                        <li>
+                            <span class="dropdown-item-text small text-muted">
+                                Signed in as {{ request.user.username }}
+                            </span>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <a class="dropdown-item" href="{% url 'logout' %}">
+                                <i class="bi bi-box-arrow-right me-2"></i>
+                                Sign Out
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+            </div>
+
+        </header>
+
+        <!-- PAGE CONTENT -->
+
+        <section class="scientist-content">
+
+            {% if messages %}
+                <div class="scientist-messages">
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show"
+                             role="alert">
+                            {{ message }}
+
+                            <button type="button"
+                                    class="btn-close"
+                                    data-bs-dismiss="alert"
+                                    aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% block content %}
+
+            {% endblock %}
+
+        </section>
+
+        <!-- FOOTER -->
+
+        <footer class="scientist-footer">
+            <div>
+                <strong>SOLUTION LIS</strong> &mdash; Scientist Portal
+            </div>
+
+            <div>
+                Laboratory Diagnostics · Quality · Patient Care
+            </div>
+
+            <div>
+                &copy; {% now "Y" %} All rights reserved.
+            </div>
+        </footer>
+
+    </main>
+
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- jQuery and Select2 -->
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const toggle = document.getElementById("scientistSidebarToggle");
+        const overlay = document.getElementById("scientistSidebarOverlay");
+
+        if (toggle) {
+            toggle.addEventListener("click", function () {
+                if (window.innerWidth <= 991) {
+                    document.body.classList.toggle("scientist-mobile-sidebar-open");
+                } else {
+                    document.body.classList.toggle("scientist-sidebar-collapsed");
+                }
+            });
+        }
+
+        if (overlay) {
+            overlay.addEventListener("click", function () {
+                document.body.classList.remove("scientist-mobile-sidebar-open");
+            });
+        }
+
+        window.addEventListener("resize", function () {
+            if (window.innerWidth > 991) {
+                document.body.classList.remove("scientist-mobile-sidebar-open");
+            }
+        });
+
+        if (window.jQuery && jQuery.fn.select2) {
+            jQuery(".select2").select2({
+                width: "100%"
+            });
+        }
+    });
+</script>
+
+{% block extra_js %}{% endblock %}
+
+</body>
+</html>

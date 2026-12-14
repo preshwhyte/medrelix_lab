@@ -1,187 +1,125 @@
-{% extends 'base.html' %}
 
-{% block title %}Make Payment{% endblock %}
+{% extends 'base.html' %}
+{% block title %}Make Payment | SOLUTION LIS{% endblock %}
 
 {% block extra_css %}
 <style>
-
-/* ================= HERO ================= */
-.payment-hero{
-    background: linear-gradient(135deg,#198754,#0d6efd);
-    color:#fff;
-    padding:40px 0;
-    text-align:center;
-    border-radius:0 0 35px 35px;
+.payment-hero {
+    background: linear-gradient(135deg, #198754, #0d6efd);
+    color: #fff;
+    padding: 35px 15px 55px;
+    text-align: center;
+    border-radius: 0 0 28px 28px;
 }
-
-.payment-hero h3{
-    font-weight:700;
-    margin-bottom:5px;
+.payment-hero h3 { font-weight: 750; margin-bottom: 5px; }
+.payment-card {
+    border: 0;
+    border-radius: 16px;
+    margin-top: -28px;
+    box-shadow: 0 8px 28px rgba(0,0,0,.08);
 }
-
-/* ================= CARD ================= */
-.payment-card{
-    border:none;
-    border-radius:20px;
-    margin-top:-30px;
-    box-shadow:0 8px 25px rgba(0,0,0,0.08);
+.summary-box {
+    background: #f7faf8;
+    border: 1px solid #e2ece5;
+    border-left: 4px solid #198754;
+    border-radius: 12px;
+    padding: 18px;
 }
-
-/* ================= SUMMARY BOX ================= */
-.summary-box{
-    background:#f8f9fa;
-    border-radius:15px;
-    padding:18px;
-    border-left:5px solid #198754;
+.summary-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+    font-size: .9rem;
 }
-
-.summary-item{
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    margin-bottom:10px;
-    font-size:15px;
+.summary-item:last-child { margin-bottom: 0; }
+.summary-label { color: #56635b; font-weight: 600; }
+.summary-value { font-weight: 700; text-align: right; }
+.balance-positive { color: #dc3545; font-weight: 750; }
+.balance-zero { color: #198754; font-weight: 750; }
+.section-heading { color: #176b45; font-weight: 750; font-size: 1rem; }
+.form-label { font-weight: 650; color: #343a40; }
+.form-control {
+    border-radius: 9px;
+    padding: 10px 12px;
 }
-
-.summary-item:last-child{
-    margin-bottom:0;
+.pay-btn, .back-btn { border-radius: 9px; padding: 11px; font-weight: 650; }
+.table th { font-size: .82rem; color: #495057; }
+.table td { font-size: .85rem; vertical-align: top; }
+.component-list {
+    margin: 5px 0 0;
+    padding-left: 18px;
+    color: #6c757d;
+    font-size: .78rem;
 }
-
-.summary-label{
-    font-weight:600;
-    color:#495057;
+.component-list li { margin-bottom: 3px; }
+.test-name { font-weight: 650; }
+.panel-label {
+    display: inline-block;
+    margin-left: 5px;
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: #e8f5ec;
+    color: #176b45;
+    font-size: .68rem;
+    font-weight: 700;
 }
-
-.summary-value{
-    font-weight:600;
+@media (max-width: 576px) {
+    .payment-hero { padding: 28px 12px 48px; }
+    .payment-card { margin-top: -22px; }
+    .payment-card .card-body { padding: 18px !important; }
+    .summary-item { align-items: flex-start; font-size: .84rem; }
+    .table th, .table td { padding: 7px 5px; font-size: .78rem; }
 }
-
-/* ================= BALANCE COLORS ================= */
-.balance-positive{
-    color:#dc3545;
-    font-weight:700;
-}
-
-.balance-zero{
-    color:#198754;
-    font-weight:700;
-}
-
-/* ================= TABLE ================= */
-.table{
-    margin-bottom:0;
-}
-
-.table th{
-    font-size:14px;
-}
-
-/* ================= FORM ================= */
-.form-control{
-    border-radius:12px;
-    padding:10px;
-}
-
-.form-label{
-    font-weight:600;
-}
-
-.pay-btn{
-    border-radius:12px;
-    padding:11px;
-    font-weight:600;
-    transition:0.3s ease;
-}
-
-.pay-btn:hover{
-    transform:scale(1.02);
-}
-
-.back-btn{
-    border-radius:12px;
-}
-
-/* ================= MOBILE ================= */
-@media(max-width:576px){
-
-    .summary-item{
-        flex-direction:column;
-        align-items:flex-start;
-        gap:3px;
-    }
-
-    .payment-card{
-        margin-top:-20px;
-    }
-}
-
 </style>
 {% endblock %}
 
 {% block content %}
-
-<!-- ================= HERO ================= -->
 <div class="payment-hero">
-    <h3>💳 Make Payment</h3>
+    <h3>Make Payment</h3>
     <p class="mb-0">Order #{{ order.id }}</p>
 </div>
 
-<div class="container py-4">
-
+<div class="container pb-5">
     <div class="col-lg-7 mx-auto">
-
         <div class="card payment-card">
-
             <div class="card-body p-4">
 
-                <!-- ================= ORDER SUMMARY ================= -->
+                <!-- ORDER SUMMARY -->
                 <div class="summary-box mb-4">
-
                     <div class="mb-3">
                         <small class="text-muted d-block">Patient</small>
                         <strong>
-                            {{ order.patient.patient_id }}
-                            —
+                            {{ order.patient.patient_id }} —
                             {{ order.patient.first_name }}
                             {{ order.patient.last_name }}
                         </strong>
                     </div>
 
                     <div class="summary-item">
-                        <span class="summary-label">
-                            Total Amount
-                        </span>
-
+                        <span class="summary-label">Total Amount</span>
                         <span class="summary-value">
                             ₦{{ order.total_amount|floatformat:2 }}
                         </span>
                     </div>
 
                     <div class="summary-item">
-                        <span class="summary-label">
-                            Discount
-                        </span>
-
+                        <span class="summary-label">Discount</span>
                         <span class="summary-value text-warning">
-                            - ₦{{ order.discount|floatformat:2 }}
+                            − ₦{{ order.discount|floatformat:2 }}
                         </span>
                     </div>
 
                     <div class="summary-item">
-                        <span class="summary-label">
-                            Amount After Discount
-                        </span>
-
+                        <span class="summary-label">Amount After Discount</span>
                         <span class="summary-value text-primary">
                             ₦{{ order.discounted_total|floatformat:2 }}
                         </span>
                     </div>
 
                     <div class="summary-item">
-                        <span class="summary-label">
-                            Amount Paid
-                        </span>
-
+                        <span class="summary-label">Amount Paid</span>
                         <span class="summary-value text-success">
                             ₦{{ order.total_paid|floatformat:2 }}
                         </span>
@@ -190,174 +128,149 @@
                     <hr>
 
                     <div class="summary-item">
-                        <span class="summary-label fs-6">
-                            Remaining Balance
-                        </span>
-
+                        <span class="summary-label">Remaining Balance</span>
                         {% if order.balance > 0 %}
                             <span class="balance-positive">
                                 ₦{{ order.balance|floatformat:2 }}
                             </span>
                         {% else %}
-                            <span class="balance-zero">
-                                ₦0.00
-                            </span>
+                            <span class="balance-zero">₦0.00</span>
                         {% endif %}
                     </div>
 
                     <div class="summary-item mt-2">
-                        <span class="summary-label">
-                            Payment Status
-                        </span>
-
+                        <span class="summary-label">Payment Status</span>
                         {% if order.payment_status == "Paid" %}
-                            <span class="badge bg-success">
-                                {{ order.payment_status }}
-                            </span>
-
+                            <span class="badge bg-success">{{ order.payment_status }}</span>
                         {% elif order.payment_status == "Partially Paid" %}
-                            <span class="badge bg-warning text-dark">
-                                {{ order.payment_status }}
-                            </span>
-
+                            <span class="badge bg-warning text-dark">{{ order.payment_status }}</span>
                         {% else %}
-                            <span class="badge bg-danger">
-                                {{ order.payment_status }}
-                            </span>
+                            <span class="badge bg-danger">{{ order.payment_status }}</span>
                         {% endif %}
                     </div>
-
                 </div>
 
-                <!-- ================= ORDER TESTS ================= -->
-                <div class="card shadow-sm mb-4">
-
+                <!-- ORDER TESTS -->
+                <div class="card border mb-4">
                     <div class="card-body">
-
-                        <h6 class="fw-bold text-success mb-3">
-                            🧪 Tests in this Order
-                        </h6>
+                        <h6 class="section-heading mb-3">Tests in This Order</h6>
 
                         <div class="table-responsive">
-
-                            <table class="table table-sm table-bordered align-middle">
-
+                            <table class="table table-bordered align-middle">
                                 <thead class="table-light">
                                     <tr>
-                                        <th style="width:60px;">#</th>
-                                        <th>Test</th>
-                                        <th class="text-end">Price</th>
+                                        <th style="width:45px;">#</th>
+                                        <th>Test / Components</th>
+                                        <th class="text-end" style="width:125px;">Price</th>
                                     </tr>
                                 </thead>
-
                                 <tbody>
-
                                     {% for item in order.order_tests.all %}
-                                    <tr>
-                                        <td>{{ forloop.counter }}</td>
+                                        {% if item.is_billable %}
+                                            <tr>
+                                                <td>{{ forloop.counter }}</td>
+                                                <td>
+                                                    <div class="test-name">
+                                                        {{ item.test.name }}
+                                                        {% if item.test.test_type == 'panel' %}
+                                                            <span class="panel-label">PANEL</span>
+                                                        {% endif %}
+                                                    </div>
 
-                                        <td>
-                                            {{ item.test.name }}
-                                        </td>
-
-                                        <td class="text-end">
-                                            ₦{{ item.test.price|floatformat:2 }}
-                                        </td>
-                                    </tr>
+                                                    {% if item.test.test_type == 'panel' %}
+                                                        <ul class="component-list">
+                                                            {% for component in order.order_tests.all %}
+                                                                {% if component.parent_panel_id == item.test.id %}
+                                                                    <li>{{ component.test.name }}</li>
+                                                                {% endif %}
+                                                            {% endfor %}
+                                                        </ul>
+                                                    {% endif %}
+                                                </td>
+                                                <td class="text-end fw-semibold text-nowrap">
+                                                    ₦{{ item.price|default_if_none:0|floatformat:2 }}
+                                                </td>
+                                            </tr>
+                                        {% endif %}
                                     {% empty %}
-                                    <tr>
-                                        <td colspan="3" class="text-center text-muted">
-                                            No tests added.
-                                        </td>
-                                    </tr>
+                                        <tr>
+                                            <td colspan="3" class="text-center text-muted py-3">
+                                                No tests added to this order.
+                                            </td>
+                                        </tr>
                                     {% endfor %}
-
                                 </tbody>
-
                             </table>
-
                         </div>
 
+                        <small class="text-muted">
+                            Panel components are included in the panel price and are not charged separately.
+                        </small>
                     </div>
-
                 </div>
 
-                <!-- ================= PAYMENT FORM ================= -->
-                <form method="POST">
+                <!-- PAYMENT FORM -->
+                {% if order.balance > 0 %}
+                    <form method="POST">
+                        {% csrf_token %}
 
-                    {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="payment-amount" class="form-label">
+                                Payment Amount (₦)
+                            </label>
+                            <input
+                                id="payment-amount"
+                                type="number"
+                                name="amount"
+                                step="0.01"
+                                min="0.01"
+                                max="{{ order.balance|floatformat:2 }}"
+                                class="form-control"
+                                placeholder="Enter payment amount"
+                                required
+                            >
+                            <small class="text-muted">
+                                Outstanding balance: ₦{{ order.balance|floatformat:2 }}
+                            </small>
+                        </div>
 
-                    <div class="mb-3">
-
-                        <label class="form-label">
-                            Payment Amount
-                        </label>
-
-                        <input
-                            type="number"
-                            step="0.01"
-                            min="0.01"
-                            max="{{ order.balance|floatformat:2 }}"
-                            name="amount"
-                            class="form-control"
-                            placeholder="Enter amount"
-                            required
-                        >
-
-                        <small class="text-muted">
-                            Remaining Balance:
-                            ₦{{ order.balance|floatformat:2 }}
-                        </small>
-
-                    </div>
-
-                    <div class="mb-4">
-
-                        <label class="form-label">
-                            Payment Method
-                        </label>
-
-                        <select
-                            name="payment_method"
-                            class="form-control"
-                            required
-                        >
-                            <option value="" selected disabled>
-                                Choose method
-                            </option>
-
-                            {% for key, value in form.fields.payment_method.choices %}
-                                <option value="{{ key }}">
-                                    {{ value }}
+                        <div class="mb-4">
+                            <label for="payment-method" class="form-label">
+                                Payment Method
+                            </label>
+                            <select
+                                id="payment-method"
+                                name="payment_method"
+                                class="form-control"
+                                required
+                            >
+                                <option value="" selected disabled>
+                                    Choose payment method
                                 </option>
-                            {% endfor %}
+                                {% for key, value in form.fields.payment_method.choices %}
+                                    <option value="{{ key }}">{{ value }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
 
-                        </select>
-
+                        <button type="submit" class="btn btn-success w-100 pay-btn">
+                            Submit Payment
+                        </button>
+                    </form>
+                {% else %}
+                    <div class="alert alert-success mb-0">
+                        <strong>Order fully paid.</strong>
+                        No outstanding balance remains for this order.
                     </div>
+                {% endif %}
 
-                    <button
-                        type="submit"
-                        class="btn btn-success w-100 pay-btn"
-                    >
-                        ✅ Submit Payment
-                    </button>
-
-                </form>
-
-                <a
-                    href="{% url 'billing_queue' %}"
-                    class="btn btn-outline-secondary w-100 mt-3 back-btn"
-                >
-                    ⬅ Back to Billing Queue
+                <a href="{% url 'billing_queue' %}"
+                   class="btn btn-outline-secondary w-100 mt-3 back-btn">
+                    Back to Billing Queue
                 </a>
 
             </div>
-
         </div>
-
     </div>
-
 </div>
-
 {% endblock %}

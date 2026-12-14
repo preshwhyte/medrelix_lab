@@ -1,343 +1,434 @@
-{% extends 'base.html' %}
-{% block title %}Patients{% endblock %}
+{% extends "base2.html" %}
+{% block title %}Patient Records{% endblock %}
+{% block page_heading %}Patient Records{% endblock %}
+{% block page_subtitle %}Search, review and manage registered patient information.{% endblock %}
 
 {% block extra_css %}
 <style>
-
-/* ================= PAGE ================= */
-
-.patient-list-page{
-    padding:80px 0 40px;
-    background:#f8f9fb;
-    min-height:100vh;
+:root {
+    --patient-teal: #08717a;
+    --patient-teal-dark: #075861;
+    --patient-ink: #1d3444;
+    --patient-muted: #72808d;
+    --patient-bg: #f4f7fa;
+    --patient-border: #e5edf1;
 }
 
-/* ================= HEADER ================= */
-
-.page-header{
-    margin-bottom:25px;
+/* Full-width page */
+.patient-list-page {
+    width: 100%;
+    min-height: 100vh;
+    padding: 28px clamp(14px, 2.5vw, 36px) 40px;
+    background: var(--patient-bg);
+    color: var(--patient-ink);
+    box-sizing: border-box;
 }
 
-.page-title{
-    font-weight:700;
-    color:#2c3e50;
+.patient-list-page *,
+.patient-list-page *::before,
+.patient-list-page *::after { box-sizing: border-box; }
+
+.patient-page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 23px;
 }
 
-/* ================= CARD ================= */
-
-.patient-card{
-    background:white;
-    border-radius:18px;
-    padding:25px;
-    box-shadow:0 15px 40px rgba(0,0,0,0.05);
+.patient-heading-group { min-width: 0; }
+.patient-eyebrow {
+    margin: 0 0 5px;
+    color: var(--patient-teal);
+    font-size: .75rem;
+    font-weight: 800;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+}
+.patient-page-title {
+    margin: 0;
+    color: var(--patient-ink);
+    font-size: clamp(1.45rem, 2vw, 1.9rem);
+    font-weight: 800;
+    letter-spacing: -.03em;
+}
+.patient-page-subtitle {
+    margin: 6px 0 0;
+    color: var(--patient-muted);
+    font-size: .9rem;
 }
 
-/* ================= SEARCH ================= */
+.patient-add-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 44px;
+    padding: 11px 18px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--patient-teal);
+    color: #fff;
+    font-weight: 700;
+    font-size: .88rem;
+    text-decoration: none;
+    white-space: nowrap;
+    box-shadow: 0 5px 14px rgba(8,113,122,.16);
+    transition: background .2s ease, transform .2s ease;
+}
+.patient-add-btn:hover { background: var(--patient-teal-dark); color: #fff; transform: translateY(-1px); }
 
-.search-box input{
-    border-radius:12px 0 0 12px;
-    padding:12px;
-    border:1px solid #ddd;
+.patient-summary-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 17px;
+    padding: 15px 18px;
+    background: #fff;
+    border: 1px solid var(--patient-border);
+    border-radius: 13px;
+}
+.patient-summary-label { color: var(--patient-muted); font-size: .82rem; }
+.patient-summary-value { color: var(--patient-ink); font-size: .9rem; font-weight: 750; }
+.patient-summary-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    margin-right: 10px;
+    border-radius: 10px;
+    background: #e8f5f5;
+    color: var(--patient-teal);
 }
 
-.search-box input:focus{
-    box-shadow:0 0 0 4px rgba(13,110,253,0.15);
-    border-color:#0d6efd;
+.patient-card {
+    min-width: 0;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid var(--patient-border);
+    border-radius: 15px;
+    box-shadow: 0 8px 28px rgba(23,54,75,.045);
+}
+.patient-card-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 20px 22px;
+    border-bottom: 1px solid var(--patient-border);
+}
+.patient-card-heading { margin: 0; font-size: 1rem; font-weight: 800; color: var(--patient-ink); }
+.patient-card-description { margin: 5px 0 0; color: var(--patient-muted); font-size: .8rem; }
+
+.patient-search-form { width: min(100%, 430px); }
+.patient-search-group {
+    display: flex;
+    width: 100%;
+    min-height: 43px;
+    overflow: hidden;
+    border: 1px solid #dce5ea;
+    border-radius: 10px;
+    background: #fff;
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+.patient-search-group:focus-within {
+    border-color: var(--patient-teal);
+    box-shadow: 0 0 0 3px rgba(8,113,122,.10);
+}
+.patient-search-icon { display: grid; place-items: center; padding: 0 0 0 13px; color: var(--patient-muted); }
+.patient-search-input {
+    min-width: 0;
+    flex: 1;
+    padding: 10px 11px;
+    border: 0;
+    outline: 0;
+    color: var(--patient-ink);
+    background: transparent;
+    font-size: .86rem;
+}
+.patient-search-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 0 15px;
+    border: 0;
+    background: var(--patient-teal);
+    color: #fff;
+    font-size: .83rem;
+    font-weight: 700;
+}
+.patient-search-button:hover { background: var(--patient-teal-dark); }
+
+.patient-table-wrap { width: 100%; overflow-x: auto; }
+.patient-table { width: 100%; min-width: 900px; margin: 0; border-collapse: separate; border-spacing: 0; }
+.patient-table thead th {
+    padding: 15px 18px;
+    border: 0;
+    border-bottom: 1px solid var(--patient-border);
+    background: #f7fafb;
+    color: #647582;
+    font-size: .73rem;
+    font-weight: 800;
+    letter-spacing: .045em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+.patient-table tbody td {
+    padding: 15px 18px;
+    border-bottom: 1px solid #edf1f4;
+    color: #344956;
+    font-size: .84rem;
+    vertical-align: middle;
+}
+.patient-table tbody tr:last-child td { border-bottom: 0; }
+.patient-table tbody tr { transition: background .18s ease; }
+.patient-table tbody tr:hover { background: #f8fbfc; }
+.patient-id { color: var(--patient-teal); font-weight: 800; white-space: nowrap; }
+.patient-name { color: var(--patient-ink); font-weight: 700; }
+.patient-gender {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    background: #edf3f6;
+    color: #536a77;
+    font-size: .73rem;
+    font-weight: 700;
+}
+.patient-phone { white-space: nowrap; }
+.patient-actions { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+.patient-action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 6px 10px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    font-size: .75rem;
+    font-weight: 750;
+    text-decoration: none;
+    transition: background .18s ease, transform .18s ease;
+}
+.patient-action-btn:hover { transform: translateY(-1px); }
+.patient-view-btn { background: #e6f7fa; color: #08788b; border-color: #d2eef2; }
+.patient-view-btn:hover { background: #d5f0f4; color: #075b68; }
+.patient-edit-btn { background: #eaf1ff; color: #285db6; border-color: #dbe6ff; }
+.patient-edit-btn:hover { background: #dce8ff; color: #204a91; }
+.patient-delete-btn { background: #fff0f0; color: #c33743; border-color: #f9dede; }
+.patient-delete-btn:hover { background: #ffe1e2; color: #a82531; }
+
+.patient-empty-state { padding: 55px 20px !important; text-align: center; color: var(--patient-muted) !important; }
+.patient-empty-icon {
+    display: grid;
+    place-items: center;
+    width: 55px;
+    height: 55px;
+    margin: 0 auto 12px;
+    border-radius: 16px;
+    background: #edf5f6;
+    color: var(--patient-teal);
+    font-size: 1.5rem;
+}
+.patient-empty-title { margin-bottom: 5px; color: var(--patient-ink); font-weight: 800; }
+.patient-empty-text { margin: 0; font-size: .83rem; }
+
+.patient-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 17px 22px;
+    border-top: 1px solid var(--patient-border);
+}
+.patient-page-info { color: var(--patient-muted); font-size: .8rem; }
+.patient-pagination .pagination { gap: 5px; margin: 0; }
+.patient-pagination .page-item { margin: 0; }
+.patient-pagination .page-link {
+    display: grid;
+    place-items: center;
+    min-width: 34px;
+    min-height: 34px;
+    padding: 6px 10px;
+    border: 1px solid #e1e9ee;
+    border-radius: 8px !important;
+    color: var(--patient-teal);
+    background: #fff;
+    font-size: .79rem;
+    box-shadow: none;
+}
+.patient-pagination .page-item.active .page-link { border-color: var(--patient-teal); background: var(--patient-teal); color: #fff; }
+.patient-pagination .page-item.disabled .page-link { color: #a5b0b7; background: #f7f9fa; }
+
+@media (max-width: 767.98px) {
+    .patient-list-page { padding: 22px 12px 30px; }
+    .patient-page-header { align-items: stretch; }
+    .patient-add-btn { width: 100%; }
+    .patient-card-toolbar { align-items: stretch; padding: 17px 14px; }
+    .patient-search-form { width: 100%; }
+    .patient-pagination { padding: 15px 14px; }
+    .patient-pagination .pagination { flex-wrap: wrap; }
 }
 
-.search-box button{
-    border-radius:0 12px 12px 0;
-}
-
-/* ================= TABLE ================= */
-
-.patient-table{
-    border-radius:16px;
-    overflow:hidden;
-}
-
-.patient-table thead{
-    background:#0d6efd;
-    color:white;
-}
-
-.patient-table tbody tr{
-    transition:0.2s ease;
-}
-
-.patient-table tbody tr:hover{
-    background:#f4f8ff;
-}
-
-/* ================= ACTION BUTTONS ================= */
-
-.action-btn{
-    border-radius:8px;
-    font-size:13px;
-    padding:6px 12px;
-    font-weight:600;
-    transition:0.25s ease;
-}
-
-.action-btn:hover{
-    transform:translateY(-2px);
-    box-shadow:0 6px 16px rgba(0,0,0,0.15);
-}
-
-/* Button Colors */
-
-.view-btn{
-    background:#0dcaf0;
-    color:white;
-}
-
-.edit-btn{
-    background:#0d6efd;
-    color:white;
-}
-
-.delete-btn{
-    background:#dc3545;
-    color:white;
-}
-
-/* ================= EMPTY STATE ================= */
-
-.empty-state{
-    padding:50px;
-    text-align:center;
-    color:#888;
-    font-size:15px;
-}
-
-/* ================= PAGINATION ================= */
-
-.pagination .page-link{
-    border-radius:8px;
-    margin:0 3px;
-}
-
-/* ================= ANIMATION ================= */
-
-@keyframes fadeUp{
-    from{
-        opacity:0;
-        transform:translateY(25px);
+@media (prefers-reduced-motion: reduce) {
+    .patient-list-page *, .patient-list-page *::before, .patient-list-page *::after {
+        transition: none !important;
+        animation: none !important;
+        scroll-behavior: auto !important;
     }
-    to{
-        opacity:1;
-        transform:translateY(0);
-    }
 }
-
-.patient-card{
-    animation:fadeUp 0.6s ease;
-}
-
 </style>
 {% endblock %}
 
-
-
 {% block content %}
-
 <div class="patient-list-page">
 
-<div class="container">
-
-    <!-- ================= HEADER ================= -->
-
-    <div class="page-header d-flex justify-content-between align-items-center">
-
-        <h3 class="page-title">Patient Records</h3>
-
-        <a href="{% url 'patient_create' %}"
-           class="btn btn-success rounded-pill px-4 fw-semibold">
-           ➕ Add Patient
+    <div class="d-flex justify-content-end mb-3">
+        <a href="{% url 'patient_create' %}" class="patient-add-btn">
+            <i class="bi bi-person-plus-fill" aria-hidden="true"></i>
+            Add Patient
         </a>
-
     </div>
 
+    <!-- RECORD SUMMARY -->
+    <div class="patient-summary-strip">
+        <div class="d-flex align-items-center">
+            <span class="patient-summary-icon"><i class="bi bi-people-fill" aria-hidden="true"></i></span>
+            <div>
+                <div class="patient-summary-value">Patient directory</div>
+                <div class="patient-summary-label">Registered patient records</div>
+            </div>
+        </div>
+        {% if patients.paginator %}
+        <div class="patient-summary-label">
+            Page <strong>{{ patients.number }}</strong> of <strong>{{ patients.paginator.num_pages }}</strong>
+        </div>
+        {% endif %}
+    </div>
 
-
-    <!-- ================= CARD ================= -->
-
-    <div class="patient-card">
-
-        <!-- SEARCH -->
-
-        <form method="GET" class="mb-4">
-
-            <div class="input-group search-box">
-
-                <input type="text"
-                       name="q"
-                       class="form-control"
-                       placeholder="Search by Name or Patient ID"
-                       value="{{ request.GET.q }}">
-
-                <button class="btn btn-primary">
-                    🔍 Search
-                </button>
-
+    <!-- PATIENT TABLE CARD -->
+    <section class="patient-card" aria-labelledby="patient-table-heading">
+        <div class="patient-card-toolbar">
+            <div>
+                <h2 class="patient-card-heading" id="patient-table-heading">All patients</h2>
+                <p class="patient-card-description">Use the search field to find a patient by name or ID.</p>
             </div>
 
-        </form>
-
-
-
-        <!-- ================= TABLE ================= -->
-
-        <div class="table-responsive patient-table">
-
-            <table class="table table-hover align-middle mb-0">
-
-                <thead>
-                    <tr>
-                        <th>Patient ID</th>
-                        <th>Full Name</th>
-                        <th>DOB</th>
-                        <th>Gender</th>
-                        <th>Phone</th>
-                        <th width="260">Actions</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-
-                {% for patient in patients %}
-
-                <tr>
-
-                    <td>
-                        <strong>{{ patient.patient_id }}</strong>
-                    </td>
-
-                    <td>
-                        {{ patient.first_name }}
-                        {{ patient.middle_name }}
-                        {{ patient.last_name }}
-                    </td>
-
-                    <td>
-                        {{ patient.date_of_birth }}
-                    </td>
-
-                    <td>
-                        <span class="badge bg-secondary">
-                            {{ patient.gender }}
-                        </span>
-                    </td>
-
-                    <td>
-                        {{ patient.phone }}
-                    </td>
-
-                    <td>
-
-                        <a href="{% url 'patient_detail' patient.id %}"
-                           class="btn action-btn view-btn">
-                           View
-                        </a>
-
-                        <a href="{% url 'patient_update' patient.id %}"
-                           class="btn action-btn edit-btn">
-                           Edit
-                        </a>
-
-                        <a href="{% url 'patient_delete' patient.id %}"
-                           class="btn action-btn delete-btn"
-                           onclick="return confirm('Delete this patient?');">
-                           Delete
-                        </a>
-
-                    </td>
-
-                </tr>
-
-                {% empty %}
-
-                <tr>
-                    <td colspan="6">
-
-                        <div class="empty-state">
-                            🚫 No patients found
-                        </div>
-
-                    </td>
-                </tr>
-
-                {% endfor %}
-
-                </tbody>
-
-            </table>
-
+            <form method="GET" class="patient-search-form" role="search">
+                <div class="patient-search-group">
+                    <span class="patient-search-icon"><i class="bi bi-search" aria-hidden="true"></i></span>
+                    <input type="text"
+                           name="q"
+                           class="patient-search-input"
+                           placeholder="Search by name or patient ID"
+                           value="{{ request.GET.q|default:'' }}"
+                           aria-label="Search by name or patient ID">
+                    <button type="submit" class="patient-search-button">
+                        <i class="bi bi-search" aria-hidden="true"></i> Search
+                    </button>
+                </div>
+            </form>
         </div>
 
+        <div class="patient-table-wrap">
+            <table class="table patient-table align-middle">
+                <thead>
+                    <tr>
+                        <th scope="col">Patient ID</th>
+                        <th scope="col">Full name</th>
+                        <th scope="col">Date of birth</th>
+                        <th scope="col">Gender</th>
+                        <th scope="col">Phone</th>
+                        <th scope="col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for patient in patients %}
+                    <tr>
+                        <td><span class="patient-id">{{ patient.patient_id|default:"—" }}</span></td>
+                        <td>
+                            <span class="patient-name">{{ patient.first_name }}{% if patient.middle_name %} {{ patient.middle_name }}{% endif %} {{ patient.last_name }}</span>
+                        </td>
+                        <td>{{ patient.date_of_birth|date:"d M Y"|default:"—" }}</td>
+                        <td><span class="patient-gender">{{ patient.gender|default:"Not specified" }}</span></td>
+                        <td class="patient-phone">{{ patient.phone|default:"—" }}</td>
+                        <td>
+                            <div class="patient-actions">
+                                <a href="{% url 'patient_detail' patient.id %}" class="patient-action-btn patient-view-btn">
+                                    <i class="bi bi-eye" aria-hidden="true"></i> View
+                                </a>
+                                <a href="{% url 'patient_update' patient.id %}" class="patient-action-btn patient-edit-btn">
+                                    <i class="bi bi-pencil-square" aria-hidden="true"></i> Edit
+                                </a>
+                                <a href="{% url 'patient_delete' patient.id %}"
+                                   class="patient-action-btn patient-delete-btn"
+                                   onclick="return confirm('Are you sure you want to delete this patient? This action may not be reversible.');">
+                                    <i class="bi bi-trash3" aria-hidden="true"></i> Delete
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="patient-empty-state">
+                            <div class="patient-empty-icon"><i class="bi bi-person-exclamation" aria-hidden="true"></i></div>
+                            <div class="patient-empty-title">No patients found</div>
+                            <p class="patient-empty-text">Try a different search or add a new patient record.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
 
-
-        <!-- ================= PAGINATION ================= -->
-
+        <!-- PAGINATION -->
         {% if patients.has_other_pages %}
-
-        <div class="d-flex justify-content-between align-items-center mt-4 flex-wrap">
-
-            <div class="text-muted small">
+        <div class="patient-pagination">
+            <div class="patient-page-info">
                 Page {{ patients.number }} of {{ patients.paginator.num_pages }}
             </div>
 
-            <nav>
-                <ul class="pagination pagination-sm mb-0">
-
+            <nav aria-label="Patient records pagination">
+                <ul class="pagination pagination-sm">
                     {% if patients.has_previous %}
                     <li class="page-item">
-                        <a class="page-link"
-                           href="?page={{ patients.previous_page_number }}{% if query %}&q={{ query }}{% endif %}">
-                           Previous
+                        <a class="page-link" href="?page={{ patients.previous_page_number }}{% if request.GET.q %}&amp;q={{ request.GET.q|urlencode }}{% endif %}" aria-label="Previous page">
+                            <i class="bi bi-chevron-left" aria-hidden="true"></i> Previous
                         </a>
                     </li>
+                    {% else %}
+                    <li class="page-item disabled"><span class="page-link"><i class="bi bi-chevron-left" aria-hidden="true"></i> Previous</span></li>
                     {% endif %}
 
                     {% for num in patients.paginator.page_range %}
-
-                        {% if patients.number == num %}
-                            <li class="page-item active">
-                                <span class="page-link">{{ num }}</span>
-                            </li>
-
+                        {% if num == patients.number %}
+                        <li class="page-item active" aria-current="page"><span class="page-link">{{ num }}</span></li>
                         {% elif num > patients.number|add:'-3' and num < patients.number|add:'3' %}
-                            <li class="page-item">
-                                <a class="page-link"
-                                   href="?page={{ num }}{% if query %}&q={{ query }}{% endif %}">
-                                   {{ num }}
-                                </a>
-                            </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ num }}{% if request.GET.q %}&amp;q={{ request.GET.q|urlencode }}{% endif %}">{{ num }}</a>
+                        </li>
                         {% endif %}
-
                     {% endfor %}
 
                     {% if patients.has_next %}
                     <li class="page-item">
-                        <a class="page-link"
-                           href="?page={{ patients.next_page_number }}{% if query %}&q={{ query }}{% endif %}">
-                           Next
+                        <a class="page-link" href="?page={{ patients.next_page_number }}{% if request.GET.q %}&amp;q={{ request.GET.q|urlencode }}{% endif %}" aria-label="Next page">
+                            Next <i class="bi bi-chevron-right" aria-hidden="true"></i>
                         </a>
                     </li>
+                    {% else %}
+                    <li class="page-item disabled"><span class="page-link">Next <i class="bi bi-chevron-right" aria-hidden="true"></i></span></li>
                     {% endif %}
-
                 </ul>
             </nav>
-
         </div>
-
         {% endif %}
-
-
-    </div>
-
+    </section>
 </div>
-
-</div>
-
 {% endblock %}

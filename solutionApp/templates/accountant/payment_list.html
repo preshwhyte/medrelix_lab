@@ -1,216 +1,904 @@
-{% extends 'base.html' %}
-{% block title %}Payments{% endblock %}
+
+{% extends "base2.html" %}
+
+{% block title %}Payments | SOLUTION Reception Portal{% endblock %}
+
+{% block page_heading %}Payment Records{% endblock %}
+{% block page_subtitle %}Review payments received, monitor outstanding balances, and track payment activity.{% endblock %}
+
+{% block extra_css %}
+<style>
+:root {
+    --payment-teal: #087f8c;
+    --payment-teal-dark: #075c66;
+    --payment-teal-light: #e8f7f8;
+    --payment-ink: #203542;
+    --payment-muted: #718096;
+    --payment-border: #e5edf0;
+    --payment-bg: #f4f8fa;
+}
+
+.payment-page,
+.payment-page * {
+    box-sizing: border-box;
+}
+
+.payment-page {
+    width: 100%;
+    min-width: 0;
+    color: var(--payment-ink);
+}
+
+/* Page heading */
+.payment-page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 23px;
+}
+
+.payment-eyebrow {
+    margin: 0 0 5px;
+    color: var(--payment-teal);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.1px;
+    text-transform: uppercase;
+}
+
+.payment-title {
+    margin: 0;
+    color: var(--payment-ink);
+    font-size: clamp(21px, 2vw, 27px);
+    font-weight: 800;
+    letter-spacing: -.6px;
+}
+
+.payment-subtitle {
+    margin: 7px 0 0;
+    color: var(--payment-muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.payment-date-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 12px;
+    border: 1px solid var(--payment-border);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--payment-muted);
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+/* Summary cards */
+.payment-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 21px;
+}
+
+.payment-summary-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    min-width: 0;
+    padding: 21px;
+    border: 1px solid var(--payment-border);
+    border-radius: 15px;
+    background: #fff;
+    box-shadow: 0 6px 22px rgba(29, 64, 78, .035);
+}
+
+.payment-summary-label {
+    margin-bottom: 8px;
+    color: var(--payment-muted);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.payment-summary-value {
+    margin: 0;
+    color: var(--payment-ink);
+    font-size: clamp(20px, 2.5vw, 29px);
+    font-weight: 800;
+    letter-spacing: -.6px;
+    overflow-wrap: anywhere;
+}
+
+.payment-summary-note {
+    margin-top: 7px;
+    color: var(--payment-muted);
+    font-size: 11px;
+}
+
+.payment-summary-icon {
+    display: grid;
+    place-items: center;
+    width: 49px;
+    height: 49px;
+    flex: 0 0 49px;
+    border-radius: 14px;
+    background: var(--payment-teal-light);
+    color: var(--payment-teal);
+    font-size: 23px;
+}
+
+.payment-summary-icon.neutral {
+    background: #edf3f6;
+    color: #536a77;
+}
+
+/* Reusable cards */
+.payment-card {
+    min-width: 0;
+    margin-bottom: 21px;
+    overflow: hidden;
+    border: 1px solid var(--payment-border);
+    border-radius: 15px;
+    background: #fff;
+    box-shadow: 0 8px 26px rgba(29, 64, 78, .04);
+}
+
+.payment-card-header {
+    padding: 19px 22px;
+    border-bottom: 1px solid var(--payment-border);
+}
+
+.payment-card-title {
+    margin: 0;
+    color: var(--payment-ink);
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.payment-card-description {
+    margin: 5px 0 0;
+    color: var(--payment-muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.payment-card-body {
+    padding: 21px 22px;
+}
+
+/* Date filters */
+.payment-filter-form .form-label {
+    margin-bottom: 7px;
+    color: #526675;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.payment-filter-form .form-control {
+    min-height: 43px;
+    border: 1px solid #dce6e9;
+    border-radius: 9px;
+    color: var(--payment-ink);
+    font-size: 13px;
+}
+
+.payment-filter-form .form-control:focus {
+    border-color: #48aeb6;
+    box-shadow: 0 0 0 .2rem rgba(8, 127, 140, .12);
+}
+
+.payment-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 10px 15px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 750;
+    text-decoration: none;
+    transition: background .18s ease, border-color .18s ease;
+}
+
+.payment-btn-primary {
+    background: var(--payment-teal);
+    color: #fff;
+}
+
+.payment-btn-primary:hover {
+    background: var(--payment-teal-dark);
+    color: #fff;
+}
+
+.payment-btn-outline {
+    border-color: #dce6e9;
+    background: #fff;
+    color: #536a77;
+}
+
+.payment-btn-outline:hover {
+    border-color: #b7d6da;
+    background: #f5fafb;
+    color: var(--payment-teal-dark);
+}
+
+/* Table toolbar */
+.payment-table-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 19px 22px;
+    border-bottom: 1px solid var(--payment-border);
+}
+
+.payment-record-count {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    background: var(--payment-teal-light);
+    color: var(--payment-teal-dark);
+    font-size: 11px;
+    font-weight: 750;
+}
+
+/* Payments table */
+.payment-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.payment-table {
+    width: 100%;
+    min-width: 1000px;
+    margin: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.payment-table thead th {
+    padding: 14px 16px;
+    border: 0;
+    border-bottom: 1px solid var(--payment-border);
+    background: #f5f9fa;
+    color: #647887;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .55px;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.payment-table tbody td {
+    padding: 16px;
+    border-bottom: 1px solid #edf1f4;
+    color: #425765;
+    font-size: 12px;
+    vertical-align: middle;
+}
+
+.payment-table tbody tr {
+    transition: background .18s ease;
+}
+
+.payment-table tbody tr:hover {
+    background: #f8fbfc;
+}
+
+.payment-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.payment-row-number {
+    color: var(--payment-muted);
+    font-weight: 700;
+}
+
+.payment-order-id {
+    color: var(--payment-teal);
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.payment-patient-id {
+    display: block;
+    color: var(--payment-ink);
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.payment-patient-name {
+    display: block;
+    margin-top: 4px;
+    color: var(--payment-muted);
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.payment-money {
+    color: var(--payment-ink);
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.payment-money-paid {
+    color: #13815d;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.payment-money-balance {
+    color: #c13c48;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.payment-receiver {
+    color: #425765;
+    font-weight: 600;
+}
+
+.payment-date {
+    min-width: 130px;
+    color: #536a77;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.payment-view-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 33px;
+    padding: 7px 11px;
+    border: 1px solid #d2eef2;
+    border-radius: 8px;
+    background: #e6f7fa;
+    color: #08788b;
+    font-size: 11px;
+    font-weight: 800;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background .18s ease;
+}
+
+.payment-view-btn:hover {
+    background: #d5f0f4;
+    color: #075b68;
+}
+
+/* Empty state */
+.payment-empty-state {
+    padding: 55px 20px !important;
+    text-align: center;
+}
+
+.payment-empty-icon {
+    display: grid;
+    place-items: center;
+    width: 55px;
+    height: 55px;
+    margin: 0 auto 13px;
+    border-radius: 16px;
+    background: #edf5f6;
+    color: var(--payment-teal);
+    font-size: 23px;
+}
+
+.payment-empty-title {
+    margin-bottom: 6px;
+    color: var(--payment-ink);
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.payment-empty-text {
+    margin: 0;
+    color: var(--payment-muted);
+    font-size: 12px;
+}
+
+/* Pagination */
+.payment-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 17px 22px;
+    border-top: 1px solid var(--payment-border);
+}
+
+.payment-page-info {
+    color: var(--payment-muted);
+    font-size: 11px;
+}
+
+.payment-pagination .pagination {
+    flex-wrap: wrap;
+    gap: 5px;
+    margin: 0;
+}
+
+.payment-pagination .page-link {
+    display: grid;
+    place-items: center;
+    min-width: 35px;
+    min-height: 35px;
+    padding: 6px 10px;
+    border: 1px solid #e1e9ee;
+    border-radius: 8px !important;
+    background: #fff;
+    color: var(--payment-teal);
+    font-size: 11px;
+    box-shadow: none;
+}
+
+.payment-pagination .page-link:hover {
+    border-color: #b7d6da;
+    background: #f3f9fa;
+}
+
+.payment-pagination .page-item.active .page-link {
+    border-color: var(--payment-teal);
+    background: var(--payment-teal);
+    color: #fff;
+}
+
+.payment-pagination .page-item.disabled .page-link {
+    background: #f7f9fa;
+    color: #a5b0b7;
+}
+
+@media (max-width: 767.98px) {
+    .payment-page-header {
+        align-items: flex-start;
+    }
+
+    .payment-date-label {
+        white-space: normal;
+    }
+
+    .payment-summary-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .payment-summary-card {
+        padding: 17px;
+    }
+
+    .payment-summary-value {
+        font-size: 25px;
+    }
+
+    .payment-card-header,
+    .payment-card-body {
+        padding: 17px 15px;
+    }
+
+    .payment-table-toolbar {
+        padding: 16px 15px;
+    }
+
+    .payment-pagination {
+        padding: 15px;
+    }
+}
+
+@media (max-width: 420px) {
+    .payment-title {
+        font-size: 21px;
+    }
+
+    .payment-summary-icon {
+        width: 42px;
+        height: 42px;
+        flex-basis: 42px;
+        font-size: 20px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .payment-page *,
+    .payment-page *::before,
+    .payment-page *::after {
+        transition: none !important;
+        animation: none !important;
+    }
+}
+</style>
+{% endblock %}
+
 
 {% block content %}
+<div class="payment-page">
 
-<div class="container py-4">
-
-    <!-- ================= HEADER ================= -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h3 class="fw-bold text-success">
-            💰 Payment Records
-        </h3>
-    </div>
-
-
-    <!-- ================= TODAY SUMMARY CARD ================= -->
-    <div class="card border-0 shadow-sm mb-4">
-        <div class="card-body">
-            <div class="d-flex justify-content-between align-items-center">
-                <div>
-                    <h6 class="text-muted mb-1">
-                        📊 Today's Total Revenue
-                    </h6>
-                    <h2 class="fw-bold text-success mb-0">
-                        ₦{{ today_total|floatformat:2 }}
-                    </h2>
-                </div>
-
-                <div class="badge bg-success px-3 py-2">
-                    Updated: {{ now|date:"M d, Y" }}
-                </div>
-            </div>
+    <!-- PAGE HEADER -->
+    <div class="payment-page-header">
+        <div>
+            <p class="payment-eyebrow">Finance &amp; Transactions</p>
+            <h2 class="payment-title">Payment Records</h2>
+            <p class="payment-subtitle">
+                Monitor payments received, review transactions, and track outstanding balances.
+            </p>
         </div>
-    </div>
 
-
-    <!-- ================= FILTER SECTION ================= -->
-    <div class="card border-0 shadow-sm mb-4">
-        <div class="card-body">
-
-            <form method="GET" class="row g-3 align-items-end">
-
-                <div class="col-md-3">
-                    <label class="form-label fw-semibold">📅 From</label>
-                    <input type="date"
-                           name="start_date"
-                           class="form-control"
-                           value="{{ start_date }}">
-                </div>
-
-                <div class="col-md-3">
-                    <label class="form-label fw-semibold">📅 To</label>
-                    <input type="date"
-                           name="end_date"
-                           class="form-control"
-                           value="{{ end_date }}">
-                </div>
-
-                <div class="col-md-3">
-                    <button type="submit"
-                            class="btn btn-primary w-100">
-                        Apply Filter
-                    </button>
-                </div>
-
-                <div class="col-md-3">
-                    <a href="{% url 'payment_list' %}"
-                       class="btn btn-outline-secondary w-100">
-                        Reset Filter
-                    </a>
-                </div>
-
-            </form>
-
-        </div>
-    </div>
-
-
-    <!-- ================= TABLE CARD ================= -->
-    <div class="card border-0 shadow-sm">
-        <div class="card-body p-0">
-
-            <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
-
-                    <thead class="table-light">
-                        <tr>
-                            <th>#</th>
-                            <th>Order</th>
-                            <th>Patient</th>
-                            <th>Total</th>
-                            <th>Paid</th>
-                            <th>Balance</th>
-                            <th>Received By</th>
-                            <th>Date</th>
-                            <th>View</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-
-                        {% for payment in payments %}
-                        <tr>
-                            <td class="fw-semibold">
-                                {{ forloop.counter }}
-                            </td>
-
-                            <td>
-                                <span class="fw-bold">
-                                    #{{ payment.order.id }}
-                                </span>
-                            </td>
-
-                            <td>
-                                <div class="fw-semibold">
-                                    {{ payment.order.patient.patient_id }}
-                                </div>
-                                <small class="text-muted">
-                                    {{ payment.order.patient.first_name }}
-                                    {{ payment.order.patient.last_name }}
-                                </small>
-                            </td>
-
-                            <td class="fw-bold">
-                                ₦{{ payment.order.total_amount|floatformat:2 }}
-                            </td>
-
-                            <td class="text-success fw-bold">
-                                ₦{{ payment.amount|floatformat:2 }}
-                            </td>
-
-                            <td class="text-danger fw-bold">
-                                ₦{{ payment.order.balance|floatformat:2 }}
-                            </td>
-
-                            <td>
-                                {{ payment.received_by.username|default:"-" }}
-                            </td>
-
-                            <td>
-                                {{ payment.date_paid|date:"M d, Y H:i" }}
-                            </td>
-
-                            <td>
-                                <a href="{% url 'payment_detail' payment.id %}"
-                                   class="btn btn-primary btn-sm">
-                                    View
-                                </a>
-                            </td>
-
-                        </tr>
-
-                        {% empty %}
-                        <tr>
-                            <td colspan="9" class="text-center py-4 text-muted">
-                                ❌ No payment records found.
-                            </td>
-                        </tr>
-                        {% endfor %}
-
-                    </tbody>
-
-                </table>
-            </div>
-
-        </div>
-    </div>
-
-
-    <!-- ================= PAGINATION ================= -->
-    {% if payments.has_other_pages %}
-    <div class="mt-4">
-
-        <nav>
-            <ul class="pagination justify-content-center">
-
-                {% if payments.has_previous %}
-                <li class="page-item">
-                    <a class="page-link"
-                       href="?page={{ payments.previous_page_number }}{% if start_date %}&start_date={{ start_date }}{% endif %}{% if end_date %}&end_date={{ end_date }}{% endif %}">
-                        ← Previous
-                    </a>
-                </li>
+        <div class="payment-date-label">
+            <i class="bi bi-calendar3" aria-hidden="true"></i>
+            <span>
+                Updated:
+                {% if now %}
+                    {{ now|date:"M d, Y" }}
+                {% else %}
+                    {% now "M d, Y" %}
                 {% endif %}
+            </span>
+        </div>
+    </div>
 
-                {% for num in payments.paginator.page_range %}
-                    {% if num >= payments.number|add:-2 and num <= payments.number|add:2 %}
 
-                        <li class="page-item {% if payments.number == num %}active{% endif %}">
-                            <a class="page-link"
-                               href="?page={{ num }}{% if start_date %}&start_date={{ start_date }}{% endif %}{% if end_date %}&end_date={{ end_date }}{% endif %}">
+    <!-- SUMMARY CARDS -->
+    <div class="payment-summary-grid">
+
+        <section class="payment-summary-card" aria-label="Today's total revenue">
+            <div>
+                <div class="payment-summary-label">Today's Total Revenue</div>
+                <h3 class="payment-summary-value">
+                    ₦{{ today_total|default:0|floatformat:2 }}
+                </h3>
+                <div class="payment-summary-note">
+                    <i class="bi bi-graph-up-arrow me-1" aria-hidden="true"></i>
+                    Payments recorded today
+                </div>
+            </div>
+
+            <div class="payment-summary-icon">
+                <i class="bi bi-cash-stack" aria-hidden="true"></i>
+            </div>
+        </section>
+
+        <section class="payment-summary-card" aria-label="Payment records">
+            <div>
+                <div class="payment-summary-label">Payment Records</div>
+                <h3 class="payment-summary-value">
+                    {% if payments.paginator %}
+                        {{ payments.paginator.count }}
+                    {% else %}
+                        {{ payments|length }}
+                    {% endif %}
+                </h3>
+                <div class="payment-summary-note">
+                    <i class="bi bi-receipt me-1" aria-hidden="true"></i>
+                    {% if start_date or end_date %}
+                        Records matching the selected date range
+                    {% else %}
+                        Total matching payment records
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="payment-summary-icon neutral">
+                <i class="bi bi-journal-text" aria-hidden="true"></i>
+            </div>
+        </section>
+
+    </div>
+
+
+    <!-- DATE FILTER CARD -->
+    <section class="payment-card" aria-labelledby="payment-filter-heading">
+
+        <div class="payment-card-header">
+            <h3 class="payment-card-title" id="payment-filter-heading">
+                <i class="bi bi-funnel me-2" aria-hidden="true"></i>
+                Filter Payment Records
+            </h3>
+            <p class="payment-card-description">
+                Select a date range to find payments received within a specific period.
+            </p>
+        </div>
+
+        <div class="payment-card-body">
+            <form method="GET" class="payment-filter-form">
+                <div class="row g-3 align-items-end">
+
+                    <div class="col-12 col-md-4">
+                        <label for="payment-start-date" class="form-label">
+                            <i class="bi bi-calendar-event me-1" aria-hidden="true"></i>
+                            From Date
+                        </label>
+                        <input
+                            type="date"
+                            id="payment-start-date"
+                            name="start_date"
+                            class="form-control"
+                            value="{{ start_date|default:'' }}"
+                        >
+                    </div>
+
+                    <div class="col-12 col-md-4">
+                        <label for="payment-end-date" class="form-label">
+                            <i class="bi bi-calendar-check me-1" aria-hidden="true"></i>
+                            To Date
+                        </label>
+                        <input
+                            type="date"
+                            id="payment-end-date"
+                            name="end_date"
+                            class="form-control"
+                            value="{{ end_date|default:'' }}"
+                        >
+                    </div>
+
+                    <div class="col-12 col-md-4">
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="submit" class="payment-btn payment-btn-primary flex-grow-1">
+                                <i class="bi bi-funnel" aria-hidden="true"></i>
+                                Apply Filter
+                            </button>
+
+                            <a
+                                href="{% url 'payment_list' %}"
+                                class="payment-btn payment-btn-outline flex-grow-1"
+                            >
+                                <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+                                Reset
+                            </a>
+                        </div>
+                    </div>
+
+                </div>
+            </form>
+        </div>
+    </section>
+
+
+    <!-- PAYMENT RECORDS TABLE -->
+    <section class="payment-card" aria-labelledby="payment-records-heading">
+
+        <div class="payment-table-toolbar">
+            <div>
+                <h3 class="payment-card-title" id="payment-records-heading">
+                    All Transactions
+                </h3>
+                <p class="payment-card-description">
+                    Review transaction amounts, patients, balances, and receiving staff.
+                </p>
+            </div>
+
+            <div class="payment-record-count">
+                <i class="bi bi-receipt-cutoff" aria-hidden="true"></i>
+                {% if payments.paginator %}
+                    {{ payments.paginator.count }} record{{ payments.paginator.count|pluralize }}
+                {% else %}
+                    {{ payments|length }} record{{ payments|length|pluralize }}
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="payment-table-wrap">
+            <table class="table payment-table align-middle">
+                <thead>
+                    <tr>
+                        <th scope="col">#</th>
+                        <th scope="col">Order ID</th>
+                        <th scope="col">Patient</th>
+                        <th scope="col">Order Total</th>
+                        <th scope="col">Amount Paid</th>
+                        <th scope="col">Balance</th>
+                        <th scope="col">Received By</th>
+                        <th scope="col">Date Paid</th>
+                        <th scope="col">Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for payment in payments %}
+                    <tr>
+                        <td>
+                            <span class="payment-row-number">
+                                {{ payments.start_index|add:forloop.counter0|default:forloop.counter }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="payment-order-id">
+                                #{{ payment.order.id }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="payment-patient-id">
+                                {{ payment.order.patient.patient_id|default:"—" }}
+                            </span>
+                            <span class="payment-patient-name">
+                                {{ payment.order.patient.first_name }}
+                                {% if payment.order.patient.middle_name %}
+                                    {{ payment.order.patient.middle_name }}
+                                {% endif %}
+                                {{ payment.order.patient.last_name }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="payment-money">
+                                ₦{{ payment.order.total_amount|default:0|floatformat:2 }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="payment-money-paid">
+                                ₦{{ payment.amount|default:0|floatformat:2 }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="payment-money-balance">
+                                ₦{{ payment.order.balance|default:0|floatformat:2 }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="payment-receiver">
+                                {{ payment.received_by.username|default:"—" }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="payment-date">
+                                {{ payment.date_paid|date:"M d, Y" }}
+                                <br>
+                                <span class="text-muted">
+                                    {{ payment.date_paid|date:"H:i" }}
+                                </span>
+                            </span>
+                        </td>
+
+                        <td>
+                            <a
+                                href="{% url 'payment_detail' payment.id %}"
+                                class="payment-view-btn"
+                                aria-label="View payment for order {{ payment.order.id }}"
+                            >
+                                <i class="bi bi-eye" aria-hidden="true"></i>
+                                View
+                            </a>
+                        </td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="9" class="payment-empty-state">
+                            <div class="payment-empty-icon">
+                                <i class="bi bi-receipt" aria-hidden="true"></i>
+                            </div>
+
+                            <div class="payment-empty-title">
+                                No Payment Records Found
+                            </div>
+
+                            <p class="payment-empty-text">
+                                {% if start_date or end_date %}
+                                    No payments match the selected date range.
+                                    Try adjusting your filters or resetting them.
+                                {% else %}
+                                    Payment transactions will appear here once they have been recorded.
+                                {% endif %}
+                            </p>
+
+                            {% if start_date or end_date %}
+                            <a
+                                href="{% url 'payment_list' %}"
+                                class="payment-btn payment-btn-outline mt-3"
+                            >
+                                <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+                                Clear Filters
+                            </a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+
+        <!-- PAGINATION -->
+        {% if payments.has_other_pages %}
+        <div class="payment-pagination">
+
+            <div class="payment-page-info">
+                Showing {{ payments.start_index }}–{{ payments.end_index }}
+                of {{ payments.paginator.count }} payment records
+            </div>
+
+            <nav aria-label="Payment records pagination">
+                <ul class="pagination pagination-sm">
+
+                    <!-- PREVIOUS -->
+                    {% if payments.has_previous %}
+                    <li class="page-item">
+                        <a
+                            class="page-link"
+                            href="?page={{ payments.previous_page_number }}{% if start_date %}&amp;start_date={{ start_date|urlencode }}{% endif %}{% if end_date %}&amp;end_date={{ end_date|urlencode }}{% endif %}"
+                            aria-label="Previous page"
+                        >
+                            <i class="bi bi-chevron-left" aria-hidden="true"></i>
+                            <span class="d-none d-sm-inline ms-1">Previous</span>
+                        </a>
+                    </li>
+                    {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">
+                            <i class="bi bi-chevron-left" aria-hidden="true"></i>
+                            <span class="d-none d-sm-inline ms-1">Previous</span>
+                        </span>
+                    </li>
+                    {% endif %}
+
+
+                    <!-- PAGE NUMBERS -->
+                    {% for num in payments.paginator.page_range %}
+
+                        {% if num == payments.number %}
+                        <li class="page-item active" aria-current="page">
+                            <span class="page-link">{{ num }}</span>
+                        </li>
+
+                        {% elif num >= payments.number|add:"-2" and num <= payments.number|add:"2" %}
+                        <li class="page-item">
+                            <a
+                                class="page-link"
+                                href="?page={{ num }}{% if start_date %}&amp;start_date={{ start_date|urlencode }}{% endif %}{% if end_date %}&amp;end_date={{ end_date|urlencode }}{% endif %}"
+                                aria-label="Page {{ num }}"
+                            >
                                 {{ num }}
                             </a>
                         </li>
+                        {% endif %}
 
+                    {% endfor %}
+
+
+                    <!-- NEXT -->
+                    {% if payments.has_next %}
+                    <li class="page-item">
+                        <a
+                            class="page-link"
+                            href="?page={{ payments.next_page_number }}{% if start_date %}&amp;start_date={{ start_date|urlencode }}{% endif %}{% if end_date %}&amp;end_date={{ end_date|urlencode }}{% endif %}"
+                            aria-label="Next page"
+                        >
+                            <span class="d-none d-sm-inline me-1">Next</span>
+                            <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                        </a>
+                    </li>
+                    {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">
+                            <span class="d-none d-sm-inline me-1">Next</span>
+                            <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                        </span>
+                    </li>
                     {% endif %}
-                {% endfor %}
 
-                {% if payments.has_next %}
-                <li class="page-item">
-                    <a class="page-link"
-                       href="?page={{ payments.next_page_number }}{% if start_date %}&start_date={{ start_date }}{% endif %}{% if end_date %}&end_date={{ end_date }}{% endif %}">
-                        Next →
-                    </a>
-                </li>
-                {% endif %}
+                </ul>
+            </nav>
+        </div>
+        {% endif %}
 
-            </ul>
-        </nav>
-
-    </div>
-    {% endif %}
+    </section>
 
 </div>
-
 {% endblock %}

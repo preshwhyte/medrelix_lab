@@ -1,0 +1,189 @@
+
+{% extends "base.html" %}
+
+{% block title %}Configure Test Inventory | SOLUTION LIS{% endblock %}
+
+{% block extra_css %}
+{{ block.super }}
+<style>
+    .requirement-page {
+        max-width: 1000px;
+        margin: 35px auto;
+        padding: 0 18px;
+    }
+
+    .requirement-header {
+        background: linear-gradient(135deg, #146c43, #198754);
+        color: white;
+        padding: 28px;
+        border-radius: 15px;
+        margin-bottom: 25px;
+    }
+
+    .requirement-card {
+        background: white;
+        padding: 25px;
+        border: 1px solid #e5e7eb;
+        border-radius: 14px;
+        box-shadow: 0 5px 20px rgba(0,0,0,.04);
+    }
+
+    .requirement-row {
+        background: #f8fafc;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        padding: 18px;
+        margin-bottom: 15px;
+    }
+
+    .requirement-row label {
+        font-weight: 600;
+        margin-bottom: 7px;
+    }
+
+    .requirement-row select,
+    .requirement-row input:not([type="checkbox"]) {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+    }
+
+    .form-error {
+        color: #dc3545;
+        font-size: 13px;
+        margin-top: 5px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="requirement-page">
+
+    <div class="requirement-header">
+        <h3>
+            <i class="fas fa-cogs me-2"></i>
+            Configure Test Inventory
+        </h3>
+
+        <p class="mb-1">
+            Laboratory Test:
+            <strong>{{ test.name }}</strong>
+        </p>
+
+        <small>
+            Assign the inventory items and quantities needed
+            to perform this test.
+        </small>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                {{ message }}
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="requirement-card">
+
+        <form method="POST">
+            {% csrf_token %}
+
+            {{ formset.management_form }}
+
+            {% if formset.non_form_errors %}
+                <div class="alert alert-danger">
+                    {{ formset.non_form_errors }}
+                </div>
+            {% endif %}
+
+            <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+                <h5 class="mb-0">Required Inventory Items</h5>
+
+                <span class="badge bg-success">
+                    {{ test.name }}
+                </span>
+            </div>
+
+            {% for form in formset %}
+                <div class="requirement-row">
+
+                    {% for hidden in form.hidden_fields %}
+                        {{ hidden }}
+                    {% endfor %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {{ form.non_field_errors }}
+                        </div>
+                    {% endif %}
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+                            <label>
+                                Inventory Item
+                            </label>
+
+                            {{ form.inventory_item }}
+
+                            {% for error in form.inventory_item.errors %}
+                                <div class="form-error">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="col-md-4">
+                            <label>
+                                Quantity Required
+                            </label>
+
+                            {{ form.quantity_required }}
+
+                            {% for error in form.quantity_required.errors %}
+                                <div class="form-error">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="col-md-2">
+                            {% if form.instance.pk %}
+                                <label>Remove</label>
+                                <div>
+                                    {{ form.DELETE }}
+                                    <small class="text-danger">Delete</small>
+                                </div>
+                            {% endif %}
+                        </div>
+
+                    </div>
+
+                </div>
+            {% endfor %}
+
+            <div class="alert alert-info mt-3">
+                <i class="fas fa-info-circle me-2"></i>
+                The quantities entered here will be deducted automatically
+                when the corresponding individual test result is approved.
+            </div>
+
+            <div class="d-flex gap-2 flex-wrap mt-4">
+
+                <button type="submit" class="btn btn-success px-4">
+                    <i class="fas fa-save me-2"></i>
+                    Save Requirements
+                </button>
+
+                <a href="{% url 'test_inventory_config' %}"
+                   class="btn btn-outline-secondary px-4">
+                    Back to Test List
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+</div>
+{% endblock %}

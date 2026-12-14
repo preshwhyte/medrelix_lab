@@ -22,21 +22,270 @@
                 <table class="table table-bordered align-middle">
                     <thead class="table-light">
                         <tr>
-                            <th style="width:35%">Test</th>
-                            <th style="width:65%">Result</th>
+                            <th style="width:30%">Test</th>
+                            <th style="width:55%">Result</th>
+                            <th style="width:15%">Approval</th>
                         </tr>
                     </thead>
+
                     <tbody>
 
                         {% for ot in group.list %}
+
                         <tr>
-                            <td class="ps-4">{{ ot.test.name }}</td>
+
+                            <td class="ps-4">
+                                <strong>{{ ot.test.name }}</strong>
+
+                                {% if ot.parent_panel %}
+                                    <small class="d-block text-muted">
+                                        {{ ot.parent_panel.name }}
+                                    </small>
+                                {% endif %}
+                            </td>
+
                             <td>
 
+
+
+                                
                                 <!-- ========================= -->
-                                <!-- 🧪 SEMEN ANALYSIS -->
+                                <!-- HORMONAL PROFILE -->
                                 <!-- ========================= -->
-                                {% if 'semen analysis' in ot.test.name|lower %}
+                                {% if 'hormonal profile' in ot.test.name|lower %}
+
+                                    {% if ot.hormonal_profile_result %}
+
+                                        <div class="mb-3">
+                                            <strong class="text-primary">Hormonal Profile</strong>
+
+                                            <div class="mb-2 mt-2">
+                                                {% if ot.hormonal_profile_result.day_3 %}
+                                                    <span class="badge bg-info text-dark">Day 3</span>
+                                                {% endif %}
+
+                                                {% if ot.hormonal_profile_result.day_21 %}
+                                                    <span class="badge bg-info text-dark">Day 21</span>
+                                                {% endif %}
+
+                                                {% if ot.hormonal_profile_result.cycle_phase %}
+                                                    <span class="badge bg-secondary">
+                                                        {{ ot.hormonal_profile_result.cycle_phase }}
+                                                    </span>
+                                                {% endif %}
+                                            </div>
+
+                                            <table class="table table-sm table-bordered mt-2">
+
+                                                <thead class="table-light">
+                                                    <tr>
+                                                        <th>Hormone</th>
+                                                        <th>Result</th>
+                                                    </tr>
+                                                </thead>
+
+                                                <tbody>
+
+                                                    {% if ot.hormonal_profile_result.fsh %}
+                                                    <tr>
+                                                        <td>FSH</td>
+                                                        <td>{{ ot.hormonal_profile_result.fsh }}</td>
+                                                    </tr>
+                                                    {% endif %}
+
+                                                    {% if ot.hormonal_profile_result.lh %}
+                                                    <tr>
+                                                        <td>LH</td>
+                                                        <td>{{ ot.hormonal_profile_result.lh }}</td>
+                                                    </tr>
+                                                    {% endif %}
+
+                                                    {% if ot.hormonal_profile_result.prolactin %}
+                                                    <tr>
+                                                        <td>Prolactin</td>
+                                                        <td>{{ ot.hormonal_profile_result.prolactin }}</td>
+                                                    </tr>
+                                                    {% endif %}
+
+                                                    {% if ot.hormonal_profile_result.estradiol %}
+                                                    <tr>
+                                                        <td>Estradiol</td>
+                                                        <td>{{ ot.hormonal_profile_result.estradiol }}</td>
+                                                    </tr>
+                                                    {% endif %}
+
+                                                    {% if ot.hormonal_profile_result.progesterone %}
+                                                    <tr>
+                                                        <td>Progesterone</td>
+                                                        <td>{{ ot.hormonal_profile_result.progesterone }}</td>
+                                                    </tr>
+                                                    {% endif %}
+
+                                                </tbody>
+                                            </table>
+
+                                            {% if ot.hormonal_profile_result.comment %}
+                                            <div class="mt-2">
+                                                <strong>Comment:</strong>
+                                                <div>{{ ot.hormonal_profile_result.comment }}</div>
+                                            </div>
+                                            {% endif %}
+
+                                        </div>
+
+                                    {% else %}
+                                        <span class="text-muted">
+                                            No Hormonal Profile result entered
+                                        </span>
+                                    {% endif %}
+
+
+                                <!-- ========================= -->
+                                <!-- MALARIA PARASITE -->
+                                <!-- ========================= -->
+                                {% elif 'malaria' in ot.test.name|lower %}
+
+                                    {% if ot.malaria_result %}
+
+                                        <div class="mb-2">
+                                            <strong class="text-primary">Malaria Parasite Result</strong>
+
+                                            <div class="mt-2">
+                                                <span class="fw-bold">
+                                                    {{ ot.malaria_result.result|default:"-" }}
+                                                </span>
+                                            </div>
+                                        </div>
+
+                                    {% else %}
+                                        <span class="text-muted">
+                                            No Malaria Parasite result entered
+                                        </span>
+                                    {% endif %}
+
+
+                                <!-- ========================= -->
+                                <!-- URINALYSIS -->
+                                <!-- ========================= -->
+                                {% elif 'urinalysis' in ot.test.name|lower %}
+
+                                    {% if ot.urinalysis_result %}
+
+                                        <!-- PHYSICAL EXAMINATION -->
+                                        <div class="mb-3">
+
+                                            <strong class="text-primary">Physical Examination</strong>
+
+                                            <table class="table table-sm table-bordered mt-2">
+
+                                                {% if ot.urinalysis_result.colour %}
+                                                <tr>
+                                                    <td>Colour</td>
+                                                    <td>{{ ot.urinalysis_result.colour }}</td>
+                                                </tr>
+                                                {% endif %}
+
+                                                {% if ot.urinalysis_result.appearance %}
+                                                <tr>
+                                                    <td>Appearance</td>
+                                                    <td>{{ ot.urinalysis_result.appearance }}</td>
+                                                </tr>
+                                                {% endif %}
+
+                                                {% if ot.urinalysis_result.specific_gravity %}
+                                                <tr>
+                                                    <td>Specific Gravity</td>
+                                                    <td>{{ ot.urinalysis_result.specific_gravity }}</td>
+                                                </tr>
+                                                {% endif %}
+
+                                                {% if ot.urinalysis_result.ph %}
+                                                <tr>
+                                                    <td>pH</td>
+                                                    <td>{{ ot.urinalysis_result.ph }}</td>
+                                                </tr>
+                                                {% endif %}
+
+                                            </table>
+                                        </div>
+
+                                        <!-- CHEMICAL EXAMINATION -->
+                                        <div class="mb-3">
+
+                                            <strong class="text-primary">Chemical Examination</strong>
+
+                                            <table class="table table-sm table-bordered mt-2">
+
+                                                {% if ot.urinalysis_result.protein %}
+                                                <tr>
+                                                    <td>Protein</td>
+                                                    <td>{{ ot.urinalysis_result.protein }}</td>
+                                                </tr>
+                                                {% endif %}
+
+                                                {% if ot.urinalysis_result.glucose %}
+                                                <tr>
+                                                    <td>Glucose</td>
+                                                    <td>{{ ot.urinalysis_result.glucose }}</td>
+                                                </tr>
+                                                {% endif %}
+
+                                                {% if ot.urinalysis_result.ketones %}
+                                                <tr>
+                                                    <td>Ketones</td>
+                                                    <td>{{ ot.urinalysis_result.ketones }}</td>
+                                                </tr>
+                                                {% endif %}
+
+                                                {% if ot.urinalysis_result.bilirubin %}
+                                                <tr>
+                                                    <td>Bilirubin</td>
+                                                    <td>{{ ot.urinalysis_result.bilirubin }}</td>
+                                                </tr>
+                                                {% endif %}
+
+                                                {% if ot.urinalysis_result.urobilinogen %}
+                                                <tr>
+                                                    <td>Urobilinogen</td>
+                                                    <td>{{ ot.urinalysis_result.urobilinogen }}</td>
+                                                </tr>
+                                                {% endif %}
+
+                                                {% if ot.urinalysis_result.blood %}
+                                                <tr>
+                                                    <td>Blood</td>
+                                                    <td>{{ ot.urinalysis_result.blood }}</td>
+                                                </tr>
+                                                {% endif %}
+
+                                                {% if ot.urinalysis_result.nitrite %}
+                                                <tr>
+                                                    <td>Nitrite</td>
+                                                    <td>{{ ot.urinalysis_result.nitrite }}</td>
+                                                </tr>
+                                                {% endif %}
+
+                                                {% if ot.urinalysis_result.leukocyte_esterase %}
+                                                <tr>
+                                                    <td>Leukocyte Esterase</td>
+                                                    <td>{{ ot.urinalysis_result.leukocyte_esterase }}</td>
+                                                </tr>
+                                                {% endif %}
+
+                                            </table>
+                                        </div>
+
+                                    {% else %}
+                                        <span class="text-muted">
+                                            No Urinalysis result entered
+                                        </span>
+                                    {% endif %}
+
+
+                                <!-- ========================= -->
+                                <!-- SEMEN ANALYSIS -->
+                                <!-- ========================= -->
+                                {% elif 'semen analysis' in ot.test.name|lower %}
 
                                     {% if ot.semen_analysis %}
 
@@ -45,6 +294,7 @@
                                         <strong class="text-primary">Patient Information</strong>
 
                                         <table class="table table-sm table-bordered mt-1">
+
                                             {% if ot.semen_analysis.days_of_abstinence %}
                                             <tr>
                                                 <td>Days of Abstinence</td>
@@ -58,6 +308,7 @@
                                                 <td>{{ ot.semen_analysis.method_of_production }}</td>
                                             </tr>
                                             {% endif %}
+
                                         </table>
                                     </div>
 
@@ -66,6 +317,7 @@
                                         <strong class="text-primary">Timing</strong>
 
                                         <table class="table table-sm table-bordered mt-1">
+
                                             {% if ot.semen_analysis.time_of_production %}
                                             <tr>
                                                 <td>Time of Production</td>
@@ -86,6 +338,7 @@
                                                 <td>{{ ot.semen_analysis.time_processed }}</td>
                                             </tr>
                                             {% endif %}
+
                                         </table>
                                     </div>
 
@@ -94,6 +347,7 @@
                                         <strong class="text-primary">Physical Examination</strong>
 
                                         <table class="table table-sm table-bordered mt-1">
+
                                             {% if ot.semen_analysis.volume %}
                                             <tr>
                                                 <td>Volume</td>
@@ -128,6 +382,7 @@
                                                 <td>{{ ot.semen_analysis.liquefaction_time }}</td>
                                             </tr>
                                             {% endif %}
+
                                         </table>
                                     </div>
 
@@ -136,6 +391,7 @@
                                         <strong class="text-primary">Microscopy</strong>
 
                                         <table class="table table-sm table-bordered mt-1">
+
                                             {% if ot.semen_analysis.pus_cells %}
                                             <tr>
                                                 <td>Pus Cells</td>
@@ -163,6 +419,7 @@
                                                 <td>{{ ot.semen_analysis.rbc }}</td>
                                             </tr>
                                             {% endif %}
+
                                         </table>
                                     </div>
 
@@ -213,6 +470,7 @@
                                                 <td>{{ ot.semen_analysis.morphology_normal }}</td>
                                             </tr>
                                             {% endif %}
+
                                         </table>
                                     </div>
 
@@ -231,56 +489,114 @@
                                     {% endif %}
 
                                 <!-- ========================= -->
-                                <!-- 🧪 MCS -->
+                                <!-- MCS -->
                                 <!-- ========================= -->
                                 {% elif 'mcs' in ot.test.name|lower %}
 
                                     {% if ot.microscopy %}
                                         {% if ot.microscopy.pus_cells or ot.microscopy.rbc or ot.microscopy.epithelial_cells or ot.microscopy.casts or ot.microscopy.crystals %}
+
                                         <div class="mb-3">
                                             <strong class="text-primary">Microscopy</strong>
+
                                             <table class="table table-sm table-bordered mt-1">
-                                                {% if ot.microscopy.pus_cells %}<tr><td>Pus Cells</td><td>{{ ot.microscopy.pus_cells }}</td></tr>{% endif %}
-                                                {% if ot.microscopy.rbc %}<tr><td>RBC</td><td>{{ ot.microscopy.rbc }}</td></tr>{% endif %}
-                                                {% if ot.microscopy.epithelial_cells %}<tr><td>Epithelial Cells</td><td>{{ ot.microscopy.epithelial_cells }}</td></tr>{% endif %}
-                                                {% if ot.microscopy.casts %}<tr><td>Casts</td><td>{{ ot.microscopy.casts }}</td></tr>{% endif %}
-                                                {% if ot.microscopy.crystals %}<tr><td>Crystals</td><td>{{ ot.microscopy.crystals }}</td></tr>{% endif %}
-                                                {% if ot.microscopy.yeast_cells %}<tr><td>Yeast Cells</td><td>{{ ot.microscopy.yeast_cells }}</td></tr>{% endif %}
-                                                {% if ot.microscopy.gram_reaction %}<tr><td>Gram Reaction</td><td>{{ ot.microscopy.gram_reaction }}</td></tr>{% endif %}
+
+                                                {% if ot.microscopy.pus_cells %}
+                                                <tr><td>Pus Cells</td><td>{{ ot.microscopy.pus_cells }}</td></tr>
+                                                {% endif %}
+
+                                                {% if ot.microscopy.rbc %}
+                                                <tr><td>RBC</td><td>{{ ot.microscopy.rbc }}</td></tr>
+                                                {% endif %}
+
+                                                {% if ot.microscopy.epithelial_cells %}
+                                                <tr><td>Epithelial Cells</td><td>{{ ot.microscopy.epithelial_cells }}</td></tr>
+                                                {% endif %}
+
+                                                {% if ot.microscopy.casts %}
+                                                <tr><td>Casts</td><td>{{ ot.microscopy.casts }}</td></tr>
+                                                {% endif %}
+
+                                                {% if ot.microscopy.crystals %}
+                                                <tr><td>Crystals</td><td>{{ ot.microscopy.crystals }}</td></tr>
+                                                {% endif %}
+
+                                                {% if ot.microscopy.yeast_cells %}
+                                                <tr><td>Yeast Cells</td><td>{{ ot.microscopy.yeast_cells }}</td></tr>
+                                                {% endif %}
+
+                                                {% if ot.microscopy.gram_reaction %}
+                                                <tr><td>Gram Reaction</td><td>{{ ot.microscopy.gram_reaction }}</td></tr>
+                                                {% endif %}
+
                                             </table>
                                         </div>
+
                                         {% endif %}
                                     {% endif %}
 
                                     {% if ot.macroscopy %}
+
                                         {% if ot.macroscopy.appearance or ot.macroscopy.color or ot.macroscopy.turbidity %}
+
                                         <div class="mb-3">
                                             <strong class="text-primary">Macroscopy</strong>
+
                                             <table class="table table-sm table-bordered mt-1">
-                                                {% if ot.macroscopy.appearance %}<tr><td>Appearance</td><td>{{ ot.macroscopy.appearance }}</td></tr>{% endif %}
-                                                {% if ot.macroscopy.color %}<tr><td>Color</td><td>{{ ot.macroscopy.color }}</td></tr>{% endif %}
-                                                {% if ot.macroscopy.turbidity %}<tr><td>Turbidity</td><td>{{ ot.macroscopy.turbidity }}</td></tr>{% endif %}
+
+                                                {% if ot.macroscopy.appearance %}
+                                                <tr><td>Appearance</td><td>{{ ot.macroscopy.appearance }}</td></tr>
+                                                {% endif %}
+
+                                                {% if ot.macroscopy.color %}
+                                                <tr><td>Color</td><td>{{ ot.macroscopy.color }}</td></tr>
+                                                {% endif %}
+
+                                                {% if ot.macroscopy.turbidity %}
+                                                <tr><td>Turbidity</td><td>{{ ot.macroscopy.turbidity }}</td></tr>
+                                                {% endif %}
+
                                             </table>
                                         </div>
+
                                         {% endif %}
                                     {% endif %}
 
                                     {% if ot.culture %}
+
                                     <div class="mb-3">
                                         <strong class="text-primary">Culture</strong>
-                                        <div><strong>Organism:</strong> {{ ot.culture.organism|default:"-"|safe }}</div>
-                                        <div><strong>Growth:</strong> {{ ot.culture.growth|default:"-"|safe }}</div>
+
+                                        <div>
+                                            <strong>Organism:</strong>
+                                            {{ ot.culture.organism|default:"-"|safe }}
+                                        </div>
+
+                                        <div>
+                                            <strong>Growth:</strong>
+                                            {{ ot.culture.growth|default:"-"|safe }}
+                                        </div>
                                     </div>
+
                                     {% endif %}
 
                                     {% if ot.culture and ot.culture.antibiotics.all %}
+
                                     <div class="mb-2">
                                         <strong class="text-primary">Antibiotic Sensitivity</strong>
+
                                         <table class="table table-sm table-bordered mt-1">
-                                            <tr><th>Antibiotic</th><th>Result</th></tr>
+
+                                            <tr>
+                                                <th>Antibiotic</th>
+                                                <th>Result</th>
+                                            </tr>
+
                                             {% for ab in ot.culture.antibiotics.all %}
+
                                             <tr>
                                                 <td>{{ ab.antibiotic }}</td>
+
                                                 <td>
                                                     <span class="
                                                         {% if ab.result == 'R' %}text-danger fw-bold
@@ -291,43 +607,53 @@
                                                     </span>
                                                 </td>
                                             </tr>
+
                                             {% endfor %}
+
                                         </table>
                                     </div>
+
                                     {% endif %}
 
                                 <!-- ========================= -->
-                                <!-- 🧪 WIDAL -->
+                                <!-- WIDAL -->
                                 <!-- ========================= -->
                                 {% elif 'widal' in ot.test.name|lower %}
 
                                     {% if ot.widal_result %}
+
                                     <table class="table table-bordered">
+
                                         <tr>
                                             <th>Organism</th>
                                             <th>O</th>
                                             <th>H</th>
                                         </tr>
+
                                         <tr>
                                             <td>Salmonella typhi</td>
                                             <td>{{ ot.widal_result.s_typhi_o|default:"-" }}</td>
                                             <td>{{ ot.widal_result.s_typhi_h|default:"-" }}</td>
                                         </tr>
+
                                         <tr>
                                             <td>Salmonella paratyphi A</td>
                                             <td>{{ ot.widal_result.s_paratyphi_a_o|default:"-" }}</td>
                                             <td>{{ ot.widal_result.s_paratyphi_a_h|default:"-" }}</td>
                                         </tr>
+
                                         <tr>
                                             <td>Salmonella paratyphi B</td>
                                             <td>{{ ot.widal_result.s_paratyphi_b_o|default:"-" }}</td>
                                             <td>{{ ot.widal_result.s_paratyphi_b_h|default:"-" }}</td>
                                         </tr>
+
                                         <tr>
                                             <td>Salmonella paratyphi C</td>
                                             <td>{{ ot.widal_result.s_paratyphi_c_o|default:"-" }}</td>
                                             <td>{{ ot.widal_result.s_paratyphi_c_h|default:"-" }}</td>
                                         </tr>
+
                                     </table>
 
                                     <!-- COMMENT -->
@@ -346,11 +672,13 @@
                                     {% endif %}
 
                                     {% else %}
-                                        <span class="text-muted">No Widal result entered</span>
+                                        <span class="text-muted">
+                                            No Widal result entered
+                                        </span>
                                     {% endif %}
 
                                 <!-- ========================= -->
-                                <!-- 🧪 NORMAL TEST -->
+                                <!-- NORMAL TEST -->
                                 <!-- ========================= -->
                                 {% else %}
 
@@ -362,23 +690,107 @@
                                     {% endif %}
 
                                     {% if ot.result %}
+
                                         {% if ot.is_abnormal %}
                                             <span class="text-danger fw-bold">
-                                                {{ ot.result }} {% if ot.unit %} {{ ot.unit }} {% endif %}
+                                                {{ ot.result }}
+                                                {% if ot.unit %} {{ ot.unit }} {% endif %}
                                             </span>
                                         {% else %}
                                             <span class="text-success">
-                                                {{ ot.result }} {% if ot.unit %} {{ ot.unit }} {% endif %}
+                                                {{ ot.result }}
+                                                {% if ot.unit %} {{ ot.unit }} {% endif %}
                                             </span>
                                         {% endif %}
+
                                     {% else %}
-                                        <span class="text-muted">No result entered</span>
+                                        <span class="text-muted">
+                                            No result entered
+                                        </span>
                                     {% endif %}
 
                                 {% endif %}
 
                             </td>
+
+                            <!-- ========================= -->
+                            <!-- INDIVIDUAL APPROVAL -->
+                            <!-- ========================= -->
+                            <td>
+
+                                {% if ot.is_approved %}
+
+                                    <span class="badge bg-success">
+                                        Approved
+                                    </span>
+
+                                    <small class="d-block mt-2 text-muted">
+                                        By:
+                                        {{ ot.approved_by|default:"-" }}
+                                    </small>
+
+                                    {% if ot.approved_at %}
+                                    <small class="d-block text-muted">
+                                        {{ ot.approved_at|date:"d M Y, h:i A" }}
+                                    </small>
+                                    {% endif %}
+
+                                    {% if ot.report_type == "separate" %}
+                                        <span class="badge bg-info text-dark mt-2">
+                                            Supplementary Report
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-secondary mt-2">
+                                            Normal Report
+                                        </span>
+                                    {% endif %}
+
+                                {% else %}
+
+                                    <form method="POST">
+                                        {% csrf_token %}
+
+                                        <input
+                                            type="hidden"
+                                            name="approve_test"
+                                            value="{{ ot.id }}"
+                                        >
+
+                                        <label class="form-label fw-bold small">
+                                            Report Type
+                                        </label>
+
+                                        <select
+                                            name="report_type"
+                                            class="form-select form-select-sm mb-2"
+                                            required
+                                        >
+                                            <option value="normal" selected>
+                                                Normal Report
+                                            </option>
+
+                                            <option value="separate">
+                                                Separate Supplementary Report
+                                            </option>
+                                        </select>
+
+                                        <button
+                                            type="submit"
+                                            class="btn btn-success btn-sm w-100"
+                                            onclick="return confirm('Are you sure you want to approve {{ ot.test.name|escapejs }}?');"
+                                        >
+                                            <i class="fas fa-check-circle"></i>
+                                            Approve Test
+                                        </button>
+
+                                    </form>
+
+                                {% endif %}
+
+                            </td>
+
                         </tr>
+
                         {% endfor %}
 
                     </tbody>
@@ -387,19 +799,40 @@
 
         {% endfor %}
 
-        <!-- APPROVAL FORM -->
-        <form method="POST">
-            {% csrf_token %}
-            <div class="mb-3">
-                <label class="form-label">Overall Remark</label>
-                <textarea name="remark" class="form-control" rows="3">
-{{ order.remark }}
-                </textarea>
-            </div>
+        <!-- ========================= -->
+        <!-- OVERALL REMARK -->
+        <!-- ========================= -->
+        <div class="mt-4">
 
-            <button type="submit" class="btn btn-success">Approve Results</button>
-            <a href="{% url 'dashboard' %}" class="btn btn-secondary">Cancel</a>
-        </form>
+            <label class="form-label fw-bold">
+                Overall Remark
+            </label>
+
+            <textarea
+                class="form-control"
+                rows="3"
+                readonly
+            >{{ order.remark }}</textarea>
+
+            <small class="text-muted">
+                The remark is displayed here for reference.
+            </small>
+
+        </div>
+
+        <!-- ========================= -->
+        <!-- NAVIGATION -->
+        <!-- ========================= -->
+        <div class="mt-3">
+
+            <a
+                href="{% url 'dashboard' %}"
+                class="btn btn-secondary"
+            >
+                Back to Dashboard
+            </a>
+
+        </div>
 
     </div>
 </div>
